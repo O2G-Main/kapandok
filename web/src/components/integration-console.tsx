@@ -24,11 +24,11 @@ export function IntegrationConsole({ initial, check }: { initial: ConnectorStatu
   const fileRef = useRef<HTMLInputElement>(null);
   const generation = useRef(0);
   const accepted = preview.filter(r => !r.errors.length);
-  return <div className="bento">
-    <section className="panel span12"><h2>Sumber data saat ini</h2><p>{source} · Sinkron terakhir {(source === 'CSV' && sync) || 'belum tersedia'}</p>
+  return <div className="integration-grid">
+    <section className="panel"><h2>Sumber data saat ini</h2><p>{source} · Sinkron terakhir {(source === 'CSV' && sync) || 'belum tersedia'}</p>
       <p>{source === 'CSV' ? counts.sessions : source === 'Data sintesis' ? data.sesi.length : 0} sesi · {source === 'CSV' ? counts.visits : source === 'Data sintesis' ? data.sesi.reduce((n,s)=>n+s.pasien,0) : 0} pasien</p>
       <a href="#impor" className="button secondary">Ganti sumber</a></section>
-    <section className="panel span12" id="impor"><h2>Upload CSV</h2><p>Gunakan data sintesis. Pratinjau hanya berlaku di browser ini.</p>
+    <section className="panel" id="impor"><h2>Upload CSV</h2><p>Gunakan data sintesis. Pratinjau hanya berlaku di browser ini.</p>
       <a download="template-kapandok.csv" href={'data:text/csv;charset=utf-8,'+encodeURIComponent(csvHeader+'\r\n')}>Unduh template CSV</a>
       <Stepper step={stage} theme="light" accentColor="#2F66E0" width="100%" showFooter={false} disableStepIndicators transition="none">
         <Step title="Pilih file">
@@ -56,7 +56,7 @@ export function IntegrationConsole({ initial, check }: { initial: ConnectorStatu
       <Step title="Impor"><p>{counts.visits} kunjungan tersimpan di sesi ini.</p></Step></Stepper>
       {stage > 1 && <Button variant="secondary" onClick={()=>{setStage(1);setPreview([]);setNotice('');}}>Pilih file lain</Button>}
       <p role="status">{notice}</p></section>
-    <section className="panel span6"><h2>Sambung SIMRS</h2><GlideSelect ariaLabel="Adapter SIMRS" value={adapter} onChange={setAdapter} options={['FHIR','REST'].map(value=>({value,label:value}))} />
+    <section className="panel"><h2>Sambung SIMRS</h2><GlideSelect ariaLabel="Adapter SIMRS" value={adapter} onChange={setAdapter} options={['FHIR','REST'].map(value=>({value,label:value}))} />
       <p>Status {connector.status} · Sinkron terakhir {connector.last_sync || 'belum tersedia'}</p>
       <Button disabled={checking} onClick={async () => {
         setChecking(true);
@@ -75,6 +75,6 @@ export function IntegrationConsole({ initial, check }: { initial: ConnectorStatu
         }
       }}>{checking ? 'Memeriksa…' : 'Uji koneksi'}</Button>
       <p role="status">{connection}</p><details><summary>Log galat</summary>{errors.length ? <ul>{errors.map((error,i)=><li key={i}>{error}</li>)}</ul> : <p>Belum ada galat tercatat.</p>}</details></section>
-    <section className="panel span6"><h2>Data sintesis</h2><p>Demo · Angka dampak dan akurasi berasal dari data sintesis.</p><label><input type="checkbox" checked={source==='Data sintesis'} onChange={e=>{setSource(e.target.checked?'Data sintesis':counts.visits?'CSV':'Belum dipilih');}} /> Aktifkan seed</label></section>
+    <section className="panel"><h2>Data sintesis</h2><p>Demo · Angka dampak dan akurasi berasal dari data sintesis.</p><label><input type="checkbox" checked={source==='Data sintesis'} onChange={e=>{setSource(e.target.checked?'Data sintesis':counts.visits?'CSV':'Belum dipilih');}} /> Aktifkan seed</label></section>
   </div>;
 }
