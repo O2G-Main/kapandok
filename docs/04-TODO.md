@@ -196,3 +196,5 @@ Video demo [KapanDok · Setengah jam](../demo-maskot-kapandok/kapandok-demo.mp4)
 Portal HP dokter menampilkan kartu sesi, pasien pertama terjadwal, dan empat kartu antrean berikutnya. Daftar dapat dibuka hingga 22 nama pada sesi dr. Rina. Jam datang dan perkiraan dipanggil mengikuti perubahan jam praktik. Pembatalan menyembunyikan jadwal pasien. Uji `pnpm test:phone-demo` mencakup kedua mode pada lebar 375 px dengan data sintesis.
 
 Di beranda, langkah konfirmasi dokter, keberangkatan, dan portal pasien pada bagian Cara kerja kini berupa ilustrasi berurutan yang diputar saat terlihat. Jam ilustrasi mengikuti contoh awal dan pilihan lokasi digambarkan tanpa mengakses lokasi perangkat. Pengunjung mencoba perubahan jadwal dan perhitungan rute di bagian Demo.
+
+Ketiga ilustrasi Cara kerja kini memakai bingkai HP. Langkah konfirmasi dan keberangkatan memperlihatkan percakapan WhatsApp berurutan. Langkah portal memperlihatkan identitas kunjungan, rute contoh, dan saran berangkat di layar pasien. Ketiganya diputar otomatis saat digulir.

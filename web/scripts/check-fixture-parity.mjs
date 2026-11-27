@@ -59,7 +59,15 @@ try {
     ]) {
       await steps.getByRole('button', { name: new RegExp(label) }).click();
       const figure = workflow.getByRole('figure');
-      await figure.getByText(content).first().waitFor();
+      const screen = figure.locator('.phone-screen');
+      await screen.getByText(content).first().waitFor();
+      if (label === 'Portal pasien') {
+        await screen.getByText('Ibu Sri Wahyuni', { exact: true }).waitFor();
+        await screen.getByText('Kode booking KD-4812').waitFor();
+      } else {
+        await screen.getByText('WhatsApp Bisnis', { exact: true }).waitFor();
+        assert.match(await screen.locator('.wa-bubble.out').innerText(), label === 'Konfirmasi' ? /Sesuai prediksi/ : /Hadir/);
+      }
       assert.equal(await figure.locator('a, button, input, form').count(), 0);
     }
     await page.locator('#book').getByRole('button', {name:'Coba dashboard petugas'}).click();
