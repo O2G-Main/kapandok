@@ -35,12 +35,18 @@ try {
     await page.getByRole('button', {name:'Ubah jam mulai'}).click();
     await page.getByRole('button', {name:'+15 menit',exact:true}).click();
     await page.getByText('10.30', {exact:true}).first().waitFor();
+    await page.getByRole('radio', {name:'Pasien',exact:true}).click();
+    await page.locator('.wa-bubble').filter({hasText:'Berangkat pukul 11.06, tiba di poli 11.30'}).waitFor();
+    await page.getByRole('button', {name:'Hadir',exact:true}).click();
+    await page.locator('.wa-bubble.out').filter({hasText:'Hadir'}).waitFor();
     await page.getByRole('link', { name: 'Masuk ruang kerja' }).click();
     await page.getByRole('button', { name: /^Petugas poli/ }).click();
     await page.waitForURL('**/app/dashboard');
     await page.getByText('10.30', { exact: true }).first().waitFor();
     await page.getByRole('link', { name: /Pantau sesi dr/ }).click();
     assert.equal(await page.locator('.session-head .display-time').innerText(), '10.30');
+    await page.reload();
+    assert.equal(await page.locator('.session-head .display-time').innerText(), '10.15');
   }
   assert.deepEqual(errors, []);
 } finally {

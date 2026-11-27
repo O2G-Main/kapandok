@@ -10,7 +10,7 @@ import { DoctorReplies } from './doctor-replies';
 import SwipeToast from './ui/SwipeToast';
 import './wa-chat.css';
 
-export function Chat({ doctor, id = 's-pd-rina', code = 'KD-4812', landing = false }: { doctor: boolean; id?: string; code?: string; landing?: boolean }) {
+function Chat({ doctor, id = 's-pd-rina', code = 'KD-4812', landing = false }: { doctor: boolean; id?: string; code?: string; landing?: boolean }) {
   const { data, apply, log } = useWorkspace();
   const [messages, setMessages] = useSessionField<string[]>('chat-' + (doctor ? id : code), []);
   const [draft, setDraft] = useState('');

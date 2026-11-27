@@ -142,7 +142,10 @@ try {
   assert.equal(await startTime.evaluate(n => n.validity.valid), false);
   checks.push('Schedule: local save and invalid time rejection');
   await open('/app/riwayat', 375);
-  await page.getByLabel('Tanggal', { exact: true }).fill('2026-11-08');
+  await page.clock.install({time:new Date('2026-11-09T12:00:00+07:00')});
+  await page.getByRole('button', {name:'Tanggal, 9 November 2026'}).click();
+  assert.ok(await page.locator('[role=grid] button:disabled').count());
+  await page.locator('[role=grid] button').filter({hasText:/^10$/}).click();
   assert.ok(await page.getByRole('heading', { name: 'Belum ada sesi pada tanggal ini' }).isVisible());
   await page.getByRole('button', { name: 'Lihat 9 November 2026' }).click();
   assert.equal(await page.locator('.history-row').count(), 5);
@@ -220,13 +223,11 @@ try {
   assert.equal(await page.locator('.followup-row').count(), 5);
   checks.push('Follow-up: real navigation, review, mark complete, empty state, reset and unread filter');
   await open('/', 375);
-  await page.getByRole('link', { name: 'Buka sesi hari ini' }).click();
   await page.getByRole('button', { name: 'Sesuai prediksi' }).click();
-  assert.ok(await page.getByText('Sesuai prediksi', {exact:true}).count() >= 2);
-  await page.goBack();
+  await page.locator('.wa-bubble.out').filter({hasText:'Sesuai prediksi'}).waitFor();
   await page.getByRole('radio', {name:'Pasien',exact:true}).click();
   await page.getByRole('button', {name:'Hadir',exact:true}).click();
-  assert.ok(await page.getByText('Konfirmasi hadir tercatat.').isVisible());
+  await page.locator('.wa-bubble.out').filter({hasText:'Hadir'}).waitFor();
   checks.push('Phone views: doctor confirmation and patient reply');
   assert.deepEqual(errors, [], 'Browser console must be clean');
   await writeFile(path.join(output, 'verification.json'), JSON.stringify({ base, browser: browser.version(), checks, consoleErrors: errors, screenshots: screens.map(([route, name, width, height]) => ({ route, file: `${name}.png`, viewport: { width, height }, deviceScaleFactor: 2, fullPage: true, provenance: 'Playwright capture of the locally built KapanDok mockup; source data from project docs.' })) }, null, 2));
