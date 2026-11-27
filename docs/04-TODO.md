@@ -142,3 +142,8 @@ Dashboard `/app/dashboard` ditambahkan sesuai permintaan pengguna. Sidebar klik 
 - ✅ Mode demo kini punya visual POV petugas/WhatsApp dokter/pasien dan aksi konfirmasi/balas, bukan sekadar teks timeline. Tidak ada pengiriman nyata.
 
 - T40: 17 test, build/typecheck/lint/Knip lulus; 67 cek browser pada 16 layar. Demo visual, fokus pencarian, scrollbar dan aksi P12 terverifikasi.
+
+### Backend M0–M6
+
+- M0 dimulai di branch lokal `feat/backend-m0-m6`. Fondasi FastAPI, CORS, metadata versi 1, OpenAPI dan model skenario awal tersedia.
+- M1–M6 tetap terbuka. Kontrak fixture lengkap, paritas frontend, PostgreSQL, autentikasi, aturan, adapter, model dan alur simulator belum diverifikasi.
