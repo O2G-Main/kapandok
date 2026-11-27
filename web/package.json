@@ -11,7 +11,8 @@
     "test": "vitest run",
     "shots": "node scripts/shots.mjs",
     "data:sync": "node scripts/sync-data.mjs",
-    "test:parity": "node scripts/check-fixture-parity.mjs"
+    "test:parity": "node scripts/check-fixture-parity.mjs",
+    "test:chat-footer": "node scripts/check-chat-footer.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.3.1",
