@@ -1,6 +1,6 @@
 # KapanDok API
 
-Fondasi lokal M0. Jalankan dari folder `api/` dengan Python 3.12 dan uv.
+FastAPI memiliki dua mode pengembangan lokal. Tanpa `DATABASE_URL`, API membaca fixture M1. Dengan PostgreSQL, perintah dokter, pasien dan petugas tersimpan bersama. Jalankan dari folder `api/` dengan Python 3.12 dan uv.
 
 ```sh
 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
@@ -55,6 +55,8 @@ Buka portal dokter, pasien, sesi petugas dan layar lobi di profil browser berbed
 
 Adapter dummy FHIR dan CSV menghasilkan Practitioner, Schedule, Slot, dan Appointment. Uji koneksi membaca sumber lokal. Sinkronisasi menyimpan hasil pemetaan di tabel sumber. Operasi hanya membaca sisi sumber. Seluruh aksi peran demo ditujukan untuk localhost.
 
+Pada jam demo, worker memeriksa sesi yang belum dikonfirmasi setiap lima menit mulai T-120. Sinyal baru dapat langsung masuk melalui `POST /predict/start`. Ketika sinyal tidak tersedia, Model 1 memakai riwayat sintesis. Pengingat dokter dikirim sekali sebelum eskalasi ke petugas. Reset mengembalikan jam acuan ke 08.50 WIB.
+
 Untuk menguji JWT secara terpisah gunakan database tersendiri, `MODE=live`, dan `AUTH_SECRET` acak dari lingkungan. Setelah migrasi, buat admin awal dengan `uv run python -m app.create_admin`. Login melalui `POST /api/v1/auth/login`. Akun berikutnya dibuat admin. Mode live menolak header peran demo. Pemilihan peran pada frontend hackathon tetap memakai mode demo.
 
 ### Verifikasi
@@ -67,6 +69,7 @@ uv run ruff check .
 export KAPANDOK_TEST_DATABASE_URL='postgresql+psycopg:///kapandok_test'
 DATABASE_URL="$KAPANDOK_TEST_DATABASE_URL" uv run alembic upgrade head
 env -u DATABASE_URL uv run pytest tests/postgres_demo.py
+uv run pytest ../ml/tests
 uv run python -m ml.eval
 uv run python -m app.demo_check --url http://127.0.0.1:8011/api/v1 --reset-demo
 ```

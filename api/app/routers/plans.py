@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from app import operations as ops
 from app import workspace as w
 from app.db import clock, execute, minute, pack, rows, scalar
+from app.forecast import TIME, Signal, confirmation_needed, forecast
 from app.persistence import (
     db_session,
     record_command,
@@ -15,80 +16,16 @@ from app.persistence import (
 )
 
 router = APIRouter(dependencies=[Depends(staff)])
-TIME = r"^(?:[01]\d|2[0-3])\.[0-5]\d$"
-
-
-class Signal(BaseModel):
-    sesi_id: str
-    jam_resmi: str = Field(pattern=TIME)
-    penyebab: Literal["normal", "operasi", "visite", "darurat"]
-    beban_tersisa_menit: float = Field(ge=0, le=720)
-    kebiasaan_telat: float = Field(ge=0, le=240)
 
 
 @router.post("/predict/start")
 def prediction(body: Signal, user=staff_user, run=record_command, db=db_session):
-    def calculate():
-        from ml.model1 import VERSION, predict
-
-        s = w.session(db, body.sesi_id)
-        if s["status"] == "batal":
-            raise HTTPException(409, "Praktik dibatalkan")
-        offsets = predict(body.penyebab, body.kebiasaan_telat, body.beban_tersisa_menit)
-        median, lo, hi = [clock(minute(body.jam_resmi) + d) for d in offsets]
-        inputs = body.model_dump()
-        existing = scalar(
-            db,
-            "SELECT id FROM prediksi WHERE sesi_id=:sid AND model_versi=:version AND masukan=cast(:v as jsonb)",
-            sid=s["id"],
-            version=VERSION,
-            v=pack(inputs),
-        )
-        result = {
-            "median": median,
-            "lo90": lo,
-            "hi90": hi,
-            "alasan": "Sinyal " + body.penyebab,
-            "model_versi": VERSION,
-        }
-        pid = ops.store_prediction(db, s["id"], VERSION, inputs, result)
-        if not existing:
-            s.update(
-                prediksi_mulai=median, rentang=lo + "-" + hi, alasan=result["alasan"]
-            )
-            if confirmation_needed(offsets[2] - offsets[1], True, 0, w.config(db)):
-                s.update(
-                    status="menunggu_konfirmasi",
-                    konfirmasi_dokter="Menunggu konfirmasi",
-                )
-                execute(
-                    db,
-                    "INSERT INTO pesan(sesi_id,prediksi_id,template,status,variabel) VALUES(:sid,:pid,'konfirmasi_dokter','antre',cast(:v as jsonb))",
-                    sid=s["id"],
-                    pid=pid,
-                    v=pack(result),
-                )
-            execute(
-                db,
-                "INSERT INTO sinyal(sesi_id,jenis,nilai) VALUES (:sid,:jenis,cast(:v as jsonb))",
-                sid=s["id"],
-                jenis=body.penyebab,
-                v=pack(inputs),
-            )
-            execute(
-                db,
-                "UPDATE sesi_praktik SET versi=versi+1,payload=cast(:v as jsonb) WHERE id=:sid",
-                sid=s["id"],
-                v=pack(s),
-            )
-        return {**result, "id": pid}
-
     return run(
         user,
         "prediksi.dihitung",
         "Prediksi jam mulai dihitung",
         body.model_dump(),
-        calculate,
+        lambda: forecast(db, body)[0],
     )
 
 
@@ -176,12 +113,6 @@ def plan_view(db, sid):
 @router.get("/plans/{sid}")
 def plan(sid: str, db=db_session):
     return plan_view(db, sid)
-
-
-def confirmation_needed(width, has_signal, remaining, settings):
-    return width > settings["ambang_rentang"] or (
-        not has_signal and remaining <= settings["batas_sinyal"]
-    )
 
 
 @router.post("/plans/{sid}/check")

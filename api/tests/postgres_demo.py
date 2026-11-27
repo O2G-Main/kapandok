@@ -252,3 +252,34 @@ def test_reminder_is_delivered_once(api):
         ]
         == "Belum dikonfirmasi"
     )
+
+
+def test_scheduled_forecast_reuses_predictions(api):
+    from app.worker import tick
+
+    api.post(BASE + "/demo/reset", headers=ADMIN).raise_for_status()
+    engine = api.app.state.engine
+    with engine.begin() as db:
+        db.execute(
+            text(
+                "UPDATE demo_run SET started_at=now()-interval '6 minutes' WHERE id=(SELECT max(id) FROM demo_run)"
+            )
+        )
+    tick(engine)
+    sid = "s-m-lestari"
+    result = api.get(BASE + f"/sesi/{sid}", headers=STAFF).json()
+    assert result["sesi"]["status"] == "menunggu_konfirmasi"
+    assert result["prediksi"]["model_versi"] != "fixture-v1"
+    count = len(result["pesan"])
+    with engine.begin() as db:
+        db.execute(
+            text(
+                "UPDATE demo_run SET started_at=now()-interval '11 minutes' WHERE id=(SELECT max(id) FROM demo_run)"
+            )
+        )
+    tick(engine)
+    assert len(api.get(BASE + f"/sesi/{sid}", headers=STAFF).json()["pesan"]) == count
+    assert (
+        api.get(BASE + "/kunjungan?kode=KD-4812").json()["kunjungan"]["saran_berangkat"]
+        == "10.51"
+    )

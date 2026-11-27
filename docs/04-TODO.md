@@ -19,19 +19,19 @@
 | T8 | P15 Laporan dampak | Codex | Should (Fase 0) | ✅ | Build/test/typecheck/lint/Knip lulus; 23 cek browser, docs/mockup/verification.json |
 | T9 | Script screenshot → `docs/mockup/*.png` | Codex | Must (Fase 0) | ✅ | Build/test/typecheck/lint/Knip lulus; 23 cek browser, docs/mockup/verification.json |
 | T10 | Review konsistensi + checklist UI | Codex | Must (Fase 0) | ✅ | Build/test/typecheck/lint/Knip lulus; 23 cek browser, docs/mockup/verification.json |
-| T11 | Postgres + Drizzle + seed | — | Must | ⬜ | — |
-| T12 | Auth + peran + guard | — | Must | ⬜ | — |
-| T13 | FastAPI Model 1 + eval | — | Must | ⬜ | — |
-| T14 | Optimizer jam datang | — | Must | ⬜ | — |
-| T15 | WhatsApp Cloud API + webhook | — | Must | ⬜ | — |
-| T16 | P10/P11 live | — | Must | ⬜ | — |
-| T17 | P12 Tindak lanjut | — | Must | ⬜ | — |
-| T18 | P1/P3/P4 live | — | Must | ⬜ | — |
-| T19 | P5 Slot pengganti | — | Must (demo) | ⬜ | Gelombang 1 |
-| T20 | P15 Laporan live | — | Must (demo) | ⬜ | Gelombang 1 |
-| T21 | Admin: P20 Pengaturan (gelombang 1), P16-P19, P29, P30 (gelombang 2) | — | Should | ⬜ | P20 dikerjakan dulu |
+| T11 | PostgreSQL 16 + SQLAlchemy + seed | — | Must | ✅ | Migrasi Alembic 0001–0004. Seed deterministik 190 sesi, 3.420 kunjungan, 105 slot pengganti, 2 akun sintetis. |
+| T12 | Auth + peran + guard | — | Must | 🟦 | FastAPI memeriksa JWT/Argon2 dan peran. Pemilihan peran pada web lokal memakai header demo. |
+| T13 | FastAPI Model 1 + eval | — | Must | ✅ | Evaluasi 1.000 hari sintetis: cakupan 92,8%, MAE 15,77 menit. |
+| T14 | Optimizer jam datang | — | Must | ✅ | SAA 300 skenario pada CPU. Eval dan uji deterministik ada di api/ dan ml/. |
+| T15 | WhatsApp Cloud API + webhook | — | Must | 🟦 | Outbox PostgreSQL, status dan balasan berjalan di simulator web. Kanal Meta menunggu akses mitra. |
+| T16 | P10/P11 live | — | Must | ✅ | Mode API persisten menyinkronkan sesi di ruang petugas, portal dokter/pasien dan papan lobi melalui SSE. |
+| T17 | P12 Tindak lanjut | — | Must | ✅ | Daftar dan penyelesaian tindak lanjut tersimpan di PostgreSQL. |
+| T18 | P1/P3/P4 live | — | Must | ✅ | Jadwal publik dan kunjungan pemegang kode membaca proyeksi API. |
+| T19 | P5 Slot pengganti | — | Must (demo) | ✅ | Pemilihan slot memindahkan kunjungan secara atomik. Dua pemesan slot yang sama menghasilkan satu konflik 409. |
+| T20 | P15 Laporan live | — | Must (demo) | 🟦 | Laporan memiliki 30 hari observasi sintetis. Angka pembanding Lampiran C tetap tersendiri. |
+| T21 | Admin: P20 Pengaturan (gelombang 1), P16-P19, P29, P30 (gelombang 2) | — | Should | 🟦 | Akun pengguna dan ambang memakai API. Pengelolaan master poli/dokter/jadwal di web masih lokal. |
 | T22 | P22 Mode demo | — | Must (demo) | ⬜ | Gelombang 1, inti demo day |
-| T23 | Adapter SIMRS dummy + kontrak FHIR + P21 Integrasi | — | Must (demo) | ⬜ | Gelombang 1 (arahan mitra) |
+| T23 | Adapter SIMRS dummy + kontrak FHIR + P21 Integrasi | — | Must (demo) | ✅ | Dua adapter baca-saja, fixture berbentuk FHIR dan CSV sintetis, menghasilkan 190 resource identik. P21 dapat menguji dan menyinkronkan keduanya. |
 | T24 | P6, P23, P24 | — | Should | ⬜ | — |
 | T25 | Hackathon: data mitra + latihan demo | — | Must | ⬜ | — |
 | T26 | Pengingat H-1 (F15) | — | Could | ⬜ | Fitur kecil bernilai besar |

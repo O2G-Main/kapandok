@@ -5,6 +5,7 @@ import logging
 import re
 
 from app.db import execute, lock_workspace, minute, pack, rows, scalar
+from app.forecast import scheduled_forecasts
 from app.routers.fixtures import WEB_FIXTURE
 from app.workspace import config
 
@@ -35,9 +36,10 @@ def tick(engine):
             "SELECT extract(epoch FROM now()-started_at)/60 FROM demo_run WHERE id=:run",
             run=run,
         )
+        scheduled_forecasts(db, run, elapsed, minute(WEB_FIXTURE["snapshot"]))
         for row in rows(
             db,
-            "SELECT id,payload FROM sesi_praktik WHERE tanggal='2026-11-09' AND payload->>'status'='menunggu_konfirmasi'",
+            "SELECT id,payload,extract(epoch FROM now()-konfirmasi_diminta)/60 AS wait_minutes FROM sesi_praktik WHERE tanggal='2026-11-09' AND payload->>'status'='menunggu_konfirmasi'",
         ):
             s = row["payload"]
             start = next(
@@ -55,7 +57,12 @@ def tick(engine):
             original = next(x for x in WEB_FIXTURE["sesi"] if x["id"] == s["id"])
             sent = re.search(r"\d{2}\.\d{2}", original["konfirmasi_dokter"])
             offset = minute(WEB_FIXTURE["snapshot"]) - minute(sent[0]) if sent else 0
-            if elapsed + offset < step * settings["batas_konfirmasi"]:
+            wait_minutes = (
+                row["wait_minutes"]
+                if row["wait_minutes"] is not None
+                else elapsed + offset
+            )
+            if wait_minutes < step * settings["batas_konfirmasi"]:
                 continue
             label = "Pengingat konfirmasi" if step == 1 else "Belum dikonfirmasi"
             s["konfirmasi_dokter"] = label
