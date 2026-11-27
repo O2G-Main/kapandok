@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { LocateFixed, MapPin, ArrowUpRight, Navigation } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { departureTime, routeEstimate, readRoadRoute } from '@/lib/travel';
@@ -9,6 +9,7 @@ import type { Pasien } from '@/lib/types';
 type Point = { latitude: number; longitude: number };
 type Estimate = ReturnType<typeof routeEstimate> & ReturnType<typeof departureTime>;
 export function TravelPlanner({ pasien, onDeparture }: { pasien: Pasien; onDeparture: (time: string | null) => void }) {
+  const titleId = useId();
   const [status, setStatus] = useState('');
   const [loading, setLoading] = useState(false);
   const [origin, setOrigin] = useState<Point | null>(null);
@@ -45,9 +46,9 @@ export function TravelPlanner({ pasien, onDeparture }: { pasien: Pasien; onDepar
   }
   const maps = new URLSearchParams({ api: '1', destination: `${config.destination.latitude},${config.destination.longitude}`, travelmode: 'driving' });
   if (origin) maps.set('origin', `${origin.latitude},${origin.longitude}`);
-  return <section className="panel travel-planner" aria-labelledby="travel-title" aria-busy={loading}>
+  return <section className="panel travel-planner" aria-labelledby={titleId} aria-busy={loading}>
     <span className="badge info"><Navigation aria-hidden="true" />Perjalanan ke rumah sakit</span>
-    <h2 id="travel-title">Kami hitungkan jam berangkat Anda.</h2>
+    <h2 id={titleId}>Kami hitungkan jam berangkat Anda.</h2>
     <p>Durasi rute dari lokasi Anda dipadukan dengan jam datang ke poli, agar tidak datang terlalu awal atau terlambat.</p>
     <p className="small muted">Dengan menekan tombol lokasi, koordinat diteruskan ke layanan rute OSRM. Lokasi tidak disimpan oleh aplikasi.</p>
     <Button onClick={locate} disabled={loading}><LocateFixed aria-hidden="true" />{loading ? 'Sedang menghitung…' : 'Hitung dari lokasi saya'}</Button>

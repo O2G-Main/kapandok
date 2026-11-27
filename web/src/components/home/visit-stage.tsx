@@ -202,7 +202,7 @@ export function VisitStage() {
         <Link href="/jadwal">
           Lihat jadwal dokter <ArrowUpRight size={15} />
         </Link>
-        <a href="#demo">Coba demo</a>
+        <a href="#book">Untuk petugas poli</a>
       </div>
     </section>
   );

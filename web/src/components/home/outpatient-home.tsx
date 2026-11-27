@@ -18,6 +18,9 @@ import { LogoSymbol, LogoWordmark } from "@/components/logo";
 import { PillNav } from "@/components/ui/pill-nav";
 import { useSnapshot } from "@/lib/api/resource";
 import { VisitTools } from "@/components/landing/landing-page";
+import { Chat } from "@/components/phone-notifications";
+import { PhoneFrame } from "@/components/phone-frame";
+import { PatientPortal } from "./patient-portal";
 import { ClinicIntro } from "./clinic-intro";
 import { VisitStage } from "./visit-stage";
 import "./outpatient-home.css";
@@ -47,12 +50,17 @@ const workflow = [
     "Dokter cukup mengetuk.",
     "Dokter dapat menyetujui perkiraan, mengubah jam mulai, atau membatalkan praktik lewat WhatsApp.",
     MessageCircle,
-    Menu,
   ],
   [
     "Keberangkatan",
     "Berangkat dari lokasi Anda.",
     "Pasien mengetuk Hadir, membuka tautan kunjungan, lalu memilih lokasi untuk menghitung waktu berangkat.",
+    MapPin,
+  ],
+  [
+    "Portal pasien",
+    "Temukan waktu terbaik untuk berangkat.",
+    "Buka portal di ponsel, lalu izinkan akses lokasi. Lihat jarak ke poli, waktu tempuh, dan jam berangkat yang disesuaikan untuk Anda.",
     MapPin,
   ],
   [
@@ -121,7 +129,7 @@ function Workflow() {
   const data = useSnapshot(),
     session = data.sesi.find((s) => s.id === "s-pd-rina")!,
     visit = data.antrean_rina.find((p) => p.kode_booking === "KD-4812")!;
-  const { ref, compact, step } = useChapterSteps(5);
+  const { ref, compact, step } = useChapterSteps(workflow.length);
   const previews = [
     [
       ["Poli", session.poli],
@@ -143,6 +151,7 @@ function Workflow() {
       ["Tiba di poli", visit.jam_datang],
       ["Perkiraan dipanggil", visit.perkiraan_dipanggil],
     ],
+    [],
     [
       ["Antrean", String(visit.antrean)],
       ["Pasien", visit.nama],
@@ -151,12 +160,19 @@ function Workflow() {
   ];
   function jump(index: number) {
     const node = ref.current;
+    if (compact) {
+      node
+        ?.querySelectorAll<HTMLElement>(".step-spread")
+        [index]?.scrollIntoView({ block: "start" });
+      return;
+    }
     if (node)
       window.scrollTo({
         top:
           window.scrollY +
           node.getBoundingClientRect().top +
-          ((index + 0.25) / 5) * (node.offsetHeight - window.innerHeight),
+          ((index + 0.25) / workflow.length) *
+            (node.offsetHeight - window.innerHeight),
         behavior: "instant",
       });
   }
@@ -181,24 +197,45 @@ function Workflow() {
                 }}
               >
                 <div>
-                  <span className="step-index">0{i + 1} / 05</span>
+                  <span className="step-index">
+                    0{i + 1} / 0{workflow.length}
+                  </span>
                   <h2>{title}</h2>
                   <p>{body}</p>
                 </div>
-                <div className="workflow-proof">
-                  <div>
-                    <Icon size={19} />
-                    <strong>{label}</strong>
+                {i >= 2 && i <= 4 ? (
+                  <div className="workflow-phone" aria-label={label}>
+                    <PhoneFrame>
+                      {i === 4 ? (
+                        <PatientPortal
+                          key={visit.jam_datang}
+                          patient={visit}
+                          cancelled={session.status === "batal"}
+                        />
+                      ) : (
+                        <Chat
+                          doctor={i === 2}
+                          onOpenPatient={i === 3 ? () => jump(4) : undefined}
+                        />
+                      )}
+                    </PhoneFrame>
                   </div>
-                  <dl>
-                    {previews[i].map(([field, value]) => (
-                      <div key={field}>
-                        <dt>{field}</dt>
-                        <dd>{value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
+                ) : (
+                  <div className="workflow-proof">
+                    <div>
+                      <Icon size={19} />
+                      <strong>{label}</strong>
+                    </div>
+                    <dl>
+                      {previews[i].map(([field, value]) => (
+                        <div key={field}>
+                          <dt>{field}</dt>
+                          <dd>{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                )}
               </motion.article>
             ),
         )}
@@ -226,7 +263,7 @@ function ChapterHeader({ current }: { current: string }) {
   const toggle = useRef<HTMLButtonElement>(null);
   const navigation = [
     ...chapters,
-    ["Demo", "#demo"],
+    ["Alur kunjungan", "#demo"],
     ["Jadwal dokter", "/jadwal"],
   ] as const;
   return (
@@ -420,8 +457,8 @@ export function OutpatientHome() {
               <em>di ruang tunggu.</em>
             </h2>
             <p>
-              Hasil berikut dihitung dari data sintesis untuk menguji alur rawat
-              jalan.
+              Perbandingan waktu tunggu dengan jadwal tetap dan jam datang
+              pribadi, berdasarkan data sintesis.
             </p>
             <a href="#kalkulator">
               Hitung waktu berangkat <ArrowUpRight size={16} />

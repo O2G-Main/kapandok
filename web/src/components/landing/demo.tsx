@@ -12,6 +12,7 @@ import {
 import { useWorkspace } from "@/lib/api/resource";
 import { menit } from "@/lib/format";
 import { Chat } from "@/components/phone-notifications";
+import { PatientPortal } from "@/components/home/patient-portal";
 import { PhoneFrame } from "@/components/phone-frame";
 import { updateDoctorSession } from "@/components/doctor-replies";
 
@@ -52,7 +53,7 @@ function LocationSelect({
   );
 }
 
-export function Board({ hero = false }: { hero?: boolean }) {
+export function Board({ hero = false, example = false }: { hero?: boolean; example?: boolean }) {
   const { data, session, patient } = useVisit();
   const [tab, setTab] = useState("Jadwal");
   const summary = data.ringkasan_pesan_rina;
@@ -103,7 +104,7 @@ export function Board({ hero = false }: { hero?: boolean }) {
       <div className="pp-board-body">
         <div className="pp-between">
           <small>Poli {session.poli} · 9 November 2026</small>
-          <span className="pp-live">Live</span>
+          <span className="pp-live">{example ? "Data sintesis" : "Live"}</span>
         </div>
         <h3>{session.dokter}</h3>
         {tab === "Jadwal" && (
@@ -192,7 +193,7 @@ export function Demo({ home }: { home: boolean }) {
   const [location, setLocation] = useState(9);
   const [used, setUsed] = useState(false);
   function reset() {
-    apply("Kembalikan sesi pitch", (prev) => ({
+    apply("Pulihkan jadwal awal", (prev) => ({
       ...prev,
       sesi: prev.sesi.map((s) => (s.id === session.id ? originalSession : s)),
       antrean_rina: baseline.antrean_rina,
@@ -218,15 +219,26 @@ export function Demo({ home }: { home: boolean }) {
     <>
       <div className="pp-demo-layout">
         <div>
-          <h3>01 / WhatsApp dokter</h3>
+          <h3>{home ? "WhatsApp dokter" : "01 / WhatsApp dokter"}</h3>
           <PhoneFrame>
             <Chat doctor landing={home} />
           </PhoneFrame>
         </div>
         <div>
-          <h3>02 / {web ? "Tampilan pasien" : "WhatsApp pasien"}</h3>
+          <h3>{home ? "" : "02 / "}{web ? "Tampilan pasien" : "WhatsApp pasien"}</h3>
           <PhoneFrame>
-            {web ? (
+            {web && home ? (
+              <>
+                <PatientPortal
+                  key={patient.jam_datang}
+                  patient={patient}
+                  cancelled={session.status === "batal"}
+                />
+                <button className="pp-link" onClick={() => setWeb(false)}>
+                  Kembali ke WhatsApp
+                </button>
+              </>
+            ) : web ? (
               <div className="pp-visit">
                 <small>Jam datang saya</small>
                 <h3>{patient.nama}</h3>
@@ -267,8 +279,8 @@ export function Demo({ home }: { home: boolean }) {
           </PhoneFrame>
         </div>
         <div className="pp-console">
-          <h3>03 / Ruang petugas</h3>
-          <Board />
+          <h3>{home ? "Dashboard petugas" : "03 / Ruang petugas"}</h3>
+          <Board example={home} />
           <button
             className="pp-btn"
             disabled={
@@ -347,10 +359,7 @@ export function Calculator() {
         menit = saran berangkat
       </p>
       <p>
-        Durasi konsultasi mengikuti selisih waktu panggil pada antrean data
-        sintesis. Perkiraan dari data sintesis. Lokasi hanya dipakai untuk
-        menghitung waktu tempuh, dan hanya dipakai bila pasien mengetuk
-        &apos;Gunakan lokasi Anda&apos;.
+        Perkiraan menggunakan antrean data sintesis dan waktu tempuh yang Anda pilih. Untuk menghitung rute dari lokasi Anda, buka portal pasien.
       </p>
     </div>
   );

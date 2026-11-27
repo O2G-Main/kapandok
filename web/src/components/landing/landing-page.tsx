@@ -22,6 +22,10 @@ import { Entrance, easeOut as ease } from "@/components/ui/entrance";
 import BlurText from "@/components/ui/BlurText";
 import { PillNav } from "@/components/ui/pill-nav";
 import { useSessionField } from "@/lib/api/resource";
+import {
+  ProductFooter,
+  StaffDemoButton,
+} from "@/components/home/product-footer";
 import "./landing.css";
 
 const steps = [
@@ -358,12 +362,17 @@ export function VisitTools({ home }: { home: boolean }) {
     <>
       <Section
         id="demo"
-        eyebrow="DEMO LIVE"
-        title="Lihat cara pakainya, langsung di sini."
+        eyebrow={home ? "KUNJUNGAN RAWAT JALAN" : "DEMO LIVE"}
+        title={
+          home
+            ? "Satu perubahan jadwal, semua mendapat kabar."
+            : "Lihat cara pakainya, langsung di sini."
+        }
       >
         <p>
-          Tidak ada slide. Ini aplikasi yang sama dengan yang dipakai petugas
-          dan pasien.
+          {home
+            ? "Ikuti kabar dari dokter hingga ponsel pasien. Coba ubah jam praktik dan lihat jadwal kunjungan ikut menyesuaikan."
+            : "Tidak ada slide. Ini aplikasi yang sama dengan yang dipakai petugas dan pasien."}
         </p>
         {!home || source === "Data sintesis" ? (
           <Demo home={home} />
@@ -378,26 +387,40 @@ export function VisitTools({ home }: { home: boolean }) {
       >
         <Calculator />
       </Section>
-      <Section
-        id="book"
-        eyebrow="BOOK DEMO"
-        title="Coba KapanDok di poli Anda."
-      >
-        <p>
-          Tidak ada harga di halaman ini. Kami menunjukkan dulu cara kerjanya di
-          poli Anda, dengan jadwal dan antrean Anda sendiri.
-        </p>
-        <div className="pp-book">
-          <RequestForm />
-          <aside>
-            <h3>Atau coba langsung sekarang</h3>
-            <a href="#demo" className="pp-btn">
-              Buka demo interaktif
-            </a>
-            <Link href="/masuk">Masuk sebagai petugas/admin</Link>
-          </aside>
-        </div>
-      </Section>
+      {home ? (
+        <section className="home-workspace-cta" id="book">
+          <div>
+            <small className="chapter-tag">Untuk petugas poli</small>
+            <h2>Jadwal berubah? Kabari pasien dari satu dashboard.</h2>
+            <p>
+              Lihat sesi yang perlu perhatian, pantau balasan pasien, dan tindak
+              lanjuti permintaan jadwal ulang.
+            </p>
+          </div>
+          <StaffDemoButton />
+        </section>
+      ) : (
+        <Section
+          id="book"
+          eyebrow="BOOK DEMO"
+          title="Coba KapanDok di poli Anda."
+        >
+          <p>
+            Tidak ada harga di halaman ini. Kami menunjukkan dulu cara kerjanya
+            di poli Anda, dengan jadwal dan antrean Anda sendiri.
+          </p>
+          <div className="pp-book">
+            <RequestForm />
+            <aside>
+              <h3>Atau coba langsung sekarang</h3>
+              <a href="#demo" className="pp-btn">
+                Buka demo interaktif
+              </a>
+              <Link href="/masuk">Masuk sebagai petugas/admin</Link>
+            </aside>
+          </div>
+        </Section>
+      )}
       <Section
         id="faq"
         eyebrow="FAQ"
@@ -421,65 +444,75 @@ export function VisitTools({ home }: { home: boolean }) {
               transition={{ duration: reduced ? 0 : 0.24 }}
               aria-hidden={faq !== i}
             >
-              <p>{a}</p>
+              <p>
+                {home && q === "Apakah data saya aman?"
+                  ? "Anda memegang kendali atas lokasi Anda. Koordinat dipakai untuk menghitung rute setelah Anda memberi izin. Contoh kunjungan di halaman ini memakai data sintesis."
+                  : a}
+              </p>
             </motion.div>
           </div>
         ))}
       </Section>
-      <section className="pp-end">
-        <AccentTitle text="Siap mencoba KapanDok?" />
-        <p>Cek jadwal hari ini, atau book demo untuk poli Anda.</p>
-        <RequestForm compact />
-        <Link href="/masuk">Masuk sebagai petugas/admin</Link>
-        <Link href="/masuk">
-          Untuk klinik dan dokter, kelola jadwal praktik
-        </Link>
-      </section>
-      <footer className="pp-footer">
-        {[
-          [
-            "Untuk pasien",
-            ["Cek jadwal", "/jadwal"],
-            ["Kode booking", "/cek"],
-            ["Cara kerja", "#cara-kerja"],
-            ["FAQ", "#faq"],
-          ],
-          [
-            "Untuk dokter",
-            ["Konfirmasi WA", "#demo"],
-            ["Jadwal praktik", "/jadwal"],
-          ],
-          [
-            "Untuk klinik",
-            ["Dashboard petugas", "/masuk"],
-            ["Integrasi", "/admin/integrasi"],
-            ["Book demo", "#book"],
-          ],
-          [
-            "Sumber",
-            [
-              "PRD",
-              "https://github.com/Orang2-BU/kapandok/blob/main/docs/01-PRD.md",
-            ],
-            ["Panduan", "/bantuan"],
-            ["Privasi", "/privasi"],
-            ["Kontak tim", "#book"],
-          ],
-        ].map(([group, ...links]) => (
-          <div key={String(group)}>
-            <b>{group}</b>
-            {links.map(([label, href]) => (
-              <Link key={label} href={href}>
-                {label}
-              </Link>
+      {home ? (
+        <ProductFooter />
+      ) : (
+        <>
+          <section className="pp-end">
+            <AccentTitle text="Siap mencoba KapanDok?" />
+            <p>Cek jadwal hari ini, atau book demo untuk poli Anda.</p>
+            <RequestForm compact />
+            <Link href="/masuk">Masuk sebagai petugas/admin</Link>
+            <Link href="/masuk">
+              Untuk klinik dan dokter, kelola jadwal praktik
+            </Link>
+          </section>
+          <footer className="pp-footer">
+            {[
+              [
+                "Untuk pasien",
+                ["Cek jadwal", "/jadwal"],
+                ["Kode booking", "/cek"],
+                ["Cara kerja", "#cara-kerja"],
+                ["FAQ", "#faq"],
+              ],
+              [
+                "Untuk dokter",
+                ["Konfirmasi WA", "#demo"],
+                ["Jadwal praktik", "/jadwal"],
+              ],
+              [
+                "Untuk klinik",
+                ["Dashboard petugas", "/masuk"],
+                ["Integrasi", "/admin/integrasi"],
+                ["Book demo", "#book"],
+              ],
+              [
+                "Sumber",
+                [
+                  "PRD",
+                  "https://github.com/Orang2-BU/kapandok/blob/main/docs/01-PRD.md",
+                ],
+                ["Panduan", "/bantuan"],
+                ["Privasi", "/privasi"],
+                ["Kontak tim", "#book"],
+              ],
+            ].map(([group, ...links]) => (
+              <div key={String(group)}>
+                <b>{group}</b>
+                {links.map(([label, href]) => (
+                  <Link key={label} href={href}>
+                    {label}
+                  </Link>
+                ))}
+              </div>
             ))}
-          </div>
-        ))}
-        <small>
-          KapanDok · UMS Health Innovation Hackathon 2026, tantangan RS-01, tim
-          Hadi sudah membaik. Angka dampak dari data sintesis.
-        </small>
-      </footer>
+            <small>
+              KapanDok · UMS Health Innovation Hackathon 2026, tantangan RS-01,
+              tim Hadi sudah membaik. Angka dampak dari data sintesis.
+            </small>
+          </footer>
+        </>
+      )}
     </>
   );
 }
