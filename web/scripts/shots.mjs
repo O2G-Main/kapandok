@@ -152,6 +152,7 @@ try {
   assert.ok(await page.locator('.desktop-sidebar').getByRole('link', { name: 'Jadwal publik', exact: true }).isVisible());
   await page.locator('.desktop-sidebar').getByRole('link', { name: 'Jadwal publik', exact: true }).click();
   await page.waitForURL('**/jadwal');
+  await page.locator('.public-schedule').waitFor();
   assert.ok(await page.locator('.public-page').evaluate(n => n.getBoundingClientRect().width) > 1000);
   await page.getByRole('combobox', { name: 'Filter poli publik', exact: true }).click(); await page.getByRole('option', { name: 'Mata', exact: true }).click();
   assert.equal(await page.locator('.public-doctor').count(), 1);
