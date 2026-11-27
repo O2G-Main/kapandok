@@ -168,3 +168,5 @@ Verifikasi lokal Q1–Q12: 19 tes unit, paritas delapan rute mock/API dan 66 pem
 Landing memakai komposisi Teal Treasury dengan ringkasan sesi, antrean, aktivitas, dan tautan pasien. Referensi gerak diperiksa menggunakan Reanimate lokal.
 
 Ronde 2 frontend: kalender Indonesia di Riwayat, palet merek di landing, empat kartu Integrasi responsif, dan percakapan dokter/pasien di bingkai HP. Konfirmasi, penyesuaian jam, satu pengingat, dan eskalasi berjalan dalam sesi browser. Pengiriman WA, penjadwalan di latar belakang, dan penyimpanan permanen menunggu backend. Pemeriksaan dua mode: paritas delapan halaman, jam kanonik pulih setelah muat ulang, dan lebar kartu Integrasi 751/556/343 px pada viewport 1830/1440/375 px.
+
+Ronde G1–G5: Riwayat dapat menelusuri tanggal arsip hingga hari ini. Chat di bingkai HP memiliki riwayat, balasan cepat di atas input, konfirmasi pembatalan dan pembaruan timeline. Uji browser pada port 3000 dan 3001 mencakup konfirmasi, tiga penyesuaian waktu, pembatalan, dan peralihan tanggal Riwayat. Seluruh aksi masih dalam sesi frontend.
