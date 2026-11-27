@@ -1,8 +1,7 @@
-import { getSnapshot } from '@/lib/api/client';
-import { Pitch } from './pitch';
+import { Pitch } from "./pitch";
 
-export const metadata = { title: 'Pitch KapanDok' };
+export const metadata = { title: "Pitch KapanDok" };
 
-export default async function PitchPage() {
-  return <Pitch baseline={await getSnapshot()} />;
+export default function PitchPage() {
+  return <Pitch />;
 }

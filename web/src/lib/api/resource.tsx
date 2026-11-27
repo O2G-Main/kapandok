@@ -7,6 +7,7 @@ import type fixture from '@/data/mockup-data.json';
 export type Snapshot = typeof fixture;
 type Entry = { title: string; time: string };
 type Workspace = {
+  baseline: Snapshot;
   data: Snapshot;
   fields: Record<string, unknown>;
   setFields: React.Dispatch<React.SetStateAction<Record<string, unknown>>>;
@@ -44,7 +45,7 @@ export function SnapshotProvider({ value, children }: { value: Snapshot; childre
     const time = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).format(new Date());
     setState(previous => ({ data: change(previous.data), log: [{ title, time }, ...previous.log] }));
   }
-  return <WorkspaceContext.Provider value={{ ...state, apply, fields, setFields }}>{children}</WorkspaceContext.Provider>;
+  return <WorkspaceContext.Provider value={{ ...state, baseline: value, apply, fields, setFields }}>{children}</WorkspaceContext.Provider>;
 }
 
 export function useWorkspace() {
