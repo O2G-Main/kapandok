@@ -16,7 +16,7 @@ export function ClinicIntro() {
     } catch {
       return;
     }
-    node.hidden = false;
+    node.removeAttribute("hidden");
     const controls = animate([
       [
         ".logo-symbol",
@@ -31,7 +31,7 @@ export function ClinicIntro() {
       ],
     ]);
     const hide = () => {
-      node.hidden = true;
+      node.setAttribute("hidden", "");
     };
     controls.then(hide);
     window.addEventListener("pointerdown", hide, { once: true });

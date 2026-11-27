@@ -11,6 +11,7 @@ import {
   Clock3,
   MapPin,
   MessageCircle,
+  Menu,
 } from "lucide-react";
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import { LogoSymbol, LogoWordmark } from "@/components/logo";
@@ -46,6 +47,7 @@ const workflow = [
     "Dokter cukup mengetuk.",
     "Dokter dapat menyetujui perkiraan, mengubah jam mulai, atau membatalkan praktik lewat WhatsApp.",
     MessageCircle,
+    Menu,
   ],
   [
     "Keberangkatan",
@@ -165,7 +167,19 @@ function Workflow() {
         {workflow.map(
           ([label, title, body, Icon], i) =>
             (compact || i === step) && (
-              <article key={label} className="step-spread">
+              <motion.article
+                key={label}
+                className="step-spread"
+                initial={
+                  compact ? false : { opacity: 0, y: 40, filter: "blur(4px)" }
+                }
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{
+                  duration: 0.8,
+                  ease: [0.22, 1, 0.36, 1],
+                  y: { duration: 1.2, ease: [0.22, 1, 0.36, 1] },
+                }}
+              >
                 <div>
                   <span className="step-index">0{i + 1} / 05</span>
                   <h2>{title}</h2>
@@ -185,7 +199,7 @@ function Workflow() {
                     ))}
                   </dl>
                 </div>
-              </article>
+              </motion.article>
             ),
         )}
         {!compact && (
@@ -208,6 +222,13 @@ function Workflow() {
 }
 
 function ChapterHeader({ current }: { current: string }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const navigation = [
+    ...chapters,
+    ["Demo", "#demo"],
+    ["Jadwal dokter", "/jadwal"],
+  ] as const;
   return (
     <header
       className="clinic-header"
@@ -217,13 +238,44 @@ function ChapterHeader({ current }: { current: string }) {
         <LogoSymbol />
         <LogoWordmark />
       </Link>
-      <PillNav items={chapters} />
+      <PillNav items={navigation} />
       <div>
         <Link href="/masuk">Masuk</Link>
         <Link className="booking-cta" href="/cek">
           Kode booking <ArrowUpRight size={16} />
         </Link>
+        <button
+          type="button"
+          className="chapter-toggle"
+          ref={toggle}
+          aria-label="Menu beranda"
+          aria-controls="mobile-chapters"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen(!menuOpen)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setMenuOpen(false);
+          }}
+        >
+          <Menu size={20} />
+        </button>
       </div>
+      <nav
+        id="mobile-chapters"
+        hidden={!menuOpen}
+        aria-label="Navigasi beranda"
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            setMenuOpen(false);
+            toggle.current?.focus();
+          }
+        }}
+      >
+        {navigation.map(([label, href]) => (
+          <Link key={href} href={href} onClick={() => setMenuOpen(false)}>
+            {label}
+          </Link>
+        ))}
+      </nav>
     </header>
   );
 }

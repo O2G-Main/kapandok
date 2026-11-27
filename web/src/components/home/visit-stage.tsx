@@ -18,7 +18,7 @@ function smoothPhase(value: number, start: number, end: number) {
   return t * t * (3 - 2 * t);
 }
 
-export function AppointmentTicket() {
+function AppointmentTicket() {
   const data = useSnapshot();
   const doctor = data.sesi.find((s) => s.id === "s-pd-rina")!;
   const visit = data.antrean_rina.find((p) => p.kode_booking === "KD-4812")!;
@@ -79,7 +79,9 @@ export function VisitStage() {
   const bottomY = useTransform(phase, (z) => `${9 * z}vh`);
   const reveal = useTransform(
     scrollYProgress,
-    (p) => Math.max(0, Math.min(1, (p - .22) / .1)) * Math.max(0, 1 - 1.3 * smoothPhase(p, .8, .98)),
+    (p) =>
+      Math.max(0, Math.min(1, (p - 0.22) / 0.1)) *
+      Math.max(0, 1 - 1.3 * smoothPhase(p, 0.8, 0.98)),
   );
   const glow = useTransform(scrollYProgress, (p) => smoothPhase(p, 0.1, 0.32));
   const orbScale = useTransform(
@@ -146,7 +148,7 @@ export function VisitStage() {
             <motion.div style={{ x: driftX, y: driftY }}>
               <motion.div
                 className="ticket-float"
-                initial={false}
+                initial={reduced ? false : { rotate: -4, y: -6 }}
                 animate={
                   reduced
                     ? { rotate: 0, y: 0 }

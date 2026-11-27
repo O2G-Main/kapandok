@@ -80,6 +80,7 @@
   color: #69a1ff;
 }
 .clinic-brand .logo-wordmark {
+  color: inherit;
   width: 94px;
 }
 .clinic-header nav {
@@ -219,6 +220,8 @@
   mask-image: linear-gradient(transparent, #000);
 }
 .clinic-home .visit-stage h1 {
+  position: absolute;
+  inset: 0;
   margin: 0;
   font:
     680 clamp(43px, 4.9vw, 86px)/1.03 var(--font-jakarta),
@@ -603,16 +606,9 @@
 .clinic-home .pp-end em {
   color: white;
 }
-@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
-  .step-spread {
-    animation: clinic-step-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  @keyframes clinic-step-in {
-    from {
-      opacity: 0;
-      transform: translateY(40px);
-    }
-  }
+.clinic-header .chapter-toggle,
+.clinic-header #mobile-chapters {
+  display: none;
 }
 @media (max-width: 1023px) {
   .chapter-rail {
@@ -644,6 +640,39 @@
   .clinic-header nav {
     display: none;
   }
+  .clinic-header .chapter-toggle {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 40px;
+    border-radius: 8px;
+  }
+  .clinic-header {
+    gap: 6px;
+  }
+  .clinic-header > div {
+    gap: 8px;
+  }
+  .clinic-header .booking-cta svg {
+    display: none;
+  }
+  .clinic-header .booking-cta {
+    white-space: nowrap;
+    padding: 10px 12px;
+  }
+  .clinic-header #mobile-chapters:not([hidden]) {
+    display: grid;
+    gap: 0;
+    position: absolute;
+    inset: 100% 0 auto;
+    padding: 4px 16px 12px;
+    background: #fafbfd;
+    color: var(--ink);
+    box-shadow: 0 10px 20px #10244418;
+  }
+  #mobile-chapters a {
+    padding: 10px 8px;
+  }
   .clinic-brand .logo-wordmark {
     width: 83px;
   }
@@ -663,6 +692,7 @@
   .clinic-home .visit-stage h1 {
     position: absolute;
     top: 16%;
+    bottom: auto;
     left: 5%;
     right: 5%;
     text-align: center;
