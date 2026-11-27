@@ -62,10 +62,10 @@
 |---|---|---|---|---|
 | P1 | Cek jadwal dokter | Must | ⬜ | Fase 0 |
 | P2 | Detail jadwal dokter | Should | ⬜ | — |
-| P3 | Masukkan kode booking | Must | ⬜ | — |
+| P3 | Masukkan kode booking | Must | ✅ | Kode demo tervalidasi di frontend. |
 | P4 | Jam datang saya | Must | ⬜ | Fase 0 |
 | P5 | Pilih slot pengganti | Should | 🔄 | Tinjau pilihan simulasi tersedia; penyimpanan menunggu API. |
-| P6 | Kebijakan privasi | Should | ⬜ | — |
+| P6 | Kebijakan privasi | Should | ✅ | Halaman privasi demo. |
 | P7 | Masuk | Must | ⬜ | — |
 | P8 | Lupa password | Could | ⬜ | — |
 | P9 | Profil & keamanan | Could | ⬜ | — |
@@ -85,7 +85,7 @@
 | P23 | Tidak ditemukan | Should | ⬜ | — |
 | P24 | Galat server | Should | ⬜ | — |
 | P25 | Akses ditolak | Must | ⬜ | — |
-| P26 | Bantuan pasien | Should | ⬜ | — |
+| P26 | Bantuan pasien | Should | ✅ | Panduan perubahan jam, lokasi poli, dan jadwal ulang. |
 | P27 | Log aktivitas | Could | ⬜ | — |
 | P28 | Riwayat sesi | Should | ⬜ | — |
 | P29 | Detail dokter | Should | ⬜ | — |
