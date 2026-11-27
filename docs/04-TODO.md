@@ -194,3 +194,5 @@ Dari Cek jadwal dokter atau Sesi praktik, **Buka layar lobi** membuka papan jadw
 Video demo [KapanDok · Setengah jam](../demo-maskot-kapandok/kapandok-demo.mp4) berdurasi 56 detik. Maskot jam saku mengikuti perubahan praktik dr. Rina dari 10.15 ke 10.45, saran berangkat Ibu Sri ke 11.21, lalu pembaruan layar lobi. Takarir, musik dan proyek render tersedia di folder yang sama.
 
 Portal HP dokter menampilkan kartu sesi, pasien pertama terjadwal, dan empat kartu antrean berikutnya. Daftar dapat dibuka hingga 22 nama pada sesi dr. Rina. Jam datang dan perkiraan dipanggil mengikuti perubahan jam praktik. Pembatalan menyembunyikan jadwal pasien. Uji `pnpm test:phone-demo` mencakup kedua mode pada lebar 375 px dengan data sintesis.
+
+Di beranda, langkah konfirmasi dokter, keberangkatan, dan portal pasien pada bagian Cara kerja kini berupa ilustrasi berurutan yang diputar saat terlihat. Jam ilustrasi mengikuti contoh awal dan pilihan lokasi digambarkan tanpa mengakses lokasi perangkat. Pengunjung mencoba perubahan jadwal dan perhitungan rute di bagian Demo.

@@ -50,6 +50,18 @@ try {
     await demo.locator('.travel-result').waitFor();
     assert.match(await demo.locator('.travel-result').innerText(), /11\.06/);
     assert.match(await demo.locator('.travel-result').innerText(), /6,7 km/);
+    const workflow = page.locator('#cara-kerja');
+    const steps = workflow.getByRole('navigation', { name: 'Langkah cara kerja' });
+    for (const [label, content] of [
+      ['Konfirmasi', /10\.15/],
+      ['Keberangkatan', /10\.51/],
+      ['Portal pasien', /9\s*menit/],
+    ]) {
+      await steps.getByRole('button', { name: new RegExp(label) }).click();
+      const figure = workflow.getByRole('figure');
+      await figure.getByText(content).first().waitFor();
+      assert.equal(await figure.locator('a, button, input, form').count(), 0);
+    }
     await page.locator('#book').getByRole('button', {name:'Coba dashboard petugas'}).click();
     await page.waitForURL('**/app/dashboard');
     await page.getByText('10.30', { exact: true }).first().waitFor();

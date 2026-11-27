@@ -218,7 +218,10 @@ try {
   const steps = page.getByRole('navigation', { name: 'Langkah cara kerja' });
   await steps.getByRole('button', { name: /Keberangkatan/ }).click();
   await page.getByRole('heading', { name: 'Berangkat dari lokasi Anda.' }).waitFor();
-  assert.match(await page.locator('.workflow-phone .wa-thread').innerText(), /10\.51/);
+  const scene = page.getByRole('figure', { name: 'Jam kunjungan pribadi lewat WhatsApp' });
+  assert.match(await scene.innerText(), /10\.51/);
+  await scene.getByText('Hadir', { exact: true }).waitFor();
+  assert.equal(await scene.locator('button, input, a, form').count(), 0);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open('/', 375);
   // The responsive layout expands the server-rendered chapter after hydration.

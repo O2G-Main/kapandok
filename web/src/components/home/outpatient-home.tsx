@@ -16,11 +16,9 @@ import {
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import { LogoSymbol, LogoWordmark } from "@/components/logo";
 import { PillNav } from "@/components/ui/pill-nav";
-import { useSnapshot } from "@/lib/api/resource";
+import { useSnapshot, useWorkspace } from "@/lib/api/resource";
 import { VisitTools } from "@/components/landing/landing-page";
-import { Chat } from "@/components/phone-notifications";
-import { PhoneFrame } from "@/components/phone-frame";
-import { PatientPortal } from "./patient-portal";
+import { WorkflowIllustration } from "./workflow-illustration";
 import { ClinicIntro } from "./clinic-intro";
 import { VisitStage } from "./visit-stage";
 import "./outpatient-home.css";
@@ -126,38 +124,27 @@ const about = [
   ],
 ];
 function Workflow() {
-  const data = useSnapshot(),
-    session = data.sesi.find((s) => s.id === "s-pd-rina")!,
-    visit = data.antrean_rina.find((p) => p.kode_booking === "KD-4812")!;
+  const { baseline } = useWorkspace();
+  const session = baseline.sesi.find((s) => s.id === "s-pd-rina")!;
+  const visit = baseline.antrean_rina.find((p) => p.kode_booking === "KD-4812")!;
   const { ref, compact, step } = useChapterSteps(workflow.length);
-  const previews = [
-    [
+  const previews = {
+    "Jadwal poli": [
       ["Poli", session.poli],
       ["Jadwal resmi", session.jadwal],
       ["Pasien terdaftar", String(session.pasien)],
     ],
-    [
+    "Prediksi": [
       ["Perkiraan mulai", session.prediksi_mulai],
       ["Rentang waktu", session.rentang],
       ["Sesi dokter", session.dokter],
     ],
-    [
-      ["Dokter", session.dokter],
-      ["Konfirmasi", session.konfirmasi_dokter],
-      ["Jam mulai", session.prediksi_mulai],
-    ],
-    [
-      ["Saran berangkat", visit.saran_berangkat],
-      ["Tiba di poli", visit.jam_datang],
-      ["Perkiraan dipanggil", visit.perkiraan_dipanggil],
-    ],
-    [],
-    [
+    "Tindak lanjut": [
       ["Antrean", String(visit.antrean)],
       ["Pasien", visit.nama],
       ["Status pesan", visit.status_pesan.replaceAll("_", " ")],
     ],
-  ];
+  } as const;
   function jump(index: number) {
     const node = ref.current;
     if (compact) {
@@ -191,23 +178,12 @@ function Workflow() {
                   <h2>{title}</h2>
                   <p>{body}</p>
                 </div>
-                {i >= 2 && i <= 4 ? (
-                  <div className="workflow-phone" aria-label={label}>
-                    <PhoneFrame>
-                      {i === 4 ? (
-                        <PatientPortal
-                          key={visit.jam_datang}
-                          patient={visit}
-                          cancelled={session.status === "batal"}
-                        />
-                      ) : (
-                        <Chat
-                          doctor={i === 2}
-                          onOpenPatient={i === 3 ? () => jump(4) : undefined}
-                        />
-                      )}
-                    </PhoneFrame>
-                  </div>
+                {label === "Konfirmasi" || label === "Keberangkatan" || label === "Portal pasien" ? (
+                  <WorkflowIllustration
+                    scene={label === "Konfirmasi" ? "doctor" : label === "Keberangkatan" ? "patient" : "route"}
+                    session={session}
+                    visit={visit}
+                  />
                 ) : (
                   <div className="workflow-proof">
                     <div>
@@ -215,7 +191,7 @@ function Workflow() {
                       <strong>{label}</strong>
                     </div>
                     <dl>
-                      {previews[i].map(([field, value]) => (
+                      {previews[label].map(([field, value]) => (
                         <div key={field}>
                           <dt>{field}</dt>
                           <dd>{value}</dd>

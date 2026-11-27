@@ -853,17 +853,48 @@
 .clinic-home .step-spread > div:first-child > p {
   color: var(--home-muted);
 }
-.workflow-phone {
-  display: grid;
-  place-items: center;
-  background: linear-gradient(135deg, #eaf1ff, #f6f8fb);
-  border-radius: 24px;
-  padding: 10px;
-  min-width: 0;
-}
-.workflow-phone .phone-frame {
-  width: min(100%, clamp(215px, 33svh, 330px));
+.workflow-illustration {
   margin: 0;
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(22px, 4vw, 64px);
+  min-height: clamp(290px, 45vh, 440px);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-primary-soft);
+  background-image: radial-gradient(#2f66e020 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.story-ticket {
+  width: min(100%, 350px);
+  padding: clamp(18px, 2vw, 32px);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: 0 12px 34px -18px #142d5755;
+}
+.story-sender, .story-ticket-foot, .story-receipt {
+  display: flex; align-items: center; gap: var(--spacing-sm);
+}
+.story-sender { font-weight: 700; color: var(--color-on-primary-soft); }
+.story-symbol { width: 22px; height: 22px; }
+.story-time-label, .story-receipt small { display: block; color: var(--color-on-surface-muted); font-size: var(--text-caption); }
+.story-time-label { margin-top: var(--spacing-md); }
+.story-time { display: flex; align-items: baseline; gap: var(--spacing-sm); font-size: clamp(38px, 4vw, 62px); line-height: 1.1; letter-spacing: -.05em; color: var(--night); }
+.story-time small { font-size: var(--text-body-sm); letter-spacing: normal; }
+.story-ticket-foot { margin-top: var(--spacing-md); padding-top: var(--spacing-sm); border-top: 1px solid var(--color-outline); font-size: var(--text-body-sm); }
+.story-route-line { flex: 1; border-top: 2px dashed var(--color-primary); }
+.story-receipt {
+  justify-self: end; position: relative; margin-top: var(--spacing-sm); min-width: 45%;
+  padding: var(--spacing-sm) var(--spacing-md); border-radius: var(--radius-md) var(--radius-md) 0 var(--radius-md);
+  background: var(--color-success-soft); border: 1px solid #b9d7c5; color: var(--color-on-success-soft);
+}
+.story-receipt strong { display: block; }
+.story-receipt svg:last-child { margin-left: auto; }
+.workflow-illustration figcaption { text-align: end; margin-top: var(--spacing-sm); font-size: var(--text-caption); color: var(--ink); }
+@media (prefers-reduced-motion: reduce) {
+  .workflow-illustration > * { opacity: 1 !important; transform: none !important; }
 }
 .clinic-home .patient-portal {
   color: var(--home-text);
@@ -1023,9 +1054,6 @@
   font-size: 13px;
 }
 @media (max-width: 760px) {
-  .workflow-phone .phone-frame {
-    width: min(100%, 320px);
-  }
   .home-workspace-cta {
     align-items: start;
     flex-direction: column;
@@ -1043,23 +1071,6 @@
   (max-height: 590px) {
   .step-spread {
     scroll-margin-top: 80px;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .workflow-phone .wa-thread > .wa-bubble {
-    animation: chat-arrives 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .workflow-phone .wa-thread > .wa-bubble:nth-of-type(2) {
-    animation-delay: 0.12s;
-  }
-  .workflow-phone .wa-thread > .wa-bubble:nth-of-type(n + 3) {
-    animation-delay: 0.24s;
-  }
-  @keyframes chat-arrives {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
   }
 }
 .clinic-home .visit-stage .stage-lead em,
