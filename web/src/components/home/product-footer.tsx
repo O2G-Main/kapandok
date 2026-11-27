@@ -28,7 +28,7 @@ export function ProductFooter() {
         </div>
         <nav aria-label="Produk KapanDok">
           <strong>Produk</strong>
-          <Link href="/jadwal">Jadwal dokter</Link>
+          <Link href="/jadwal">Cek jadwal dokter</Link>
           <Link href="/cek">Portal pasien</Link>
           <Link href="#cara-kerja">Cara kerja</Link>
         </nav>

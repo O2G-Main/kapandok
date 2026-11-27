@@ -157,8 +157,8 @@ try {
   checks.push('History: date filter and empty state recovery');
   await open('/app/dashboard', 1440);
   await page.getByRole('button', { name: 'Tutup sidebar', exact: true }).click();
-  assert.ok(await page.locator('.desktop-sidebar').getByRole('link', { name: 'Jadwal publik', exact: true }).isVisible());
-  await page.locator('.desktop-sidebar').getByRole('link', { name: 'Jadwal publik', exact: true }).click();
+  assert.ok(await page.locator('.desktop-sidebar').getByRole('link', { name: 'Lihat jadwal publik', exact: true }).isVisible());
+  await page.locator('.desktop-sidebar').getByRole('link', { name: 'Lihat jadwal publik', exact: true }).click();
   await page.waitForURL('**/jadwal');
   await page.locator('.public-schedule').waitFor();
   assert.ok(await page.locator('.public-page').evaluate(n => n.getBoundingClientRect().width) > 1000);
@@ -251,6 +251,7 @@ try {
   assert.equal(await page.locator('.followup-row').count(), 5);
   checks.push('Follow-up: real navigation, review, mark complete, empty state, reset and unread filter');
   await open('/', 375);
+  await page.locator('#demo').getByRole('button', { name: 'Ubah keputusan' }).click();
   await page.locator('#demo').getByRole('button', { name: 'Sesuai prediksi' }).click();
   await page.locator('#demo .wa-bubble.out').filter({hasText:'Sesuai prediksi'}).last().waitFor();
   await page.locator('#demo').getByRole('button', {name:'Hadir',exact:true}).click();

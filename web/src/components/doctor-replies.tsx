@@ -26,17 +26,27 @@ export function updateDoctorSession(previous: Snapshot, session: Sesi, action: s
     };
 }
 
+export function doctorConfirmed(session: Sesi) {
+  return session.status === 'terlambat_terkonfirmasi' || session.konfirmasi_dokter.startsWith('Dikonfirmasi dokter');
+}
+
 export function DoctorReplies({ session, onReply }: { session: Sesi; onReply?: (message: string) => void }) {
   const { apply } = useWorkspace();
+  const [revising, setRevising] = useState(false);
   const [editing, setEditing] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   function respond(action: string, delay = 0) {
     const time = new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'});
     apply(session.dokter + ': ' + action, previous => updateDoctorSession(previous, session, action, delay, time));
     setEditing(false);
+    setRevising(false);
     onReply?.(action);
   }
   if (session.status === 'batal') return <p>Praktik dibatalkan.</p>;
+  if (session.status === 'berjalan') return <p>Praktik sudah mulai.</p>;
+  if (doctorConfirmed(session) && !revising) return <div className="wa-actions">
+    <button onClick={() => setRevising(true)}>Ubah keputusan</button>
+  </div>;
   return <div className="wa-actions"><button onClick={() => respond('Sesuai prediksi')}>Sesuai prediksi</button>
     <button aria-expanded={editing} onClick={() => setEditing(!editing)}>Ubah jam mulai</button>
     {editing && <div>{[15,30,60].map(n => <button key={n} onClick={() => respond('Mulai ' + shifted(session.prediksi_mulai,n), n)}>+{n} menit</button>)}</div>}

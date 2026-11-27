@@ -65,7 +65,7 @@ export function AppShell({ children, role }: { role: string; children: React.Rea
           <LogoSymbol /><span className="brand-wordmark"><LogoWordmark /><small>Koordinasi praktik dokter</small></span>
         </Link>
         <BranchedMenu active={active} groups={groups} />
-        <div className="public-nav"><SidebarLink href="/jadwal" label="Jadwal publik" icon={<Globe />} /></div>
+        <div className="public-nav"><SidebarLink href="/jadwal" label="Lihat jadwal publik" icon={<Globe />} /></div>
       </SidebarBody>
       <div className="workspace">
         <header className="topbar">

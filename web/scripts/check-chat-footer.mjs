@@ -10,9 +10,10 @@ try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     const root = 'http://localhost:' + port;
     await page.goto(root + '/dokter/s-pd-rina');
-    await page.getByRole('button', { name: 'Buka percakapan WhatsApp' }).click();
+    await page.getByRole('radio', { name: 'WhatsApp' }).click();
     let footer = page.locator('.wa-quick');
     const button = name => footer.getByRole('button', { name, exact: true });
+    await button('Ubah keputusan').click();
     await button('Ubah jam mulai').click();
     for (const minutes of [15, 30, 60]) {
       // Trial clicks verify that every option is visible and unobstructed.
@@ -38,6 +39,7 @@ try {
     await button('+30 menit').click();
     await page.goto(root);
     footer = page.locator('#demo .wa-quick');
+    await button('Ubah keputusan').click();
     await button('Ubah jam mulai').click();
     await button('+30 menit').click();
     const revisedStart = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }).format(Date.UTC(2026, 10, 9, 10, 15 + 30));

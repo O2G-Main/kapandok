@@ -200,7 +200,7 @@ export function VisitStage() {
       </div>
       <div className="stage-actions">
         <Link href="/jadwal">
-          Lihat jadwal dokter <ArrowUpRight size={15} />
+          Cek jadwal dokter <ArrowUpRight size={15} />
         </Link>
         <a href="#book">Untuk petugas poli</a>
       </div>

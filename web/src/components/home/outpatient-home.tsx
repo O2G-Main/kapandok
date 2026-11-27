@@ -252,7 +252,7 @@ function ChapterHeader({ current }: { current: string }) {
   const navigation = [
     ...chapters,
     ["Alur kunjungan", "#demo"],
-    ["Jadwal dokter", "/jadwal"],
+    ["Cek jadwal dokter", "/jadwal"],
   ] as const;
   return (
     <header

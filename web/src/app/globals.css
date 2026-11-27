@@ -568,9 +568,9 @@ body { font-family: var(--font-jakarta), ui-sans-serif, sans-serif; }
 @keyframes glide-pop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
 
 .role-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px,100%),1fr)); gap: 16px; margin-block: 24px; }
-.role-cards button { display: grid; gap: 12px; padding: 32px; text-align: left; border: 1px solid var(--color-outline); cursor: pointer; }
+.role-cards :is(button, a) { display: grid; gap: 12px; padding: 32px; text-align: left; border: 1px solid var(--color-outline); cursor: pointer; }
 .role-cards strong { font-size: 1.5rem; }
-.role-cards button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -4px; }
+.role-cards :is(button, a):focus-visible { outline: 2px solid var(--color-primary); outline-offset: -4px; }
 .assistant-trigger { position: fixed; right: 20px; bottom: 20px; z-index: 40; display: grid; place-items: center; width: 52px; height: 52px; background: var(--color-primary); color: white; border-radius: 50%; }
 .assistant-sheet { position: fixed; inset: auto 12px 12px auto; width: min(480px, calc(100vw - 24px)); max-height: 85dvh; padding: 20px; border-radius: 20px; background: var(--color-surface); }
 .assistant-sheet header { display: flex; align-items: center; justify-content: space-between; }
@@ -581,7 +581,7 @@ body { font-family: var(--font-jakarta), ui-sans-serif, sans-serif; }
 .phone-screen .display-time { font-size: 3rem; }
 .role-page { max-width: 820px; padding-top: clamp(32px, 8vh, 80px); }
 .role-cards > div { padding: 0; }
-.role-cards button { width: 100%; height: 100%; border: 0; border-radius: inherit; background: transparent; }
+.role-cards :is(button, a) { width: 100%; height: 100%; border: 0; border-radius: inherit; background: transparent; }
 .landing-header nav { display: flex; gap: 4px; flex-wrap: wrap; border-radius: 32px; background: white; padding: 4px; }
 .landing-header nav a { padding: 6px 10px; border-radius: 24px; }
 .landing-header nav a:hover { background: var(--color-primary-soft); }
@@ -616,3 +616,15 @@ body { font-family: var(--font-jakarta), ui-sans-serif, sans-serif; }
   color: var(--color-on-primary-soft);
   font-weight: 700;
 }
+
+
+.role-page > h2 { margin-top: var(--spacing-lg); }
+.visit-phone { text-align: center; }
+.visit-phone .phone-frame { text-align: left; }
+.phone-view-switch { margin: var(--spacing-md) auto; }
+.doctor-summary, .doctor-disclosure { padding-block: var(--spacing-md); }
+.doctor-summary > * + *, .doctor-disclosure p { margin-top: var(--spacing-sm); }
+.doctor-summary h2 strong { display: block; font-size: var(--text-display-time); color: var(--color-primary); }
+.doctor-disclosure { border-top: 1px solid var(--color-outline); }
+.doctor-disclosure summary { cursor: pointer; font-weight: 600; }
+.doctor-disclosure li { display: flex; justify-content: space-between; padding-block: var(--spacing-xs); }

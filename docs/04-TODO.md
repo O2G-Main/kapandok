@@ -186,3 +186,5 @@ Registry resmi React Bits terhubung melalui MCP shadcn. Pencarian dan pembacaan 
 Ruang kerja petugas dan admin kini memakai menu Sesi praktik, Pasien, dan Tindak lanjut pasien. Tab arsip dan status pesan mempertahankan URL lama. Kartu dashboard membuka sesi sesuai filter, sedangkan jumlah pasien lintas poli ditampilkan sebagai ringkasan. Hitungan tindak lanjut memakai kunjungan unik yang masih terbuka. Uji `cd web && pnpm test:workspace` memeriksa keduanya pada tampilan 390 dan 1440 px di mode mock dan API fixture, termasuk perubahan 6 menjadi 5 tanpa mengubah status booking.
 
 Filter poli dan status pada Sesi praktik kini terbuka di atas kartu, dengan opsi di dalam viewport pada ponsel. Scrollbar visual disembunyikan di seluruh web. Pemeriksaan browser pada lebar 390 dan 1.306 px mencakup sepuluh opsi filter dan gulir halaman lewat Page Down.
+
+Halaman masuk menyediakan POV WhatsApp dan portal HP dokter/pasien. Portal dokter mengelompokkan keputusan, antrean, dan riwayat. Uji browser mencakup perubahan jam, waktu perjalanan, pembatalan dan pilihan slot pengganti.

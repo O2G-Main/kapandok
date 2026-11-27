@@ -5,7 +5,8 @@ import { BadgeCheck, Camera, Check, CheckCheck, LockKeyhole, Mic, Paperclip, Pho
 import { motion, useReducedMotion } from 'motion/react';
 import { PhoneFrame } from './phone-frame';
 import { useSessionField, useWorkspace } from '@/lib/api/resource';
-import { DoctorReplies } from './doctor-replies';
+import { RubberSegment } from './ui/rubber-segment';
+import { doctorConfirmed, DoctorReplies } from './doctor-replies';
 import SwipeToast from './ui/SwipeToast';
 import './wa-chat.css';
 
@@ -37,12 +38,14 @@ export function Chat({ onOpenPatient, doctor, id = 's-pd-rina', code = 'KD-4812'
     <div ref={thread} className="wa-thread" role="log"><small className="wa-day">Hari ini</small><small className="wa-lock"><LockKeyhole size={13}/> Pesan dilindungi enkripsi ujung ke ujung.</small>
     <div className="wa-bubble">{doctor ? `Sesi hari ini: ${session.dokter}, Poli ${session.poli}. Jadwal praktik ${session.jadwal}.` : `Kunjungan atas nama ${patient!.nama} terdaftar di Poli ${session.poli}. Nomor antrean Anda ${patient!.antrean}.`}<time>08.40</time></div>
     {doctor && id==='s-pd-rina' && <><div className="wa-bubble">{data.administrasi.timeline.find(event=>event.judul.startsWith('Prediksi mulai'))?.judul}. Apakah jadwal ini sesuai?<time>08.40</time></div><div className="wa-bubble out">Sesuai prediksi<time>08.41 <CheckCheck color="#53bdeb"/></time></div><div className="wa-bubble">Terima kasih, konfirmasi diterima. Pasien akan menerima jam datang terbaru.<time>08.43</time></div></>}
-        <div className="wa-bubble">{cancelled ? 'Praktik hari ini dibatalkan. Silakan pilih jadwal pengganti.' : doctor ?
+        <div className="wa-bubble">{cancelled ? (doctor ? 'Pembatalan praktik tercatat.' : 'Praktik hari ini dibatalkan. Silakan pilih jadwal pengganti.') :
+      doctor && doctorConfirmed(session) ? `Jam mulai dikonfirmasi: ${session.prediksi_mulai} WIB. ${session.konfirmasi_dokter}.` :
+      doctor && session.status === 'berjalan' ? `Praktik sudah mulai pukul ${session.prediksi_mulai} WIB.` : doctor ?
       `Praktik ${session.dokter} hari ini diprediksi mulai ${session.prediksi_mulai} (rentang ${session.rentang}). Konfirmasi?` :
       `${patient!.nama}, praktik diperkirakan mulai ${session.prediksi_mulai}. Berangkat pukul ${patient!.saran_berangkat}, tiba di poli ${patient!.jam_datang}, dan perkiraan dipanggil ${patient!.perkiraan_dipanggil}.`}
       <time>{data.snapshot}</time>
     </div>
-    {!doctor && patient?.status_pesan==='hadir' && !messages.some(m=>m.text==='Hadir') && <><div className="wa-bubble out">Hadir<time>{data.snapshot} <CheckCheck color="#53bdeb"/></time></div><div className="wa-bubble">Terima kasih. Kehadiran Anda tercatat.<time>{data.snapshot}</time></div></>}
+    {!doctor && !cancelled && patient?.status_pesan==='hadir' && !messages.some(m=>m.text==='Hadir') && <><div className="wa-bubble out">Hadir<time>{data.snapshot} <CheckCheck color="#53bdeb"/></time></div><div className="wa-bubble">Terima kasih. Kehadiran Anda tercatat.<time>{data.snapshot}</time></div></>}
     {doctor && session.konfirmasi_dokter.startsWith('Pengingat') && <div className="wa-bubble">Mohon konfirmasi jam mulai praktik hari ini.</div>}
     {!doctor && changed && <SwipeToast inline title="Pembaruan jadwal dokter" description={cancelled ? 'Silakan pilih jadwal ulang.' : session.konfirmasi_dokter + '. Jam kunjungan terbaru tertera di atas.'} duration={0}/>}
     {messages.map((msg,i) => <Fragment key={i}><div className="wa-bubble out">{msg.text}<time>{msg.time} {i===messages.length-1 && receipt===0 ? <Check/> : <CheckCheck style={{color:i===messages.length-1 && receipt===1?'gray':'#53bdeb'}}/>}</time></div>{msg.ack && <div className="wa-bubble">{msg.ack}{msg.text==='Hadir' && onOpenPatient && <button className="wa-detail" onClick={onOpenPatient}>Buka tampilan pasien</button>}{msg.text==='Jadwal ulang' && <Link className="wa-detail" href={'/k/'+code+'/jadwal-ulang'}>Pilih slot pengganti</Link>}<time>{msg.time}</time></div>}</Fragment>)}
@@ -54,7 +57,14 @@ export function Chat({ onOpenPatient, doctor, id = 's-pd-rina', code = 'KD-4812'
 </div><form onSubmit={e=>{e.preventDefault();if(draft.trim())reply(draft.trim());}}><Paperclip/><input aria-label="Pesan" placeholder="Pesan" value={draft} onChange={e=>setDraft(e.target.value)}/><Camera/>{draft.trim()?<button aria-label="Kirim pesan"><Send/></button>:<Mic/>}</form></section>;
 }
 
-export function VisitPhone({children, code, id}: {children:React.ReactNode; code?:string; id?:string}) {
-  const [chat,setChat] = useState(false);
-  return <><button className="button secondary" onClick={()=>setChat(!chat)}>{chat?'Kembali ke detail':'Buka percakapan WhatsApp'}</button><PhoneFrame>{chat?<Chat doctor={!!id} code={code} id={id}/>:children}</PhoneFrame></>;
+export function VisitPhone({children, code, id, startChat = false}: {
+  children: React.ReactNode; code?: string; id?: string; startChat?: boolean;
+}) {
+  const [view, setView] = useState(startChat ? 'wa' : 'portal');
+  return <div className="visit-phone">
+    <div className="phone-view-switch"><RubberSegment aria-label="Tampilan HP" value={view} onChange={setView}
+      items={[{value:'wa',label:'WhatsApp'}, {value:'portal',label:id ? 'Portal dokter' : 'Portal pasien'}]} /></div>
+    <PhoneFrame>{view === 'wa' ? <Chat doctor={!!id} code={code} id={id} onOpenPatient={() => setView('portal')} /> : children}</PhoneFrame>
+    {startChat && <Link className="button ghost" href="/masuk">Kembali ke pilihan peran</Link>}
+  </div>;
 }

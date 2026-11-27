@@ -33,6 +33,7 @@ try {
     await page.goto(base);
     const demo = page.locator('#demo');
     assert.equal(await page.locator('.visit-ticket [data-start-time]').innerText(), '10.15');
+    await demo.getByRole('button', {name:'Ubah keputusan'}).click();
     await demo.getByRole('button', {name:'Ubah jam mulai'}).click();
     await demo.getByRole('button', {name:'+15 menit',exact:true}).click();
     await page.getByText('10.30', {exact:true}).first().waitFor();
