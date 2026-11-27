@@ -92,13 +92,6 @@ const pitchNav = [
   ["FAQ", "#faq"],
 ] as const;
 
-const homeNav = [
-  ["Jadwal dokter", "/jadwal"],
-  ["Cara kerja", "#cara-kerja"],
-  ["Demo", "#demo"],
-  ["Bantuan", "/bantuan"],
-] as const;
-
 function AccentTitle({ text }: { text: string }) {
   const lastSpace = text.lastIndexOf(" ");
   return (
@@ -251,11 +244,7 @@ function RequestForm({ compact = false }: { compact?: boolean }) {
   );
 }
 
-export function LandingPage({ home = false }: { home?: boolean }) {
-  const [source] = useSessionField("source", "Data sintesis");
-  const reduced = useReducedMotion();
-  const [faq, setFaq] = useState<number | null>(null);
-
+export function LandingPage() {
   return (
     <main className="pp" id="pitch-top">
       <a className="skip-link" href="#konten">
@@ -266,17 +255,11 @@ export function LandingPage({ home = false }: { home?: boolean }) {
           <LogoSymbol />
           <LogoWordmark />
         </Link>
-        <PillNav items={home ? homeNav : pitchNav} />
+        <PillNav items={pitchNav} />
         <Link href="/masuk">Masuk</Link>
-        {home ? (
-          <Link className="pp-btn" href="/cek">
-            Kode booking
-          </Link>
-        ) : (
-          <a className="pp-btn" href="#demo">
-            Coba KapanDok sekarang
-          </a>
-        )}
+        <a className="pp-btn" href="#demo">
+          Coba KapanDok sekarang
+        </a>
       </header>
       <section className="pp-hero" id="konten" tabIndex={-1}>
         <small className="pp-eye">KAPANDOK · RS-01</small>
@@ -361,6 +344,18 @@ export function LandingPage({ home = false }: { home?: boolean }) {
         <small>Angka dari data sintesis, bukan data RS AR Fachrudin.</small>
       </Section>
       <Features />
+      <VisitTools home={false} />
+    </main>
+  );
+}
+
+export function VisitTools({ home }: { home: boolean }) {
+  const [source] = useSessionField("source", "Data sintesis");
+  const reduced = useReducedMotion();
+  const [faq, setFaq] = useState<number | null>(null);
+
+  return (
+    <>
       <Section
         id="demo"
         eyebrow="DEMO LIVE"
@@ -485,6 +480,6 @@ export function LandingPage({ home = false }: { home?: boolean }) {
           Hadi sudah membaik. Angka dampak dari data sintesis.
         </small>
       </footer>
-    </main>
+    </>
   );
 }

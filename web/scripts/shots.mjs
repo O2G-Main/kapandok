@@ -200,12 +200,12 @@ try {
   assert.ok(await page.getByText('Izin lokasi ditolak.', { exact: false }).isVisible());
   checks.push('Travel: automatic route duration, departure/header and WhatsApp preview, route failure clears stale result, location permission denial');
   await open('/', 1440);
-  assert.equal(await page.locator('.pp-device').evaluate(n => getComputedStyle(n).opacity), '1');
+  const ticket = page.locator('.ticket-float');
+  assert.equal(await ticket.evaluate(el => getComputedStyle(el).transform), 'none');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto(base);
-  await page.waitForFunction(() => { const el = document.querySelector('.pp-device'); return el && Number(getComputedStyle(el).opacity) < 1; });
-  await page.waitForFunction(() => getComputedStyle(document.querySelector('.pp-device')).opacity === '1');
-  checks.push('Motion: entrance enabled by preference, disabled for reduced motion');
+  await page.reload();
+  await page.waitForFunction(() => { const el = document.querySelector('.ticket-float'); return el && getComputedStyle(el).transform !== 'none'; });
+  checks.push('Motion: appointment ticket floats with animation enabled and stays still with reduced motion');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open('/admin/dokter', 1440);
   const searchInput = page.getByRole('textbox', { name: 'Cari dokter', exact: true });

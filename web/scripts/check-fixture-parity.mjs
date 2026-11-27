@@ -31,7 +31,7 @@ try {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   for (const base of [mock, api]) {
     await page.goto(base);
-    assert.equal(await page.locator('.pp-hero-board .pp-clock').innerText(), '10.15');
+    assert.equal(await page.locator('.visit-ticket [data-start-time]').innerText(), '10.15');
     await page.getByRole('button', {name:'Ubah jam mulai'}).click();
     await page.getByRole('button', {name:'+15 menit',exact:true}).click();
     await page.getByText('10.30', {exact:true}).first().waitFor();

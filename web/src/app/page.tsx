@@ -1,5 +1,5 @@
-import { LandingPage } from "@/components/landing/landing-page";
+import { OutpatientHome } from "@/components/home/outpatient-home";
 
 export default function Home() {
-  return <LandingPage home />;
+  return <OutpatientHome />;
 }
