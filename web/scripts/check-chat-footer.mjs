@@ -39,17 +39,15 @@ try {
     await button('Ubah jam mulai').click();
     await button('+30 menit').click();
     const revisedStart = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }).format(Date.UTC(2026, 10, 9, 10, 15 + 30));
-    assert.equal(await page.locator('.tr-time').innerText(), revisedStart);
-    await page.getByRole('radio', { name: 'Pasien' }).click();
-    assert.match(await thread.innerText(), /Berangkat pukul 11\.21, tiba di poli 11\.45, dan perkiraan dipanggil 12\.00/);
-    await page.getByRole('link', { name: 'Masuk ruang kerja' }).click();
+    assert.equal(await page.locator('.pp-hero-board .pp-clock').innerText(), revisedStart);
+    assert.match(await page.locator('#demo .wa-thread').nth(1).innerText(), /Berangkat pukul 11\.21, tiba di poli 11\.45, dan perkiraan dipanggil 12\.00/);
+    await page.getByRole('link', { name: 'Masuk', exact:true }).click();
     await page.getByRole('button', { name: /^Petugas poli/ }).click();
     await page.waitForURL('**/app/dashboard');
     assert.equal(await page.locator('.overview-hero .display-time').innerText(), revisedStart);
     await page.goto(root); // A fresh document discards the test conversation.
-    assert.equal(await page.locator('.tr-time').innerText(), '10.15');
-    await page.getByRole('radio', { name: 'Pasien' }).click();
-    assert.match(await thread.innerText(), /Berangkat pukul 10\.51/);
+    assert.equal(await page.locator('.pp-hero-board .pp-clock').innerText(), '10.15');
+    assert.match(await page.locator('#demo .wa-thread').nth(1).innerText(), /Berangkat pukul 10\.51/);
     console.log(port, 'scroll', start, '→ 0 px; footer y', before.y);
     await page.close();
   }

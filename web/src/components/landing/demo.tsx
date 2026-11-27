@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { Entrance } from "./entrance";
+import { Entrance } from "@/components/ui/entrance";
 import {
   CalendarDays,
   Clock3,
@@ -185,7 +185,7 @@ export function Board({ hero = false }: { hero?: boolean }) {
   );
 }
 
-export function Demo() {
+export function Demo({ home }: { home: boolean }) {
   const { baseline, session, patient, apply, setFields } = useVisit();
   const originalSession = baseline.sesi.find((s) => s.id === session.id)!;
   const [web, setWeb] = useState(false);
@@ -220,7 +220,7 @@ export function Demo() {
         <div>
           <h3>01 / WhatsApp dokter</h3>
           <PhoneFrame>
-            <Chat doctor />
+            <Chat doctor landing={home} />
           </PhoneFrame>
         </div>
         <div>
@@ -295,7 +295,11 @@ export function Demo() {
         </div>
       </div>
       <div className="pp-actions">
-        <Link href="/">Buka aplikasi lengkap</Link>
+        {home ? (
+          <Link href="/jadwal">Lihat jadwal dokter</Link>
+        ) : (
+          <Link href="/">Buka aplikasi lengkap</Link>
+        )}
         <Link className="pp-btn" href="/masuk">
           Masuk sebagai petugas/admin
         </Link>

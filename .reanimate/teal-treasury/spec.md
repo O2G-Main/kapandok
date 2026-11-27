@@ -30,3 +30,9 @@ setelah hero belum diukur frame demi frame terhadap referensi. Pada desktop
 1280 × 800, bagian cara kerja mempertahankan posisi kartu pada 70 px dari
 atas viewport untuk ketiga langkah. Dalam preferensi gerak berkurang,
 artikel ditampilkan berurutan dan nilai akhir ditampilkan langsung.
+
+## Beranda publik
+
+Target: Teal Treasury, terutama urutan judul, deskripsi, tombol, dashboard, lalu notifikasi.
+Destination: web/ rute / dengan konten dan demo yang juga digunakan /pitch.
+Fidelity: motion-faithful. Gunakan rekaman ref-hero dengan viewport 1280 × 800, 20 fps dan jam virtual 2,4 detik. Pertahankan akses pasien ke jadwal, kode booking, bantuan dan ruang petugas.

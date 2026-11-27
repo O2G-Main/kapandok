@@ -1,10 +1,32 @@
-'use client';
-import { motion, useReducedMotion } from 'motion/react';
+"use client";
 
-// React Bits Blur Text, configured for the two-line heading.
-export default function BlurText({ text }: { text: string }) {
-  const reduced = useReducedMotion();
-  return <span className="block overflow-hidden" aria-label={text}>{text.split(' ').map((word, i) =>
-    <motion.span key={i} aria-hidden="true" className="inline-block whitespace-pre" initial={reduced ? false : { opacity: 0, rotate: 3, y: '118%' }}
-      animate={{ opacity: 1, rotate: 0, y: '0%' }} transition={{ duration: reduced ? 0 : 1.15, ease: [0.16, 1, 0.3, 1], delay: reduced ? 0 : i * 0.055 }}>{word}{' '}</motion.span>)}</span>;
+import { Entrance } from "./entrance";
+
+// React Bits word reveal with the pitch's shared Motion timing.
+export default function BlurText({
+  text,
+  startIndex = 0,
+  accent,
+}: {
+  text: string;
+  startIndex?: number;
+  accent?: string;
+}) {
+  return (
+    <span className="pp-line">
+      {text.split(" ").map((word, index) => (
+        <Entrance
+          as="span"
+          word
+          blur
+          className="pp-word"
+          key={index}
+          delay={(startIndex + index) * 0.055}
+          duration={1.15}
+        >
+          {word === accent ? <em>{word}</em> : word}{" "}
+        </Entrance>
+      ))}
+    </span>
+  );
 }

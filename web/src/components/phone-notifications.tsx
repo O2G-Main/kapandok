@@ -5,7 +5,6 @@ import { BadgeCheck, Camera, Check, CheckCheck, LockKeyhole, Mic, Paperclip, Pho
 import { motion, useReducedMotion } from 'motion/react';
 import { PhoneFrame } from './phone-frame';
 import { useSessionField, useWorkspace } from '@/lib/api/resource';
-import { RubberSegment } from './ui/rubber-segment';
 import { DoctorReplies } from './doctor-replies';
 import SwipeToast from './ui/SwipeToast';
 import './wa-chat.css';
@@ -58,12 +57,4 @@ export function Chat({ onOpenPatient, doctor, id = 's-pd-rina', code = 'KD-4812'
 export function VisitPhone({children, code, id}: {children:React.ReactNode; code?:string; id?:string}) {
   const [chat,setChat] = useState(false);
   return <><button className="button secondary" onClick={()=>setChat(!chat)}>{chat?'Kembali ke detail':'Buka percakapan WhatsApp'}</button><PhoneFrame>{chat?<Chat doctor={!!id} code={code} id={id}/>:children}</PhoneFrame></>;
-}
-
-export function PhoneNotifications() {
-  const [role,setRole] = useState('dokter');
-  const [source] = useSessionField('source','Data sintesis');
-  return <section><h2>Pesan perubahan jadwal</h2>{source==='Data sintesis'?<>
-    <RubberSegment aria-label="Penerima pesan" items={[{value:'dokter',label:'Dokter'},{value:'pasien',label:'Pasien'}]} value={role} onChange={setRole}/>
-    <PhoneFrame><Chat key={role} doctor={role==='dokter'} landing/></PhoneFrame></>:<p>Belum ada notifikasi dari sumber aktif.</p>}</section>;
 }

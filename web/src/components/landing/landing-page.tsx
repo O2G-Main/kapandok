@@ -18,8 +18,11 @@ import { LogoSymbol, LogoWordmark } from "@/components/logo";
 import { NumberTicker } from "@/components/ui/number-ticker";
 import { PhoneFrame } from "@/components/phone-frame";
 import { Board, Calculator, Demo } from "./demo";
-import { Entrance, easeOut as ease } from "./entrance";
-import "./pitch.css";
+import { Entrance, easeOut as ease } from "@/components/ui/entrance";
+import BlurText from "@/components/ui/BlurText";
+import { PillNav } from "@/components/ui/pill-nav";
+import { useSessionField } from "@/lib/api/resource";
+import "./landing.css";
 
 const steps = [
   [
@@ -81,13 +84,20 @@ const faqs = [
     "Tim perlu menyepakati jadwal uji coba dan kesiapan integrasi dengan poli Anda.",
   ],
 ];
-const nav = [
+const pitchNav = [
   ["Masalah", "#masalah"],
   ["Cara Kerja", "#cara-kerja"],
   ["Demo", "#demo"],
   ["Data sintesis", "#kalkulator"],
   ["FAQ", "#faq"],
-];
+] as const;
+
+const homeNav = [
+  ["Jadwal dokter", "/jadwal"],
+  ["Cara kerja", "#cara-kerja"],
+  ["Demo", "#demo"],
+  ["Bantuan", "/bantuan"],
+] as const;
 
 function AccentTitle({ text }: { text: string }) {
   const lastSpace = text.lastIndexOf(" ");
@@ -241,50 +251,42 @@ function RequestForm({ compact = false }: { compact?: boolean }) {
   );
 }
 
-export function Pitch() {
+export function LandingPage({ home = false }: { home?: boolean }) {
+  const [source] = useSessionField("source", "Data sintesis");
   const reduced = useReducedMotion();
   const [faq, setFaq] = useState<number | null>(null);
 
   return (
     <main className="pp" id="pitch-top">
+      <a className="skip-link" href="#konten">
+        Lewati navigasi
+      </a>
       <header className="pp-nav">
         <Link href="#pitch-top" className="pp-brand" aria-label="KapanDok">
           <LogoSymbol />
           <LogoWordmark />
         </Link>
-        <nav>
-          {nav.map(([text, href]) => (
-            <a key={href} href={href}>
-              {text}
-            </a>
-          ))}
-        </nav>
+        <PillNav items={home ? homeNav : pitchNav} />
         <Link href="/masuk">Masuk</Link>
-        <a className="pp-btn" href="#demo">
-          Coba KapanDok sekarang
-        </a>
+        {home ? (
+          <Link className="pp-btn" href="/cek">
+            Kode booking
+          </Link>
+        ) : (
+          <a className="pp-btn" href="#demo">
+            Coba KapanDok sekarang
+          </a>
+        )}
       </header>
-      <section className="pp-hero">
+      <section className="pp-hero" id="konten" tabIndex={-1}>
         <small className="pp-eye">KAPANDOK · RS-01</small>
         <h1 aria-label="Jam praktik berubah. Pasien tetap tahu kapan datang.">
-          {["Jam praktik berubah.", "Pasien tetap tahu kapan datang."].map(
-            (line, i) => (
-              <span className="pp-line" key={line}>
-                {line.split(" ").map((word, j) => (
-                  <Entrance
-                    as="span"
-                    word
-                    className="pp-word"
-                    key={word}
-                    delay={(i * 3 + j) * 0.055}
-                    duration={1.15}
-                  >
-                    {word === "Pasien" ? <em>{word}</em> : word}{" "}
-                  </Entrance>
-                ))}
-              </span>
-            ),
-          )}
+          <BlurText text="Jam praktik berubah." />
+          <BlurText
+            text="Pasien tetap tahu kapan datang."
+            startIndex={3}
+            accent="Pasien"
+          />
         </h1>
         <Entrance as="p" y={18} blur delay={0.46} duration={0.9}>
           KapanDok memprediksi jam mulai praktik dokter, meminta dokter
@@ -368,7 +370,11 @@ export function Pitch() {
           Tidak ada slide. Ini aplikasi yang sama dengan yang dipakai petugas
           dan pasien.
         </p>
-        <Demo />
+        {!home || source === "Data sintesis" ? (
+          <Demo home={home} />
+        ) : (
+          <p>Belum ada notifikasi dari sumber aktif.</p>
+        )}
       </Section>
       <Section
         id="kalkulator"
@@ -439,6 +445,7 @@ export function Pitch() {
           [
             "Untuk pasien",
             ["Cek jadwal", "/jadwal"],
+            ["Kode booking", "/cek"],
             ["Cara kerja", "#cara-kerja"],
             ["FAQ", "#faq"],
           ],
@@ -460,6 +467,7 @@ export function Pitch() {
               "https://github.com/Orang2-BU/kapandok/blob/main/docs/01-PRD.md",
             ],
             ["Panduan", "/bantuan"],
+            ["Privasi", "/privasi"],
             ["Kontak tim", "#book"],
           ],
         ].map(([group, ...links]) => (

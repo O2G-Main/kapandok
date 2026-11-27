@@ -23,7 +23,7 @@ try {
     await page.getByRole('button', { name: /^Admin/ }).click();
     await page.waitForURL('**/app/dashboard');
   }
-  for (const route of ['/', '/jadwal', '/app/dashboard', '/app', '/app/sesi/s-pd-rina', '/k/KD-4812', '/admin/laporan', '/masuk']) {
+  for (const route of ['/', '/pitch', '/jadwal', '/app/dashboard', '/app', '/app/sesi/s-pd-rina', '/k/KD-4812', '/admin/laporan', '/masuk']) {
     assert.deepEqual(await read(api, route), await read(mock, route), route);
     console.log(`Paritas fixture: ${route}`);
   }
@@ -31,15 +31,17 @@ try {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   for (const base of [mock, api]) {
     await page.goto(base);
-    assert.equal(await page.locator('.tr-time').innerText(), '10.15');
+    assert.equal(await page.locator('.pp-hero-board .pp-clock').innerText(), '10.15');
     await page.getByRole('button', {name:'Ubah jam mulai'}).click();
     await page.getByRole('button', {name:'+15 menit',exact:true}).click();
     await page.getByText('10.30', {exact:true}).first().waitFor();
-    await page.getByRole('radio', {name:'Pasien',exact:true}).click();
     await page.locator('.wa-bubble').filter({hasText:'Berangkat pukul 11.06, tiba di poli 11.30'}).waitFor();
     await page.getByRole('button', {name:'Hadir',exact:true}).click();
     await page.locator('.wa-bubble.out').filter({hasText:'Hadir'}).waitFor();
-    await page.getByRole('link', { name: 'Masuk ruang kerja' }).click();
+    await page.locator('#demo').getByRole('button', {name:'Buka tampilan pasien'}).click();
+    await page.getByRole('button', {name:'Gunakan lokasi Anda'}).click();
+    assert.match(await page.locator('.pp-visit').innerText(), /11\.06/);
+    await page.getByRole('link', { name: 'Masuk', exact:true }).click();
     await page.getByRole('button', { name: /^Petugas poli/ }).click();
     await page.waitForURL('**/app/dashboard');
     await page.getByText('10.30', { exact: true }).first().waitFor();

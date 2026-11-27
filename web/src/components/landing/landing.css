@@ -690,3 +690,19 @@
     filter: none !important;
   }
 }
+
+.pp-nav nav a {
+  display: block;
+  padding: 5px 8px;
+  border-radius: 999px;
+}
+.pp-nav nav a:is(:hover, :focus-visible) {
+  color: var(--blue);
+  background: #e3ebfb;
+}
+.pp-word:not(:last-child) {
+  margin-inline-end: .08em;
+}
+@media (max-width: 620px) {
+  .pp-nav nav { gap: 3px; }
+}

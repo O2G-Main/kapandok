@@ -200,9 +200,11 @@ try {
   assert.ok(await page.getByText('Izin lokasi ditolak.', { exact: false }).isVisible());
   checks.push('Travel: automatic route duration, departure/header and WhatsApp preview, route failure clears stale result, location permission denial');
   await open('/', 1440);
-  assert.equal(await page.locator('.landing-copy').evaluate(n => getComputedStyle(n).animationName), 'none');
+  assert.equal(await page.locator('.pp-device').evaluate(n => getComputedStyle(n).opacity), '1');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  assert.equal(await page.locator('.landing-copy').evaluate(n => getComputedStyle(n).animationName), 'reference-enter');
+  await page.goto(base);
+  await page.waitForFunction(() => { const el = document.querySelector('.pp-device'); return el && Number(getComputedStyle(el).opacity) < 1; });
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.pp-device')).opacity === '1');
   checks.push('Motion: entrance enabled by preference, disabled for reduced motion');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open('/admin/dokter', 1440);
@@ -224,8 +226,7 @@ try {
   checks.push('Follow-up: real navigation, review, mark complete, empty state, reset and unread filter');
   await open('/', 375);
   await page.getByRole('button', { name: 'Sesuai prediksi' }).click();
-  await page.locator('.wa-bubble.out').filter({hasText:'Sesuai prediksi'}).waitFor();
-  await page.getByRole('radio', {name:'Pasien',exact:true}).click();
+  await page.locator('.wa-bubble.out').filter({hasText:'Sesuai prediksi'}).last().waitFor();
   await page.getByRole('button', {name:'Hadir',exact:true}).click();
   await page.locator('.wa-bubble.out').filter({hasText:'Hadir'}).waitFor();
   checks.push('Phone views: doctor confirmation and patient reply');
