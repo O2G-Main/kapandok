@@ -72,7 +72,7 @@
 | P10 | Hari ini | Must | ⬜ | Fase 0 |
 | P11 | Detail sesi | Must | ⬜ | Fase 0 |
 | P12 | Tindak lanjut | Must | ✅ | Fase 0: halaman dan aksi lokal; backend T17 belum |
-| P13 | Pasien hari ini | Should | ⬜ | — |
+| P13 | Pasien hari ini | Should | 🔄 | Pencarian nama/kode dan tautan sesi dari antrean simulasi. |
 | P14 | Riwayat pesan | Could | ⬜ | — |
 | P15 | Laporan dampak | Should | ⬜ | Fase 0 |
 | P16 | Dokter | Should | ⬜ | — |
