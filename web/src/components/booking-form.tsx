@@ -1,21 +1,24 @@
 'use client';
 
+import { useSnapshot } from '@/lib/api/resource';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 
 export function BookingForm() {
+  const data = useSnapshot();
   const router = useRouter();
   const [invalid, setInvalid] = useState(false);
 
   return <form className="mt-4 grid gap-3" onSubmit={event => {
     event.preventDefault();
     const code = String(new FormData(event.currentTarget).get('kode') ?? '').trim().toUpperCase();
-    if (code === 'S-PD-RINA') {
-      router.push('/dokter/s-pd-rina');
+    const session = data.sesi.find(item => item.id.toUpperCase() === code);
+    if (session) {
+      router.push('/dokter/' + session.id);
       return;
     }
-    if (code !== 'KD-4812') {
+    if (!data.antrean_rina.some(p => p.kode_booking === code)) {
       setInvalid(true);
       return;
     }

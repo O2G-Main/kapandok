@@ -10,7 +10,8 @@ import { Panel, StatusBadge } from '@/components/shared';
 import { Button } from '@/components/ui/button';
 
 function SesiRow({ sesi }: { sesi: Sesi }) {
-  const content = <><div className="doctor"><h3>{sesi.dokter}</h3><small>{sesi.poli} · {sesi.jadwal} · {sesi.pasien} pasien</small></div><div><div className="session-time">{sesi.status === 'batal' ? 'Batal' : sesi.prediksi_mulai}{sesi.status !== 'batal' && <small>{sesi.rentang}</small>}</div><p className="reason">{sesi.pindah_slot ?? sesi.alasan}</p>{sesi.id === 's-pd-rina' && <small className="row-detail">Dikonfirmasi dokter 08.41 · 17 dari 22 dibaca · 12 hadir</small>}</div><StatusBadge status={sesi.status} /></>;
+  const summary = useSnapshot().ringkasan_pesan_rina;
+  const content = <><div className="doctor"><h3>{sesi.dokter}</h3><small>{sesi.poli} · {sesi.jadwal} · {sesi.pasien} pasien</small></div><div><div className="session-time">{sesi.status === 'batal' ? 'Batal' : sesi.prediksi_mulai}{sesi.status !== 'batal' && <small>{sesi.rentang}</small>}</div><p className="reason">{sesi.pindah_slot ?? sesi.alasan}</p>{sesi.id === 's-pd-rina' && <small className="row-detail">{sesi.konfirmasi_dokter} · {summary.sudah_dibaca_total} dari {summary.terkirim_total} dibaca · {summary.konfirmasi_hadir} hadir</small>}</div><StatusBadge status={sesi.status} /></>;
   return sesi.id === 's-pd-rina' ? <Link className="session-row interactive-row" href="/app/sesi/s-pd-rina">{content}<ArrowUpRight className="row-arrow" /></Link> : <div className="session-row">{content}</div>;
 }
 function DelayChart() {
