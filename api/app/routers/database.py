@@ -1,0 +1,532 @@
+import asyncio
+import csv
+import io
+import json
+from datetime import date
+from typing import Literal
+
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+
+from app import operations as ops
+from app import workspace as w
+from app.auth import hasher, issue
+from app.db import DAY, execute, minute, pack, rows, scalar
+from app.persistence import admin, command, connection, log_view, simulator, staff
+from app.routers.fixtures import WEB_FIXTURE
+from app.seed import populate
+
+router = APIRouter()
+demo = APIRouter(dependencies=[Depends(simulator)])
+protected = APIRouter(dependencies=[Depends(staff)])
+management = APIRouter(dependencies=[Depends(admin)])
+
+
+@demo.get("/snapshot")
+def snapshot():
+    return WEB_FIXTURE
+
+
+@protected.get("/workspace")
+def workspace(db=Depends(connection)):
+    return w.workspace(db)
+
+
+@router.get("/kesiapan")
+def readiness(db=Depends(connection)):
+    return {
+        "penyimpanan": "postgres",
+        "siap": bool(scalar(db, "SELECT max(id) FROM demo_run")),
+    }
+
+
+@protected.get("/session")
+def current(user=Depends(staff)):
+    return user
+
+
+@protected.get("/roles")
+def roles():
+    return {
+        "roles": ["petugas", "admin"],
+        "permissions": {"petugas": ["petugas"], "admin": ["admin"]},
+    }
+
+
+@protected.get("/sesi/hari-ini")
+def today(tanggal: date = DAY, db=Depends(connection)):
+    return [w.view(db, s["id"]) for s in w.sessions(db, tanggal)]
+
+
+@protected.get("/sesi/{sid}")
+def detail(sid: str, db=Depends(connection)):
+    return w.view(db, sid)
+
+
+@router.get("/publik/jadwal")
+def public_schedule(db=Depends(connection)):
+    return [w.public_session(s) for s in w.sessions(db)]
+
+
+@demo.get("/demo/dokter/{sid}")
+def doctor_view(sid: str, db=Depends(connection)):
+    s = w.session(db, sid)
+    return {
+        "sesi": {**w.public_session(s), "konfirmasi_dokter": s["konfirmasi_dokter"]},
+        "antrean": [
+            {
+                k: v[k]
+                for k in (
+                    "nama",
+                    "jenis",
+                    "antrean",
+                    "jam_datang",
+                    "perkiraan_dipanggil",
+                    "status_pesan",
+                )
+            }
+            for v in w.visits(db, sid)
+        ],
+    }
+
+
+@router.get("/kunjungan")
+def patient(kode: str, kunjungan_id: str | None = None, db=Depends(connection)):
+    if kunjungan_id and kode != kunjungan_id:
+        raise HTTPException(404, "Kunjungan tidak ditemukan")
+    return w.patient(db, kode)
+
+
+@router.get("/kunjungan/{kode}/slot")
+def slots(kode: str, db=Depends(connection)):
+    w.patient(db, kode)
+    return rows(
+        db,
+        """SELECT slot.id,tujuan.tanggal,slot.jam FROM slot JOIN sesi_praktik tujuan ON tujuan.id=slot.sesi_id
+        JOIN kunjungan k ON k.kode=:kode JOIN sesi_praktik asal ON asal.id=k.sesi_id
+        WHERE asal.jadwal_id=tujuan.jadwal_id AND tujuan.tanggal>asal.tanggal AND slot.dipesan_oleh IS NULL
+        ORDER BY tujuan.tanggal,slot.jam LIMIT 3""",
+        kode=kode,
+    )
+
+
+class SlotChoice(BaseModel):
+    slot_id: str
+
+
+@router.post("/kunjungan/{kode}/jadwal-ulang")
+def reschedule(
+    kode: str, body: SlotChoice, run=Depends(command), db=Depends(connection)
+):
+    return run(
+        {"user": kode, "role": "pasien"},
+        "kunjungan.dijadwal_ulang",
+        "Slot pengganti dipilih",
+        body.model_dump(),
+        lambda: ops.reserve(db, kode, body.slot_id),
+    )
+
+
+class DoctorReply(BaseModel):
+    tombol: Literal["sesuai_prediksi", "ubah_jam", "batal"]
+    menit: Literal[0, 15, 30, 60] = 0
+    prediksi_mulai: str
+
+
+@demo.post("/demo/dokter/{sid}/balasan")
+def doctor_reply(
+    sid: str,
+    body: DoctorReply,
+    user=Depends(simulator),
+    run=Depends(command),
+    db=Depends(connection),
+):
+    s = w.session(db, sid)
+    return run(
+        user,
+        "dokter.membalas",
+        s["dokter"]
+        + ": "
+        + {
+            "sesuai_prediksi": "Sesuai prediksi",
+            "ubah_jam": "Ubah jam mulai",
+            "batal": "Batal praktik",
+        }[body.tombol],
+        body.model_dump(),
+        lambda: ops.doctor(db, sid, body.tombol, body.menit, body.prediksi_mulai),
+    )
+
+
+class PatientReply(BaseModel):
+    tombol: Literal["hadir", "jadwal_ulang"]
+
+
+@demo.post("/demo/pasien/{kode}/balasan")
+def reply(
+    kode: str,
+    body: PatientReply,
+    user=Depends(simulator),
+    run=Depends(command),
+    db=Depends(connection),
+):
+    return run(
+        user,
+        "pesan.dibalas",
+        "Balasan pasien: " + body.tombol,
+        body.model_dump(),
+        lambda: ops.patient_reply(db, kode, body.tombol),
+    )
+
+
+@demo.post("/demo/reset")
+def reset(user=Depends(admin), run=Depends(command), db=Depends(connection)):
+    def restore():
+        populate(db, reset=True)
+        return {"ok": True}
+
+    return run(user, "demo.reset", "Dataset demo dipulihkan", {}, restore)
+
+
+@protected.get("/pesan")
+def messages(
+    sesi_id: str | None = None, status: str | None = None, db=Depends(connection)
+):
+    return rows(
+        db,
+        """SELECT p.id,p.sesi_id,p.kode AS kode_booking,p.status AS status_pesan,p.template,p.variabel,p.balasan
+        FROM pesan p JOIN sesi_praktik s ON s.id=p.sesi_id WHERE s.tanggal=:day
+        AND (:sid='' OR p.sesi_id=:sid) AND (:status='' OR p.status=:status) ORDER BY p.id""",
+        day=DAY,
+        sid=sesi_id or "",
+        status=status or "",
+    )
+
+
+@protected.get("/tindak-lanjut")
+def followups(db=Depends(connection)):
+    return rows(
+        db,
+        "SELECT kode AS kode_booking,alasan,status FROM tindak_lanjut WHERE jatuh_tempo<=now() ORDER BY kode",
+    )
+
+
+@protected.post("/tindak-lanjut/{kode}/selesai")
+def finish(
+    kode: str, run=Depends(command), user=Depends(staff), db=Depends(connection)
+):
+    def complete():
+        found = rows(
+            db,
+            "UPDATE tindak_lanjut SET status='selesai' WHERE kode=:kode RETURNING *",
+            kode=kode,
+        )
+        if not found:
+            raise HTTPException(404, "Tindak lanjut tidak ditemukan")
+        return {"kode_booking": kode, "status": "selesai"}
+
+    return run(user, "tindak_lanjut.selesai", "Tindak lanjut selesai", {}, complete)
+
+
+@protected.get("/audit")
+def audit(kind: str | None = None, db=Depends(connection)):
+    return [
+        log_view(r)
+        for r in rows(
+            db,
+            "SELECT * FROM audit_log WHERE (:kind='' OR split_part(kind,'.',1)=:kind) ORDER BY id DESC",
+            kind=kind or "",
+        )
+    ]
+
+
+@management.get("/audit.csv")
+def audit_csv(db=Depends(connection)):
+    output = io.StringIO()
+    writer = csv.DictWriter(
+        output,
+        fieldnames=[
+            "id",
+            "kind",
+            "title",
+            "detail",
+            "note",
+            "by",
+            "role",
+            "at",
+            "tone",
+        ],
+    )
+    writer.writeheader()
+    writer.writerows(audit(None, db))
+    return Response("\ufeff" + output.getvalue(), media_type="text/csv")
+
+
+@router.get("/events")
+async def events(
+    request: Request, after: int | None = None, last_event_id: int | None = Header(None)
+):
+    # The public stream contains invalidations only. Private projections require their own credentials.
+    engine = request.app.state.engine
+    cursor = last_event_id if last_event_id is not None else after
+    with engine.connect() as db:
+        if cursor is None:
+            cursor = scalar(db, "SELECT coalesce(max(id),0) FROM audit_log")
+
+    async def stream():
+        nonlocal cursor
+        yield ": koneksi aktif\nretry: 1500\n\n"
+        while not await request.is_disconnected():
+            with engine.connect() as db:
+                events = rows(
+                    db,
+                    "SELECT id,kind FROM audit_log WHERE id>:id ORDER BY id LIMIT 128",
+                    id=cursor,
+                )
+            for event in events:
+                cursor = event["id"]
+                yield f"id: {cursor}\nevent: {event['kind']}\ndata: {json.dumps({'id': cursor})}\n\n"
+            if not events:
+                await asyncio.sleep(0.75)
+                yield ": heartbeat\n\n"
+
+    return StreamingResponse(
+        stream(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
+@management.get("/pengaturan")
+def settings(db=Depends(connection)):
+    return w.config(db)
+
+
+class ConfigUpdate(BaseModel):
+    ambang_rentang: int = Field(ge=1, le=240)
+    ambang_perubahan: int = Field(ge=1, le=120)
+    batas_konfirmasi: int = Field(ge=1, le=60)
+
+
+@management.put("/pengaturan")
+def configure(
+    body: ConfigUpdate,
+    user=Depends(admin),
+    run=Depends(command),
+    db=Depends(connection),
+):
+    def update():
+        execute(
+            db,
+            "UPDATE pengaturan SET nilai=nilai || cast(:v as jsonb) WHERE id=1",
+            v=pack(body.model_dump()),
+        )
+        return w.config(db)
+
+    return run(
+        user, "pengaturan.diubah", "Ambang diperbarui", body.model_dump(), update
+    )
+
+
+class Credentials(BaseModel):
+    email: str
+    password: str = Field(min_length=1, max_length=256)
+
+
+class Account(Credentials):
+    nama: str = Field(min_length=1, max_length=160)
+    peran: Literal["admin", "petugas"]
+
+
+@router.post("/auth/login")
+def login(
+    request: Request, body: Credentials, db=Depends(connection), run=Depends(command)
+):
+    token = issue(request.app.state.settings, db, body.email, body.password)
+    return run(
+        {"user": body.email, "role": "pengguna"},
+        "auth.login",
+        "Pengguna masuk",
+        {},
+        lambda: {"access_token": token, "token_type": "bearer"},
+        remember=False,
+    )
+
+
+@management.post("/pengguna")
+def account(
+    body: Account, user=Depends(admin), run=Depends(command), db=Depends(connection)
+):
+    def add():
+        new = rows(
+            db,
+            """INSERT INTO pengguna(email,nama,peran,hash_password) VALUES(:email,:nama,:peran,:hash)
+            ON CONFLICT DO NOTHING RETURNING email,nama,peran""",
+            email=body.email,
+            nama=body.nama,
+            peran=body.peran,
+            hash=hasher.hash(body.password),
+        )
+        if not new:
+            raise HTTPException(409, "Email sudah terdaftar")
+        return new[0]
+
+    return run(
+        user,
+        "pengguna.dibuat",
+        "Akun dibuat",
+        body.model_dump(exclude={"password"}),
+        add,
+    )
+
+
+class MessageReply(BaseModel):
+    tombol: Literal["hadir", "jadwal_ulang", "sesuai_prediksi", "ubah_jam", "batal"]
+    menit: Literal[0, 15, 30, 60] = 0
+
+
+@demo.post("/pesan/{mid}/balasan")
+def message_reply(
+    mid: int,
+    body: MessageReply,
+    user=Depends(simulator),
+    db=Depends(connection),
+    run=Depends(command),
+):
+    def apply():
+        found = rows(
+            db, "SELECT * FROM pesan WHERE id=:id AND tersedia_pada<=now()", id=mid
+        )
+        if not found:
+            raise HTTPException(404, "Pesan belum tersedia")
+        msg = found[0]
+        if msg["balasan"] or msg["status"] == "gagal":
+            raise HTTPException(409, "Pesan sudah ditangani")
+        if msg["kode"] and body.tombol in ("hadir", "jadwal_ulang"):
+            ops.patient_reply(db, msg["kode"], body.tombol, mid)
+        elif not msg["kode"] and body.tombol in (
+            "batal",
+            "sesuai_prediksi",
+            "ubah_jam",
+        ):
+            expected = (
+                msg["variabel"].get("median")
+                or w.session(db, msg["sesi_id"])["prediksi_mulai"]
+            )
+            ops.doctor(db, msg["sesi_id"], body.tombol, body.menit, expected)
+        else:
+            raise HTTPException(422, "Tombol tidak sesuai penerima")
+        return rows(
+            db,
+            "UPDATE pesan SET status='dibalas',balasan=:button WHERE id=:id RETURNING id,status AS status_pesan,balasan",
+            id=mid,
+            button=body.tombol,
+        )[0]
+
+    return run(
+        user, "pesan.dibalas", "Balasan simulator dicatat", body.model_dump(), apply
+    )
+
+
+class Receipt(BaseModel):
+    status_pesan: Literal["terkirim", "dibaca", "gagal"]
+
+
+@demo.put("/pesan/{mid}/status")
+def receipt(
+    mid: int,
+    body: Receipt,
+    user=Depends(simulator),
+    db=Depends(connection),
+    run=Depends(command),
+):
+    def receive():
+        current = rows(
+            db,
+            "SELECT kode,status FROM pesan WHERE id=:id AND tersedia_pada<=now()",
+            id=mid,
+        )
+        if not current:
+            raise HTTPException(404, "Pesan belum tersedia")
+        item = current[0]
+        allowed = {"antre": ["terkirim", "gagal"], "terkirim": ["dibaca", "gagal"]}
+        if body.status_pesan not in allowed.get(item["status"], []):
+            raise HTTPException(409, "Transisi status tidak sesuai")
+        if item["kode"] and body.status_pesan == "gagal":
+            ops.follow_up(db, item["kode"], "gagal_kirim")
+        return rows(
+            db,
+            "UPDATE pesan SET status=:s WHERE id=:id RETURNING id,status AS status_pesan",
+            s=body.status_pesan,
+            id=mid,
+        )[0]
+
+    return run(
+        user,
+        "pesan." + body.status_pesan,
+        "Status pesan diperbarui",
+        body.model_dump(),
+        receive,
+    )
+
+
+@protected.get("/pasien")
+def patients(q: str = "", db=Depends(connection)):
+    return [
+        r["payload"] | {"sesi_id": r["sesi_id"]}
+        for r in rows(
+            db,
+            """SELECT k.payload,k.sesi_id FROM kunjungan k
+        JOIN sesi_praktik s ON s.id=k.sesi_id WHERE s.tanggal=:day AND
+        (strpos(lower(k.payload->>'nama'),lower(:q))>0 OR strpos(lower(k.kode),lower(:q))>0)
+        ORDER BY s.id,k.antrean""",
+            day=DAY,
+            q=q,
+        )
+    ]
+
+
+@management.get("/laporan")
+def report(db=Depends(connection)):
+    return rows(
+        db,
+        """SELECT s.tanggal,count(*) AS kunjungan,round(avg(
+        EXTRACT(epoch FROM (replace(k.payload->>'perkiraan_dipanggil','.',':')::time -
+        replace(k.payload->>'jam_datang','.',':')::time))/60),1) AS rerata_menit_terjadwal
+        FROM sesi_praktik s JOIN kunjungan k ON k.sesi_id=s.id WHERE s.tanggal<:day
+        GROUP BY s.tanggal ORDER BY s.tanggal""",
+        day=DAY,
+    )
+
+
+class ManualDecision(BaseModel):
+    prediksi_mulai: str = Field(pattern=r"^(?:[01]\d|2[0-3])\.[0-5]\d$")
+    jam_baru: str = Field(pattern=r"^(?:[01]\d|2[0-3])\.[0-5]\d$")
+    batal: bool = False
+
+
+@protected.post("/sesi/{sid}/keputusan")
+def manual(
+    sid: str,
+    body: ManualDecision,
+    user=Depends(staff),
+    run=Depends(command),
+    db=Depends(connection),
+):
+    delta = minute(body.jam_baru) - minute(body.prediksi_mulai)
+    if abs(delta) > 240:
+        raise HTTPException(422, "Periksa kembali jam mulai")
+    return run(
+        user,
+        "dokter.membalas",
+        "Keputusan petugas untuk sesi " + sid,
+        body.model_dump(),
+        lambda: ops.doctor(
+            db,
+            sid,
+            "batal" if body.batal else "ubah_jam" if delta else "sesuai_prediksi",
+            delta,
+            body.prediksi_mulai,
+            manual=True,
+        ),
+    )

@@ -11,7 +11,7 @@ from app.db import DAY, clock, execute, lock_workspace, minute, pack, scalar
 from app.routers.fixtures import WEB_FIXTURE
 
 OPERATIONAL = """notifikasi, usulan_aksi, instruksi, keputusan_rencana, rencana_sesi,
-    slot, tindak_lanjut, pesan, sinyal, prediksi, kunjungan, pasien, sesi_praktik,
+    sumber_resource, slot, tindak_lanjut, pesan, sinyal, prediksi, kunjungan, pasien, sesi_praktik,
     jadwal_praktik, dokter, poli, integrasi, pengaturan"""
 
 
