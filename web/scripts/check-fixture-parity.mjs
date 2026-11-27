@@ -52,7 +52,7 @@ try {
     await page.locator('#book').getByRole('button', {name:'Coba dashboard petugas'}).click();
     await page.waitForURL('**/app/dashboard');
     await page.getByText('10.30', { exact: true }).first().waitFor();
-    await page.getByRole('link', { name: /Pantau sesi dr/ }).click();
+    await page.getByRole('link', { name: /Lihat antrean dr/ }).click();
     assert.equal(await page.locator('.session-head .display-time').innerText(), '10.30');
     await page.reload();
     assert.equal(await page.locator('.session-head .display-time').innerText(), '10.15');

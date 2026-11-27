@@ -12,6 +12,7 @@
     "shots": "node scripts/shots.mjs",
     "data:sync": "node scripts/sync-data.mjs",
     "test:parity": "node scripts/check-fixture-parity.mjs",
+    "test:workspace": "node scripts/check-workspace.mjs",
     "test:chat-footer": "node scripts/check-chat-footer.mjs"
   },
   "dependencies": {

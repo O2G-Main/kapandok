@@ -79,9 +79,9 @@ try {
   await page.keyboard.press('Escape'); assert.equal(await burger.getAttribute('aria-expanded'), 'false'); assert.ok(await burger.evaluate(node => node === document.activeElement));
   await burger.click(); await page.locator('.scrim').click({ position: { x: 350, y: 300 } }); assert.equal(await burger.getAttribute('aria-expanded'), 'false');
   await burger.click(); await page.getByRole('button', { name: 'Tutup menu', exact: true }).click(); assert.equal(await burger.getAttribute('aria-expanded'), 'false');
-  await burger.click(); await page.locator('#mobile-sidebar').getByRole('button', { name: 'Admin', exact: true }).click(); await page.locator('#mobile-sidebar').getByRole('link', { name: 'Laporan', exact: true }).click(); await page.waitForURL('**/admin/laporan'); assert.equal(await page.getByRole('button', { name: 'Buka menu' }).getAttribute('aria-expanded'), 'false');
+  await burger.click(); await page.locator('#mobile-sidebar').getByRole('button', { name: 'Pengelolaan poli', exact: true }).click(); await page.locator('#mobile-sidebar').getByRole('link', { name: 'Dokter', exact: true }).click(); await page.waitForURL('**/admin/dokter'); assert.equal(await page.getByRole('button', { name: 'Buka menu' }).getAttribute('aria-expanded'), 'false');
   checks.push('Drawer: focus trap, Escape, scrim, close button, navigation, focus restoration');
-  await open('/app', 1440); await page.getByRole('combobox', { name: 'Filter poli', exact: true }).click(); await page.getByRole('option', { name: 'Mata', exact: true }).click(); assert.equal(await page.locator('#perhatian .session-row').count(), 0); assert.ok(await page.getByText('Tidak ada sesi yang memerlukan perhatian di poli ini.').isVisible());
+  await open('/app', 1440); await page.getByRole('combobox', { name: 'Filter poli', exact: true }).click(); await page.getByRole('option', { name: 'Mata', exact: true }).click(); await page.waitForURL('**?poli=Mata'); await page.getByText('Tidak ada sesi yang memerlukan perhatian di poli ini.').waitFor(); assert.equal(await page.locator('#perhatian .session-row').count(), 0); assert.ok(await page.getByText('Tidak ada sesi yang memerlukan perhatian di poli ini.').isVisible());
   await page.getByRole('textbox', { name: 'Cari pasien atau kode booking' }).fill('Sri'); await page.getByRole('textbox', { name: 'Cari pasien atau kode booking' }).press('Enter'); await page.waitForURL('**?q=Sri'); assert.equal(await page.getByRole('listitem').filter({hasText:'KD-4812'}).count(), 1);
   await open('/app/sesi/s-pd-rina', 1440); await page.getByRole('radio', { name: 'Belum dibaca', exact: true }).click(); assert.equal(await page.locator('tbody tr').count(), 5);
   await page.getByRole('radio', { name: 'Hadir', exact: true }).click(); assert.equal(await page.locator('tbody tr').count(), 12);
@@ -141,14 +141,19 @@ try {
   await startTime.fill('14:00');
   assert.equal(await startTime.evaluate(n => n.validity.valid), false);
   checks.push('Schedule: local save and invalid time rejection');
-  await open('/app/riwayat', 375);
-  await page.clock.install({time:new Date('2026-11-27T12:00:00+07:00')});
-  await page.getByRole('button', {name:'Tanggal, 9 November 2026'}).click();
-  assert.ok(await page.locator('[role=grid] button:disabled').count());
-  await page.locator('[role=grid] button').filter({hasText:/^10$/}).click();
-  assert.ok(await page.getByRole('heading', { name: 'Belum ada sesi pada tanggal ini' }).isVisible());
-  await page.getByRole('button', { name: 'Lihat 9 November 2026' }).click();
-  assert.equal(await page.locator('.history-row').count(), 5);
+  // Keep the archive's reference date local to this check. Motion uses a real frame clock.
+  const history = await browser.newPage({
+    storageState: await context.storageState(), viewport: { width: 375, height: 900 }, reducedMotion: 'reduce',
+  });
+  await history.clock.setFixedTime(new Date('2026-11-27T12:00:00+07:00'));
+  await history.goto(base + '/app/riwayat');
+  await history.getByRole('button', {name:'Tanggal, 9 November 2026'}).click();
+  assert.ok(await history.locator('[role=grid] button:disabled').count());
+  await history.locator('[role=grid] button').filter({hasText:/^10$/}).click();
+  assert.ok(await history.getByRole('heading', { name: 'Belum ada sesi pada tanggal ini' }).isVisible());
+  await history.getByRole('button', { name: 'Lihat 9 November 2026' }).click();
+  assert.equal(await history.locator('.history-row').count(), 5);
+  await history.close();
   checks.push('History: date filter and empty state recovery');
   await open('/app/dashboard', 1440);
   await page.getByRole('button', { name: 'Tutup sidebar', exact: true }).click();
@@ -235,14 +240,14 @@ try {
   assert.equal(await page.locator('.management-search').evaluate(n => getComputedStyle(n).outlineStyle), 'solid');
   assert.equal(await page.locator('.desktop-sidebar .nav-items').evaluate(n => getComputedStyle(n).scrollbarWidth), 'none');
   checks.push('Search: focus ring wraps whole field; sidebar scrollbar hidden while scrolling remains available');
-  await page.locator('.desktop-sidebar').getByRole('link', { name: 'Tindak lanjut', exact: true }).click();
+  await page.locator('.desktop-sidebar').getByRole('link', { name: 'Tindak lanjut pasien', exact: true }).click();
   await page.waitForURL('**/app/tindak-lanjut');
   await page.getByRole('button', { name: 'Tinjau tindak lanjut' }).click();
   await page.getByRole('button', { name: 'Tandai selesai' }).click();
   assert.ok(await page.getByRole('heading', { name: 'Tindak lanjut pada daftar ini selesai' }).isVisible());
   await page.getByRole('button', { name: 'Atur ulang' }).click();
   assert.equal(await page.locator('.followup-row').count(), 1);
-  await page.getByRole('radio', { name: 'Belum membaca (5)' }).click();
+  await page.getByRole('radio', { name: 'Belum membaca (5)' }).click(); await page.waitForURL('**?jenis=terkirim'); await page.locator('.followup-row').nth(4).waitFor();
   assert.equal(await page.locator('.followup-row').count(), 5);
   checks.push('Follow-up: real navigation, review, mark complete, empty state, reset and unread filter');
   await open('/', 375);
