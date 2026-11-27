@@ -157,3 +157,5 @@ Dashboard `/app/dashboard` ditambahkan sesuai permintaan pengguna. Sidebar klik 
 - Sidebar BranchedMenu mengikuti referensi gelap, garis SVG lengkung dan aksen rute aktif, dengan animasi lipat 300 ms dan gambar garis 400 ms. Target sentuh pada drawer memakai 44 px.
 
 - Kontrol tersegmentasi untuk status pesan antrean dan jenis Tindak lanjut memakai adaptasi React Bits RubberSegment dengan Motion. Verifikasi browser mencakup klik, tombol panah, geser indikator, dan viewport 375/768/1440.
+
+- M2 dimulai dari kontrak respons galat API dan uji 401, 403, 404, 422. Penyimpanan, autentikasi JWT, endpoint tulis, dan event perubahan masih terbuka.

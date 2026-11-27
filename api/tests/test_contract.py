@@ -78,3 +78,21 @@ def test_remaining_demo_get_fixtures():
         assert response.json() == payload, path
     assert client.get("/api/v1/audit.csv", headers=headers).content.startswith(b"\xef\xbb\xbfid,")
     assert client.get("/api/v1/events").headers["content-type"].startswith("text/event-stream")
+
+
+def test_api_error_contract():
+    client = TestClient(create_app(Settings(mode="demo")))
+    cases = [
+        ("/sesi/hari-ini", {}, 401, "UNAUTHENTICATED"),
+        ("/pengaturan", {"X-Demo-Role": "petugas"}, 403, "FORBIDDEN"),
+        ("/kunjungan?kode=tidak-ada", {}, 404, "NOT_FOUND"),
+        ("/kunjungan", {}, 422, "VALIDATION"),
+    ]
+    for path, headers, status, code in cases:
+        response = client.get("/api/v1" + path, headers=headers)
+        assert response.status_code == status
+        assert response.json()["error"]["code"] == code
+        if status == 403:
+            assert response.json()["error"]["message"] == "Halaman khusus admin"
+        if status == 422:
+            assert response.json()["error"]["field"] == "kode"
