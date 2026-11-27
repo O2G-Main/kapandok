@@ -18,7 +18,7 @@ export function PatientDirectory({ initialQuery }: { initialQuery: string }) {
   const [imported] = useSessionField<{ name: string; code: string; session: string }[]>('csv-rows', []);
   if (source !== 'Data sintesis') return <section className="panel"><h1>Pasien hari ini</h1><label>Cari pasien<input value={query} onChange={e=>setQuery(e.target.value)} /></label>{source === 'CSV' ? imported.filter(r=>(r.name+' '+r.code).toLowerCase().includes(term)).map(r=><p key={r.code}>{r.name} · {r.code} · {r.session}</p>) : <p>Belum ada sumber data aktif.</p>}</section>;
   return <>
-    <div className="page-heading"><div><h1>Pasien hari ini</h1><p>Antrean contoh {sesi[0].dokter}</p></div></div>
+    <div className="page-heading"><div><h1>Pasien hari ini</h1><p>Daftar kunjungan pada sesi {sesi[0].dokter}</p></div></div>
     <section className="panel grid gap-4">
       <label className="grid gap-2">
         Cari pasien atau kode booking
