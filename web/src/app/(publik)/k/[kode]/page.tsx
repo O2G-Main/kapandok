@@ -6,6 +6,7 @@ export const metadata = { title: 'Jam datang saya' };
 export default async function Page({ params }: { params: Promise<{ kode: string }> }) {
   const data = await getSnapshot();
   const { kode } = await params;
-  const pasien = data.antrean_rina.find(p => p.kode_booking === kode)!;
+  const pasien = data.antrean_rina.find(p => p.kode_booking === kode);
+  if (!pasien) notFound();
   return <PhoneFrame><Arrival pasien={pasien} sesi={data.sesi[0]} /></PhoneFrame>;
 }

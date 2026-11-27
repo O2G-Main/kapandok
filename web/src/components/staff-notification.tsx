@@ -36,7 +36,7 @@ export function StaffNotification() {
     <details>
       <summary className="notification-summary"><span><b>Perubahan jadwal · {pasien.nama}</b><small>{pasien.kode_booking} · Antrean {pasien.antrean} · Tinjau saran dari alamat terdaftar</small></span></summary>
       <div className="notification-content">
-        <p><MapPin aria-hidden="true" />{config.savedPatientAddress.label}</p>
+        <p><MapPin aria-hidden="true" />Alamat rumah terdaftar, area Solo</p>
         <p className="muted">Perhitungan memakai titik alamat rumah yang tersimpan pada data contoh, tanpa meminta lokasi perangkat pasien atau petugas.</p>
         <Button variant="secondary" onClick={calculate} disabled={loading}>{loading ? 'Menghitung perjalanan…' : 'Hitung dari alamat pasien'}</Button>
         <p role="status">{status}</p>
