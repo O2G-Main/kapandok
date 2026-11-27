@@ -90,7 +90,7 @@
 | P28 | Riwayat sesi | Should | ⬜ | — |
 | P29 | Detail dokter | Should | ⬜ | — |
 | P30 | Poli | Should | ⬜ | — |
-| P31 | Asisten petugas | Should | ✅ | Fase 0 (mockup), live di T33-T35 |
+| P31 | Asisten petugas | Should | ✅ | Demo interaktif dengan PromptBar, rekap, dan tinjauan usulan dari snapshot. Eksekusi lewat API di T33–T35. |
 | M1-M5 | Modal (01-PRD §5d) | Must/Should | ⬜ | — |
 
 ## Scope Cut

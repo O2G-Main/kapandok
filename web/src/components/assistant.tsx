@@ -1,14 +1,12 @@
 'use client';
 import Link from 'next/link';
-import { useState } from 'react';
-import { ArrowRight, CalendarClock, CheckCheck, Database, FileClock, Send, ShieldCheck } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, CalendarClock, Database, ShieldCheck } from 'lucide-react';
 import { useSnapshot } from '@/lib/api/resource';
 import { Panel, StatusBadge } from '@/components/shared';
-import { DemoAction } from '@/components/demo-action';
+import { PromptBar } from '@/components/ui/prompt-bar';
 import { LogoSymbol } from '@/components/logo';
 import './assistant.css';
-
-const contoh = ['Siapa yang belum membaca pesan?', 'Ringkas sesi dr. Dewi', 'Kirim ulang pesan ke Bapak Slamet Riyadi'];
 
 function Petugas({ jam, children }: { jam: string; children: React.ReactNode }) {
   return <li className="chat-row from-user"><div className="bubble user">{children}</div><span className="chat-meta">Rahmat · {jam}</span></li>;
@@ -19,21 +17,53 @@ function Asisten({ jam, jejak, children }: { jam: string; jejak: string; childre
 
 export function Assistant() {
   const data = useSnapshot();
-  const [teks, setTeks] = useState('');
+  const [turns, setTurns] = useState<{ text: string; kind: 'rekap' | 'analisis' | 'konfirmasi' | 'lain'; note?: string }[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [proposal, setProposal] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const { asisten, antrean_rina: antrean, ringkasan_pesan_rina: ringkasan } = data;
   const rina = data.sesi[0];
   const belum = antrean.filter(p => p.status_pesan !== 'hadir');
   const nur = antrean.find(p => p.kode_booking === asisten.analisis.kode_booking);
   const slotUsulan = asisten.analisis.slot.find(s => s.id === asisten.analisis.usulan.slot_id);
   if (!nur || !slotUsulan) throw new Error('Skenario asisten tidak cocok dengan antrean.');
-  const pilih = (value: string) => setTeks(value);
+  const commands = [
+    { label: 'Rekap pasien belum konfirmasi', prompt: asisten.rekap.permintaan },
+    { label: 'Analisis jadwal ulang Ibu Nur', prompt: asisten.analisis.permintaan },
+  ];
+
+  function send(text: string) {
+    if (timer.current !== undefined) return;
+    setBusy(true);
+    timer.current = setTimeout(() => {
+      timer.current = undefined;
+      setBusy(false);
+      const normalized = text.toLowerCase().trim();
+      const kind = normalized === asisten.rekap.permintaan.toLowerCase() || normalized === '/rekap' ? 'rekap'
+        : normalized === asisten.analisis.permintaan.toLowerCase() || normalized === '/jadwal-ulang' ? 'analisis'
+        : 'lain';
+      setProposal(kind === 'analisis');
+      setTurns(previous => [...previous, { text, kind }]);
+    }, 400);
+  }
+
+  function stop() {
+    clearTimeout(timer.current);
+    timer.current = undefined;
+    setBusy(false);
+  }
 
   return <>
-    <div className="page-heading"><div><h1>Asisten</h1><p className="overview-subtitle">Minta rekap atau aksi rutin dengan kalimat biasa. Data diambil dari sistem, aksi dijalankan setelah Anda setuju.</p></div></div>
+    <div className="page-heading"><div><h1>Asisten</h1><p className="overview-subtitle">Coba rekap antrean dan usulan jadwal ulang dengan data simulasi.</p></div></div>
     <div className="bento assistant-grid">
       <section className="panel span8 chat-panel" aria-label="Percakapan dengan asisten">
-        <ol className="chat-thread">
-          <Petugas jam={asisten.rekap.jam}>{asisten.rekap.permintaan}</Petugas>
+        <ol className="chat-thread" aria-live="polite">
+          {turns.length === 0 && <li>Gunakan tombol tambah untuk memilih contoh permintaan.</li>}
+          {turns.map((turn, index) => <li key={index}>
+          <ol className="chat-thread">
+          <Petugas jam="Simulasi">{turn.text}</Petugas>
+          {turn.kind === 'rekap' &&
           <Asisten jam={asisten.rekap.jam} jejak={`Membaca antrean ${rina.dokter.split(',')[0]} (${rina.pasien} pasien)`}>
             <p>Ada <b>{belum.length} dari {rina.pasien} pasien</b> yang belum konfirmasi hadir: {ringkasan.minta_jadwal_ulang} minta jadwal ulang, {ringkasan.dibaca_belum_membalas} sudah membaca tapi belum membalas, dan {ringkasan.belum_dibaca} belum membaca.</p>
             <div className="ai-table" tabIndex={0} aria-label="Pasien yang belum konfirmasi hadir, gulir untuk melihat semua kolom">
@@ -43,9 +73,8 @@ export function Assistant() {
               </table>
             </div>
             <Link className="ai-link" href="/app/sesi/s-pd-rina">Buka detail sesi <ArrowRight /></Link>
-          </Asisten>
-
-          <Petugas jam={asisten.analisis.jam}>{asisten.analisis.permintaan}</Petugas>
+          </Asisten>}
+          {turn.kind === 'analisis' &&
           <Asisten jam={asisten.analisis.jam} jejak="Menghitung slot pengganti dan efek ke antrean">
             <p>Bisa. {nur.nama} (antrean {nur.antrean}, slot {nur.slot_awal}) punya {asisten.analisis.slot.length} slot pengganti dengan {rina.dokter.split(',')[0]}:</p>
             <ul className="slot-list">{asisten.analisis.slot.map(s => <li key={s.id} className={s.id === slotUsulan.id ? 'picked' : ''}><CalendarClock aria-hidden="true" /><span><b>{s.hari}, {s.jam}</b><small>{s.catatan}</small></span>{s.id === slotUsulan.id && <span className="badge info">Disarankan</span>}</li>)}</ul>
@@ -57,30 +86,27 @@ export function Assistant() {
             <div className="proposal">
               <div className="proposal-head"><b>Usulan {asisten.analisis.usulan.id}</b><span className="muted small">Berlaku sampai {asisten.analisis.usulan.berlaku_sampai}</span></div>
               <p className="change"><span className="old-slot">Senin, 9 November 2026, {nur.slot_awal}</span><ArrowRight aria-hidden="true" /><b>{slotUsulan.hari}, {slotUsulan.jam}</b></p>
-              <p className="muted small">Kode booking tetap {nur.kode_booking}. {nur.nama} menerima WhatsApp jadwal baru. Balas &quot;oke&quot; untuk menjalankan, atau sebut slot lain.</p>
+              <p className="muted small">Kode booking tetap {nur.kode_booking}. Konfirmasi ini hanya meninjau kelanjutan alur simulasi.</p>
             </div>
-          </Asisten>
-
-          <Petugas jam={asisten.aksi.jam}>{asisten.aksi.permintaan}</Petugas>
-          <Asisten jam={asisten.aksi.jam} jejak={`Menjalankan usulan ${asisten.analisis.usulan.id} setelah konfirmasi Anda`}>
-            <div className="receipt">
-              <p className="receipt-head"><CheckCheck aria-hidden="true" />Sudah dijadwalkan</p>
-              <dl>
-                <div><dt>Kunjungan</dt><dd>{nur.nama} pindah ke {slotUsulan.hari}, {slotUsulan.jam}</dd></div>
-                <div><dt>WhatsApp</dt><dd>Tertahan, terkirim {asisten.aksi.wa_tertahan_sampai}</dd></div>
-                <div><dt>Tindak lanjut</dt><dd>Ditandai selesai</dd></div>
-                <div><dt>Log aktivitas</dt><dd>{asisten.aksi.log_id}, oleh Rahmat Hidayat</dd></div>
-              </dl>
-              <DemoAction variant="secondary" title="Batalkan jadwal ulang" message={`Selama WhatsApp masih tertahan (sampai ${asisten.aksi.wa_tertahan_sampai}), jadwal ${nur.nama} dapat dikembalikan ke ${nur.slot_awal} tanpa pesan terkirim. Mockup ini tidak mengubah data.`}>Batalkan sebelum {asisten.aksi.wa_tertahan_sampai}</DemoAction>
-            </div>
-          </Asisten>
+          </Asisten>}
+          {(turn.kind === 'lain' || turn.kind === 'konfirmasi') && <Asisten jam="Simulasi" jejak="Asisten demo">
+            <p>{turn.note ?? 'Permintaan ini belum tersedia di demo. Pilih contoh rekap atau analisis jadwal ulang.'}</p>
+          </Asisten>}
+          </ol>
+          </li>)}
         </ol>
-
-        <form className="composer" onSubmit={e => e.preventDefault()}>
-          <div className="chips" aria-label="Contoh permintaan">{contoh.map(c => <button type="button" key={c} className="chip" onClick={() => pilih(c)}>{c}</button>)}</div>
-          <label className="composer-box"><span className="sr-only">Tulis permintaan untuk asisten</span><textarea rows={2} value={teks} onChange={e => setTeks(e.target.value)} placeholder="Tulis permintaan, misalnya: siapa yang belum membaca pesan?" /></label>
-          <DemoAction variant="default" className="composer-send" title="Asisten aktif di Fase 1" message="Percakapan di halaman ini adalah contoh dengan data simulasi. Pada Fase 1 permintaan dikirim ke asisten, yang hanya dapat memakai fungsi sesuai hak akses akun Anda."><Send aria-hidden="true" />Kirim</DemoAction>
-        </form>
+        {proposal && <div className="chips" aria-label="Tinjau usulan">
+          <button className="chip" type="button" disabled={busy} onClick={() => {
+            setProposal(false);
+            setTurns(previous => [...previous, {
+              text: `Konfirmasi usulan ${asisten.analisis.usulan.id}`,
+              kind: 'konfirmasi',
+              note: 'Konfirmasi dicatat dalam percakapan demo. Jadwal tetap sama karena API aksi asisten belum tersedia.',
+            }]);
+          }}>Konfirmasi usulan</button>
+          <button className="chip" type="button" disabled={busy} onClick={() => setProposal(false)}>Tutup usulan</button>
+        </div>}
+        <PromptBar commands={commands} busy={busy} onSend={send} onStop={stop} />
       </section>
 
       <div className="span4 assistant-side">
@@ -91,9 +117,6 @@ export function Assistant() {
             <div><dt>Lewat menu sesi</dt><dd>Ubah jam mulai dan batalkan praktik, dengan pratinjau jumlah pasien terdampak</dd></div>
             <div><dt>Tidak dikerjakan</dt><dd>Menilai kondisi medis atau prioritas klinis</dd></div>
           </dl>
-        </Panel>
-        <Panel title="Aksi asisten hari ini" tone="success">
-          <ul className="action-log"><li><FileClock aria-hidden="true" /><span><b>{asisten.aksi.jam} · Jadwal ulang {nur.nama}</b><small>{asisten.aksi.log_id} · WhatsApp tertahan sampai {asisten.aksi.wa_tertahan_sampai}</small></span></li></ul>
         </Panel>
       </div>
     </div>
