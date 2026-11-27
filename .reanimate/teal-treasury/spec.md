@@ -36,3 +36,5 @@ artikel ditampilkan berurutan dan nilai akhir ditampilkan langsung.
 Target: Teal Treasury, terutama urutan judul, deskripsi, tombol, dashboard, lalu notifikasi.
 Destination: web/ rute / dengan konten dan demo yang juga digunakan /pitch.
 Fidelity: motion-faithful. Gunakan rekaman ref-hero dengan viewport 1280 × 800, 20 fps dan jam virtual 2,4 detik. Pertahankan akses pasien ke jadwal, kode booking, bantuan dan ruang petugas.
+
+Rekaman beranda (`home/`) dan laporan (`home-compare/report.md`) menggunakan 49 frame tanpa offset. Selisih waktu di ambang 1% dan 99% mencapai maksimum 50 ms untuk lima elemen hero. Galat rerata lintasan adalah 2,08% untuk kata pertama, 0,91% untuk deskripsi, 0,90% untuk CTA, dan 1,60% masing-masing untuk dashboard dan notifikasi. Pada gambar layar penuh, 11,84% piksel berbeda. Aktivitas terlihat 150 ms lebih awal pada beranda dan berakhir pada frame yang sama. Animasi setelah hero diperiksa melalui interaksi browser.

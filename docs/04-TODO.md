@@ -174,3 +174,5 @@ Ronde G1–G5: Riwayat dapat menelusuri tanggal arsip hingga hari ini. Chat di b
 Ronde H1–H3: `pnpm test:chat-footer` memeriksa opsi perubahan jam dalam satu ketukan, posisi footer setelah menggulir riwayat panjang, perubahan +30 menit hingga dashboard, dan pemulihan seed pada dokumen baru. Diuji pada kedua mode lokal dengan viewport 390 × 844 px.
 
 Halaman presentasi `/pitch` memakai dashboard dan percakapan dalam sesi frontend yang sama. Verifikasi lokal mencakup alur Hadir hingga perhitungan berangkat dari lokasi contoh, perubahan +30 menit dan pemulihan, 19 tes unit, serta paritas delapan rute pada mode mock dan API. Perbandingan gerak hero tercatat di `.reanimate/teal-treasury/spec.md`.
+
+Beranda publik dan /pitch memakai komponen landing yang sama. Beranda menyediakan navigasi pasien, demo dokter dan pasien, kalkulator perjalanan, permintaan demo, serta FAQ. Verifikasi lokal mencakup perbandingan Reanimate untuk lima elemen hero, alur Hadir sampai perhitungan lokasi, perubahan jadwal dan pemulihan, tes footer percakapan, serta paritas sembilan rute di kedua mode.
