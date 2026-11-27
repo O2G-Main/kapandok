@@ -1,7 +1,10 @@
 'use client';
 import { GlideSelect } from '@/components/ui/glide-select';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useFollowUpQueue } from '@/lib/follow-up';
+import { matchesSessionFilter, needsAttention, sessionFilters, sessionsHref } from '@/lib/session-filter';
+import { WorkspaceMetric } from './workspace-metric';
 import { ArrowRight, ArrowUpRight, CheckCheck, Clock3, Eye, Stethoscope } from 'lucide-react';
 import { useSnapshot } from '@/lib/api/resource';
 import type { Sesi } from '@/lib/types';
@@ -23,17 +26,33 @@ function DelayChart() {
     return <div className="delay-bar-row" key={sesi.id}><span>{sesi.dokter.split(' ')[1]}</span><div><span style={{ width: `${delay === null ? 0 : delay / 80 * 100}%` }} /></div><b>{delay === null ? 'Batal' : `${delay} mnt`}</b></div>;
   })}</div>;
 }
-export function Dashboard() {
+export function Dashboard({ status, poli }: { status?: string; poli?: string }) {
   const data = useSnapshot();
-  const [poli, setPoli] = useState('Semua poli');
-  const summary = data.ringkasan_pesan_rina; const rina = data.sesi[0];
-  const perhatian = ['s-b-agus', 's-a-dewi', 's-pd-rina'].map(id => data.sesi.find(s => s.id === id)!).filter(s => poli === 'Semua poli' || s.poli === poli);
-  const normal = data.sesi.filter(s => ['berjalan', 'tepat_waktu'].includes(s.status) && (poli === 'Semua poli' || s.poli === poli));
-  return <><div className="page-heading"><h1><span>Senin, 9 November</span>Hari ini</h1><div className="controls"><GlideSelect ariaLabel="Filter poli" value={poli} onChange={setPoli} icon={<Stethoscope aria-hidden="true" />} options={['Semua poli', ...data.sesi.map(s => s.poli)].map(label => ({ value: label, label }))} /><span className="pill updated"><Clock3 />Diperbarui {data.snapshot}</span><Button asChild><Link href="/app/tindak-lanjut">Tindak lanjut ({summary.minta_jadwal_ulang})<span className="circle"><ArrowRight /></span></Link></Button></div></div><div className="bento">
-    {[{ label: 'Sesi hari ini', value: data.sesi.length, note: '2 terlambat · 1 batal', href: '#perhatian' }, { label: 'Pasien terjadwal', value: data.sesi.reduce((n, s) => n + s.pasien, 0), note: 'di 5 poli', href: '/app/sesi/s-pd-rina' }, { label: 'Menunggu konfirmasi dokter', value: data.sesi.filter(s => s.status === 'menunggu_konfirmasi').length, note: 'dr. Dewi Anggraini, dikirim 08.47', href: '#perhatian' }, { label: 'Perlu tindak lanjut', value: summary.minta_jadwal_ulang, note: '1 pasien minta jadwal ulang', href: '/app/tindak-lanjut' }].map(item => <Link className="panel summary-panel span3" href={item.href} key={item.label}><div className="summary-label">{item.label}<span className="circle"><ArrowUpRight /></span></div><div className="metric">{item.value}</div><small>{item.note}</small></Link>)}
-    <Panel title="Perlu perhatian" tone="warning" className="span8" id="perhatian" aside={<small>{perhatian.length} dari {data.sesi.length} sesi</small>}>{perhatian.length ? perhatian.map(sesi => <SesiRow key={sesi.id} sesi={sesi} />) : <p className="empty">Tidak ada sesi yang memerlukan perhatian di poli ini.</p>}</Panel>
-    <Panel title="Sesi paling terdampak" className="span4 alt" aside={<Link className="icon-button" aria-label="Buka sesi dr. Rina" href="/app/sesi/s-pd-rina"><ArrowUpRight /></Link>}><p className="muted small">dr. Rina Setyaningsih, mulai diperkirakan</p><div className="time-line"><span className="display-time">{rina.prediksi_mulai}</span><span className="badge primary"><ArrowUpRight />75 mnt</span></div><p className="small muted">Rentang {rina.rentang} · {rina.konfirmasi_dokter}</p><hr /><p><span className="metric">{summary.konfirmasi_hadir}</span><span className="small muted"> dari {rina.pasien} pasien konfirmasi hadir</span></p><div className="tags"><span className="badge info"><Eye />{summary.sudah_dibaca_total} dibaca</span><span className="badge neutral">{summary.belum_dibaca} belum dibaca</span><Link className="badge warning" href="/app/tindak-lanjut">{summary.minta_jadwal_ulang} jadwal ulang</Link></div></Panel>
-    <Panel title="Keterlambatan mulai per dokter" className="span7" aside={<div className="chips"><span className="chip selected">Hari ini</span><Link className="chip" href="/app/riwayat">Riwayat sesi</Link></div>}><DelayChart /></Panel>
-    <Panel title="Berjalan normal" tone="success" className="span5" aside={<small>{normal.length} sesi</small>}>{normal.length ? normal.map(sesi => <div key={sesi.id} className="normal-row"><div className="doctor"><h3>{sesi.dokter}</h3><small>{sesi.poli} · {sesi.pasien} pasien</small>{sesi.status === 'tepat_waktu' && <small>{sesi.prediksi_mulai} ({sesi.rentang})</small>}</div><StatusBadge status={sesi.status} label={sesi.status === 'berjalan' ? `Sudah mulai ${sesi.prediksi_mulai}` : undefined} /></div>) : <p className="empty">Belum ada sesi berjalan normal di poli ini.</p>}<p className="normal-note"><CheckCheck />Informasi sesi diperbarui dari sinyal rumah sakit.</p></Panel>
+  const queue = useFollowUpQueue();
+  const router = useRouter();
+  const summary = data.ringkasan_pesan_rina;
+  const rina = data.sesi[0];
+  const clinics = [...new Set(data.sesi.map(s => s.poli))];
+  const clinic = poli && clinics.includes(poli) ? poli : '';
+  const filter = sessionFilters.find(option => option.value === status) ?? sessionFilters[0];
+  const visible = data.sesi.filter(s => (!clinic || s.poli === clinic) && matchesSessionFilter(s.status, filter.value));
+  const perhatian = visible.filter(s => needsAttention(s.status));
+  const normal = visible.filter(s => !needsAttention(s.status));
+  return <><div className="page-heading"><h1><span>Senin, 9 November</span>Sesi praktik</h1><div className="controls">
+    <GlideSelect ariaLabel="Filter poli" value={clinic} onChange={value => router.push(sessionsHref(filter.value, value), {scroll:false})}
+      icon={<Stethoscope aria-hidden="true" />} options={[{value:'', label:'Semua poli'}, ...clinics.map(label => ({value:label, label}))]} />
+    <GlideSelect ariaLabel="Filter status sesi" value={filter.value} options={sessionFilters}
+      onChange={value => router.push(sessionsHref(value, clinic), {scroll:false})} />
+    <span className="pill updated"><Clock3 />Diperbarui {data.snapshot}</span>
+    <Button asChild><Link href="/app/tindak-lanjut">Tindak lanjut pasien ({queue.total})<span className="circle"><ArrowRight /></span></Link></Button>
+  </div></div><div className="bento">
+    <WorkspaceMetric label="Sesi hari ini" value={data.sesi.length} note="Semua sesi praktik" href="/app" />
+    <WorkspaceMetric label="Pasien terjadwal" value={data.sesi.reduce((n, s) => n + s.pasien, 0)} note={`Di ${clinics.length} poli`} />
+    <WorkspaceMetric label="Menunggu konfirmasi dokter" value={data.sesi.filter(s => s.status === 'menunggu_konfirmasi').length} note="Lihat sesi yang menunggu jawaban" href={sessionsHref('menunggu_konfirmasi')} />
+    <WorkspaceMetric label="Perlu tindak lanjut" value={queue.total} note={`${queue.jadwal_ulang.length} minta jadwal ulang · ${queue.terkirim.length} belum membaca`} href="/app/tindak-lanjut" />
+    <Panel title={filter.value ? filter.label : "Perlu perhatian"} tone="warning" className={filter.value || clinic ? "span12" : "span8"} id="perhatian" aside={<small>{perhatian.length} dari {data.sesi.length} sesi</small>}>{perhatian.length ? perhatian.map(sesi => <SesiRow key={sesi.id} sesi={sesi} />) : <p className="empty">Tidak ada sesi yang memerlukan perhatian di poli ini.</p>}</Panel>
+    {!filter.value && !clinic && <Panel title="Sorotan sesi dr. Rina" className="span4 alt" aside={<Link className="icon-button" aria-label="Buka sesi dr. Rina" href="/app/sesi/s-pd-rina"><ArrowUpRight /></Link>}><p className="muted small">dr. Rina Setyaningsih, mulai diperkirakan</p><div className="time-line"><span className="display-time">{rina.prediksi_mulai}</span><span className="badge primary"><ArrowUpRight />75 mnt</span></div><p className="small muted">Rentang {rina.rentang} · {rina.konfirmasi_dokter}</p><hr /><p><span className="metric">{summary.konfirmasi_hadir}</span><span className="small muted"> dari {rina.pasien} pasien konfirmasi hadir</span></p><div className="tags"><span className="badge info"><Eye />{summary.sudah_dibaca_total} dibaca</span><span className="badge neutral">{summary.belum_dibaca} belum dibaca</span><Link className="badge warning" href="/app/tindak-lanjut?jenis=jadwal_ulang">{queue.jadwal_ulang.length} jadwal ulang</Link></div></Panel>}
+    {!filter.value && !clinic && <Panel title="Keterlambatan mulai per dokter" className="span7"><DelayChart /></Panel>}
+    {!filter.value && <Panel title="Berjalan normal" tone="success" className={clinic ? "span12" : "span5"} aside={<small>{normal.length} sesi</small>}>{normal.length ? normal.map(sesi => <div key={sesi.id} className="normal-row"><div className="doctor"><h3>{sesi.dokter}</h3><small>{sesi.poli} · {sesi.pasien} pasien</small>{sesi.status === 'tepat_waktu' && <small>{sesi.prediksi_mulai} ({sesi.rentang})</small>}</div><StatusBadge status={sesi.status} label={sesi.status === 'berjalan' ? `Sudah mulai ${sesi.prediksi_mulai}` : undefined} /></div>) : <p className="empty">Belum ada sesi berjalan normal di poli ini.</p>}<p className="normal-note"><CheckCheck />Informasi sesi diperbarui dari sinyal rumah sakit.</p></Panel>}
   </div></>;
 }
