@@ -149,3 +149,5 @@ Dashboard `/app/dashboard` ditambahkan sesuai permintaan pengguna. Sidebar klik 
 - M1–M6 tetap terbuka. Kontrak fixture lengkap, paritas frontend, PostgreSQL, autentikasi, aturan, adapter, model dan alur simulator belum diverifikasi.
 
 - M1 fixture lokal tersedia. GET §8.1 menggunakan snake_case dan frontend mode API membaca snapshot utuh dari FastAPI. PostgreSQL, tulis, autentikasi JWT dan event perubahan masuk M2.
+
+- Penyempurnaan sidebar demo: menu bercabang untuk Ruang kerja dan Admin, dengan rute aktif dan navigasi keyboard pada desktop serta drawer.
