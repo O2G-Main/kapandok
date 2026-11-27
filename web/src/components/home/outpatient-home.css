@@ -862,7 +862,7 @@
   min-width: 0;
 }
 .workflow-phone .phone-frame {
-  width: min(100%, clamp(215px, 28svh, 330px));
+  width: min(100%, clamp(215px, 33svh, 330px));
   margin: 0;
 }
 .clinic-home .patient-portal {
@@ -913,7 +913,7 @@
   text-decoration: underline;
   color: var(--home-link);
 }
-.workflow-phone .wa time {
+.clinic-home .wa time {
   color: #4b6057;
 }
 .clinic-home .work-story .chapter-tag {
@@ -1066,3 +1066,15 @@
 .clinic-home .clinic-principles h2 em {
   color: var(--ice);
 }
+
+@media (min-width: 761px) and (min-height: 591px) and (prefers-reduced-motion: no-preference) {
+  .step-spread {
+    animation: step-focus .8s cubic-bezier(.22,1,.36,1) both,
+      step-rise 1.2s cubic-bezier(.22,1,.36,1) both;
+  }
+  @keyframes step-focus { from { opacity: 0; filter: blur(4px); } }
+  @keyframes step-rise { from { transform: translateY(40px); } }
+}
+.clinic-home .wa header small { color: #e0f5ed; }
+.clinic-home .stage-lead small,
+.clinic-home .pp-calc [aria-live] small { color: #e0ecff; }

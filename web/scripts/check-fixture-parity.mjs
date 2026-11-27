@@ -31,18 +31,25 @@ try {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   for (const base of [mock, api]) {
     await page.goto(base);
+    const demo = page.locator('#demo');
     assert.equal(await page.locator('.visit-ticket [data-start-time]').innerText(), '10.15');
-    await page.getByRole('button', {name:'Ubah jam mulai'}).click();
-    await page.getByRole('button', {name:'+15 menit',exact:true}).click();
+    await demo.getByRole('button', {name:'Ubah jam mulai'}).click();
+    await demo.getByRole('button', {name:'+15 menit',exact:true}).click();
     await page.getByText('10.30', {exact:true}).first().waitFor();
-    await page.locator('.wa-bubble').filter({hasText:'Berangkat pukul 11.06, tiba di poli 11.30'}).waitFor();
-    await page.getByRole('button', {name:'Hadir',exact:true}).click();
-    await page.locator('.wa-bubble.out').filter({hasText:'Hadir'}).waitFor();
+    await demo.locator('.wa-bubble').filter({hasText:'Berangkat pukul 11.06, tiba di poli 11.30'}).waitFor();
+    await demo.getByRole('button', {name:'Hadir',exact:true}).click();
+    await demo.locator('.wa-bubble.out').filter({hasText:'Hadir'}).waitFor();
     await page.locator('#demo').getByRole('button', {name:'Buka tampilan pasien'}).click();
-    await page.getByRole('button', {name:'Gunakan lokasi Anda'}).click();
-    assert.match(await page.locator('.pp-visit').innerText(), /11\.06/);
-    await page.getByRole('link', { name: 'Masuk', exact:true }).click();
-    await page.getByRole('button', { name: /^Petugas poli/ }).click();
+    await page.route('https://router.project-osrm.org/**', route => route.fulfill({
+      json: { code: 'Ok', routes: [{ duration: 540, distance: 6700 }] },
+    }));
+    await page.context().setGeolocation({ latitude: -7.57, longitude: 110.75 });
+    await page.context().grantPermissions(['geolocation'], { origin: base });
+    await demo.getByRole('button', {name:'Hitung dari lokasi saya'}).click();
+    await demo.locator('.travel-result').waitFor();
+    assert.match(await demo.locator('.travel-result').innerText(), /11\.06/);
+    assert.match(await demo.locator('.travel-result').innerText(), /6,7 km/);
+    await page.locator('#book').getByRole('button', {name:'Coba dashboard petugas'}).click();
     await page.waitForURL('**/app/dashboard');
     await page.getByText('10.30', { exact: true }).first().waitFor();
     await page.getByRole('link', { name: /Pantau sesi dr/ }).click();

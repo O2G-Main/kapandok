@@ -183,19 +183,7 @@ function Workflow() {
         {workflow.map(
           ([label, title, body, Icon], i) =>
             (compact || i === step) && (
-              <motion.article
-                key={label}
-                className="step-spread"
-                initial={
-                  compact ? false : { opacity: 0, y: 40, filter: "blur(4px)" }
-                }
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{
-                  duration: 0.8,
-                  ease: [0.22, 1, 0.36, 1],
-                  y: { duration: 1.2, ease: [0.22, 1, 0.36, 1] },
-                }}
-              >
+              <article key={label} className="step-spread">
                 <div>
                   <span className="step-index">
                     0{i + 1} / 0{workflow.length}
@@ -236,7 +224,7 @@ function Workflow() {
                     </dl>
                   </div>
                 )}
-              </motion.article>
+              </article>
             ),
         )}
         {!compact && (

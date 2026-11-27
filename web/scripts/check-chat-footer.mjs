@@ -11,7 +11,7 @@ try {
     const root = 'http://localhost:' + port;
     await page.goto(root + '/dokter/s-pd-rina');
     await page.getByRole('button', { name: 'Buka percakapan WhatsApp' }).click();
-    const footer = page.locator('.wa-quick');
+    let footer = page.locator('.wa-quick');
     const button = name => footer.getByRole('button', { name, exact: true });
     await button('Ubah jam mulai').click();
     for (const minutes of [15, 30, 60]) {
@@ -36,6 +36,7 @@ try {
     if (output) await page.locator('.phone-frame').screenshot({ path: output + '/scroll-' + port + '.png' });
     await button('+30 menit').click();
     await page.goto(root);
+    footer = page.locator('#demo .wa-quick');
     await button('Ubah jam mulai').click();
     await button('+30 menit').click();
     const revisedStart = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }).format(Date.UTC(2026, 10, 9, 10, 15 + 30));
