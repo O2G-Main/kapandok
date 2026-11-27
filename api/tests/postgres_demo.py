@@ -36,8 +36,13 @@ def api():
 def test_seed_and_privacy(api):
     result = api.get(BASE + "/sesi/hari-ini", headers=STAFF).json()
     assert [len(s["antrean"]) for s in result] == [22, 18, 16, 20, 14]
+    accounts = api.get(BASE + "/pengguna", headers=ADMIN).json()
+    assert {"rahmat@example.invalid", "wulan@example.invalid"} <= {
+        a["email"] for a in accounts
+    }
     public = api.get(BASE + "/publik/jadwal").json()
     assert all("alasan" not in s and "antrean" not in s for s in public)
+    assert all(isinstance(s["konfirmasi_dokter"], str) for s in public)
     visit = api.get(BASE + "/kunjungan?kode=KD-4812").json()
     assert (
         visit["kunjungan"]["saran_berangkat"] == "10.51"
@@ -176,3 +181,74 @@ def test_auth_and_proposal(api):
             ]["jumlah_resource"]
             == 190
         )
+
+
+def test_reschedule_commits_queue_and_can_undo(api):
+    api.post(BASE + "/demo/reset", headers=ADMIN).raise_for_status()
+    code = "KD-4812"
+
+    def patient():
+        return api.get(BASE + "/kunjungan", params={"kode": code}).json()
+
+    before = patient()
+    slot = api.get(BASE + f"/kunjungan/{code}/slot").json()[0]
+    plan = api.post(
+        BASE + "/asisten/usulan",
+        headers=STAFF,
+        json={"kode": [code], "jenis": "jadwal_ulang", "slot_id": slot["id"]},
+    ).json()["result"]
+    path = BASE + f"/asisten/usulan/{plan['id']}"
+    assert patient() == before
+    api.post(path + "/konfirmasi", headers=STAFF).raise_for_status()
+    assert (
+        patient()["sesi"]["id"] != SID
+        and patient()["kunjungan"]["jam_datang"] == slot["jam"]
+    )
+    api.post(path + "/batal", headers=STAFF).raise_for_status()
+    assert patient() == before
+
+
+def test_reports_message_receipts_and_readonly_sources(api):
+    report = api.get(BASE + "/laporan", headers=ADMIN).json()
+    assert len(report) == 30 and sum(x["kunjungan"] for x in report) == 2700
+    assert len(api.get(BASE + "/pasien", headers=STAFF).json()) == 90
+    found = api.get(BASE + "/asisten/cari?q=Sri", headers=STAFF).json()
+    assert 0 < len(found) <= 5 and all("no_wa" not in r for r in found)
+    msg = next(
+        m
+        for m in api.get(BASE + "/pesan?sesi_id=" + SID, headers=STAFF).json()
+        if m["status_pesan"] == "terkirim" and m["kode_booking"]
+    )
+    path = BASE + f"/pesan/{msg['id']}"
+    api.put(path + "/status", json={"status_pesan": "dibaca"}).raise_for_status()
+    assert (
+        api.post(path + "/balasan", json={"tombol": "hadir"}).json()["result"][
+            "status_pesan"
+        ]
+        == "dibalas"
+    )
+    assert api.post(path + "/balasan", json={"tombol": "hadir"}).status_code == 409
+
+
+def test_reminder_is_delivered_once(api):
+    from app.worker import tick
+
+    api.post(BASE + "/demo/reset", headers=ADMIN).raise_for_status()
+    engine = api.app.state.engine
+    with engine.begin() as db:
+        db.execute(
+            text(
+                "UPDATE demo_run SET started_at=now()-interval '32 minutes' WHERE id=(SELECT max(id) FROM demo_run)"
+            )
+        )
+    for _ in range(4):
+        tick(engine)
+    sid = "s-a-dewi"
+    messages = api.get(BASE + "/pesan?sesi_id=" + sid, headers=STAFF).json()
+    assert sum(m["template"] == "pengingat_dokter" for m in messages) == 1
+    assert (
+        api.get(BASE + "/sesi/" + sid, headers=STAFF).json()["sesi"][
+            "konfirmasi_dokter"
+        ]
+        == "Belum dikonfirmasi"
+    )

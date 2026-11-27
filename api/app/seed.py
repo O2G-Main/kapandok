@@ -3,9 +3,11 @@
 from datetime import timedelta
 from hashlib import blake2s
 from random import Random
+from secrets import token_urlsafe
 
 from sqlalchemy import create_engine, text
 
+from app.auth import hasher
 from app.config import Settings
 from app.db import DAY, clock, execute, lock_workspace, minute, pack, scalar
 from app.routers.fixtures import WEB_FIXTURE
@@ -44,6 +46,7 @@ def populate(db, *, reset=False):
     run = scalar(db, "INSERT INTO demo_run DEFAULT VALUES RETURNING id")
     settings = dict(
         WEB_FIXTURE["administrasi"]["pengaturan"],
+        versi=1,
         batas_sinyal=60,
         menit_pilih_slot=30,
         jeda_batal=5,
@@ -53,6 +56,17 @@ def populate(db, *, reset=False):
     execute(
         db, "INSERT INTO integrasi(id,status) VALUES ('fhir','dummy'),('csv','dummy')"
     )
+    for profile in WEB_FIXTURE["administrasi"]["pengguna"]:
+        email = profile["id"] + "@example.invalid"
+        if not scalar(db, "SELECT 1 FROM pengguna WHERE email=:email", email=email):
+            execute(
+                db,
+                "INSERT INTO pengguna(email,nama,peran,hash_password) VALUES (:email,:nama,:peran,:hash)",
+                email=email,
+                nama=profile["nama"],
+                peran="admin" if profile["peran"] == "Admin RS" else "petugas",
+                hash=hasher.hash(token_urlsafe(32)),
+            )
     for base in WEB_FIXTURE["sesi"]:
         key = base["id"]
         execute(db, "INSERT INTO poli VALUES (:id,:nama)", id=key, nama=base["poli"])

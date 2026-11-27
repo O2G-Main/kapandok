@@ -63,10 +63,44 @@ def main():
                 ]
                 == "10.45"
             )
+            forecast = call(
+                "/predict/start",
+                {
+                    "sesi_id": "s-pd-rina",
+                    "jam_resmi": "09.00",
+                    "penyebab": "operasi",
+                    "beban_tersisa_menit": 85,
+                    "kebiasaan_telat": 15,
+                },
+                "petugas",
+            )["result"]
+            messages = call("/pesan?sesi_id=s-pd-rina", role="petugas")
+            confirmation = next(
+                m
+                for m in reversed(messages)
+                if m["template"] == "konfirmasi_dokter"
+                and m["variabel"].get("model_versi") == forecast["model_versi"]
+            )
+            call(f"/pesan/{confirmation['id']}/balasan", {"tombol": "sesuai_prediksi"})
+            plan = "/plans/s-pd-rina"
+            call(plan + "/check", {}, "petugas")
+            proposed = call(plan + "/solve", {}, "petugas")["result"]
+            assert len(proposed["after"]) == 22
+            call(plan + "/decision", {"status": "approved"}, "petugas")
+            instruction = call(plan + "/instructions", role="petugas")[0]
+            call(f"/instructions/{instruction['id']}/ack", {}, "petugas")
+            messages = call("/pesan?sesi_id=s-pd-rina", role="petugas")
+            update = next(
+                m
+                for m in reversed(messages)
+                if m["kode_booking"] == instruction["kode"]
+                and m["template"] == "jam_datang"
+            )
+            call(f"/pesan/{update['id']}/balasan", {"tombol": "hadir"})
             elapsed = perf_counter() - start
             assert elapsed < 180
             print(
-                f"Putaran {i + 1}: empat proyeksi konsisten dalam {elapsed:.2f} detik"
+                f"Putaran {i + 1}: empat proyeksi, prediksi, SAA, instruksi dan balasan dalam {elapsed:.2f} detik"
             )
     finally:
         call("/demo/reset", {}, "admin")

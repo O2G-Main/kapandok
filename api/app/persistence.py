@@ -64,7 +64,7 @@ def command(
         if idempotency_key and remember:
             existing = rows(
                 db,
-                "SELECT * FROM audit_log WHERE run_id=:run AND actor=:actor AND request_id=:key",
+                "SELECT * FROM audit_log WHERE run_id IS NOT DISTINCT FROM :run AND actor=:actor AND request_id=:key",
                 **params,
             )
             if existing:

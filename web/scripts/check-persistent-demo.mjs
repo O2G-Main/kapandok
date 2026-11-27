@@ -36,7 +36,12 @@ try {
       await patient.locator('.wa-bubble').filter({hasText:'Berangkat pukul 11.21, tiba di poli 11.45, dan perkiraan dipanggil 12.00'}).waitFor();
       await staff.locator('.session-head .display-time').filter({hasText:'10.45'}).waitFor();
       await lobby.getByRole('row').filter({hasText:'Rina Setyaningsih'}).getByText('10.45').waitFor();
-      await patient.getByRole('button',{name:'Hadir',exact:true}).click();
+      const [reply] = await Promise.all([
+        patient.waitForResponse(response => response.url().endsWith('/demo/pasien/KD-4812/balasan') && response.request().method() === 'POST'),
+        patient.getByRole('button',{name:'Hadir',exact:true}).click(),
+      ]);
+      assert.equal(reply.status(), 200);
+      assert.equal((await reply.json()).log.kind, 'pesan.dibalas');
       await staff.reload({waitUntil:'domcontentloaded'});
       await staff.locator('.session-head .display-time').filter({hasText:'10.45'}).waitFor();
       const visit=await (await fetch(api+'/kunjungan?kode=KD-4812')).json();

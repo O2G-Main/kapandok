@@ -41,6 +41,7 @@ export function SnapshotProvider({ value, role, children }: { value: Snapshot; r
         const sid = path.startsWith('/dokter/') ? path.split('/')[2] : path === '/' || path === '/pitch' ? 's-pd-rina' : null;
         const doctor = sid ? await readApi<{ sesi: Sesi }>('/demo/dokter/' + encodeURIComponent(sid)) : null;
         const queue = visit ? [...value.antrean_rina.filter(p => p.kode_booking !== visit.kunjungan.kode_booking), visit.kunjungan].sort((a,b) => a.antrean-b.antrean) : value.antrean_rina;
+        if (visit && !list.some(session => session.id === visit.sesi.id)) list.push(visit.sesi);
         next.data = { ...value, antrean_rina: queue, sesi: list.map(s => ({
           ...value.sesi.find(base => base.id === s.id), ...s, ...(doctor?.sesi.id === s.id ? doctor.sesi : {}),
         })) };

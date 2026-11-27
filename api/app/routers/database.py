@@ -250,7 +250,9 @@ def audit(kind: str | None = None, db=db_session):
         log_view(r)
         for r in rows(
             db,
-            "SELECT * FROM audit_log WHERE (:kind='' OR split_part(kind,'.',1)=:kind) ORDER BY id DESC",
+            """SELECT * FROM audit_log WHERE (:kind='' OR split_part(kind,'.',1)=:kind OR
+            (:kind='keputusan' AND kind='plan.decided') OR (:kind='rencana' AND kind IN ('plan.checked','plan.solved'))
+            OR (:kind='instruksi' AND kind='instruction.acked')) ORDER BY id DESC""",
             kind=kind or "",
         )
     ]
@@ -338,7 +340,7 @@ def configure(
         execute(
             db,
             "UPDATE pengaturan SET nilai=nilai || cast(:v as jsonb) WHERE id=1",
-            v=pack(body.model_dump()),
+            v=pack({**body.model_dump(), "versi": w.config(db).get("versi", 1) + 1}),
         )
         return w.config(db)
 

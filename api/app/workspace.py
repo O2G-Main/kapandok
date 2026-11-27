@@ -53,6 +53,7 @@ def public_session(s):
             "jadwal",
             "prediksi_mulai",
             "rentang",
+            "konfirmasi_dokter",
             "status",
             "pasien",
         )
