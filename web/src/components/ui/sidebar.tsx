@@ -24,7 +24,7 @@ export function SidebarBody({ children }: { children: React.ReactNode }) {
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false);
       if (event.key !== 'Tab' || !panelRef.current) return;
-      const items = Array.from(panelRef.current.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),summary,[tabindex="0"]')).filter(item => item.getClientRects().length > 0);
+      const items = Array.from(panelRef.current.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),summary,[tabindex="0"]')).filter(item => item.getClientRects().length > 0 && !item.closest("[inert]"));
       const first = items[0], last = items.at(-1);
       if (!first || !last) return;
       const current = document.activeElement;

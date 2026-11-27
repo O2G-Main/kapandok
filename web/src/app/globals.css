@@ -453,62 +453,79 @@ body { font-family: var(--font-onest), ui-sans-serif, sans-serif; }
 .demo-controls { order: -2; }
 .demo-scene { order: -1; }
 
+/* Parameter visual BranchedMenu dari referensi. */
+.branched-menu {
+  --branch-ink: #f5f5f5;
+  --branch-line: #3f3f46;
+  width: min(100%, 240px);
+  background: #18181b;
+  color: var(--branch-ink);
+  border-radius: 10px;
+  font-size: 14px;
+}
 .branch-heading {
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
-  min-height: 44px;
+  width: 100%;
+  min-height: 36px;
   padding-inline: var(--spacing-sm);
-  border-radius: var(--radius-sm);
-  color: var(--color-on-surface-muted);
-  font-size: var(--text-caption);
-  list-style: none;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  font-size: 15px;
 }
 .branch-heading svg { width: 14px; height: 14px; rotate: -90deg; }
-.branched-menu details[open] .branch-heading svg { rotate: 0deg; }
-.branch-heading:hover { background: var(--color-primary-soft); }
-.branch-items {
+.branch-heading[aria-expanded=true] svg { rotate: 0deg; }
+.branch-fold { display: grid; grid-template-rows: 0fr; }
+.branch-fold[data-open=true] { grid-template-rows: 1fr; }
+.branch-fold-inner { position: relative; min-height: 0; overflow: hidden; }
+.branch-lines {
+  position: absolute;
+  inset: 0 auto auto 0;
+  fill: none;
+  stroke: var(--branch-line);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.branch-lines .branch-accent { stroke: var(--branch-ink); }
+.branch-items { margin: 0; padding: 0 0 0 40px; list-style: none; }
+.branched-menu .branch-items .sidebar-link {
   margin: 0;
-  padding: 0 0 var(--spacing-sm) var(--spacing-lg);
-  list-style: none;
+  min-height: 36px;
+  height: 36px;
+  gap: var(--spacing-xs);
+  border: 0;
+  border-radius: 10px;
+  box-shadow: none;
 }
-.branch-items li { position: relative; }
-.branch-items li::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 -14px;
-  width: 14px;
-  border-left: 1.5px solid var(--color-on-surface-muted);
-  opacity: .45;
-  pointer-events: none;
+.branch-items .sidebar-link .rail-icon {
+  width: 24px;
+  height: 24px;
+  background: transparent;
+  color: inherit;
 }
-.branch-items li:last-child::before {
-  height: 50%;
-  border-bottom: 1.5px solid var(--color-on-surface-muted);
-  border-bottom-left-radius: var(--radius-xs);
-}
-.branch-items li:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: -14px;
-  width: 14px;
-  border-bottom: 1.5px solid var(--color-on-surface-muted);
-  opacity: .45;
-  pointer-events: none;
-}
-.branch-items .sidebar-link { margin: 0; border-radius: var(--radius-sm); }
-.branch-rail-label { display: none; }
-.rail .desktop-sidebar .branch-rail-label { display: inline; }
+.branched-menu .sidebar-link.active,
+.branched-menu .sidebar-link:hover,
+.branch-heading:hover { background: #27272a; color: var(--branch-ink); }
+.branch-items .sidebar-link:focus-visible,
+.branch-heading:focus-visible { outline: 2px solid var(--branch-ink); outline-offset: -2px; }
 .rail .desktop-sidebar .branch-items { padding-inline-start: 0; }
-.rail .desktop-sidebar .branch-items li::before,
-.rail .desktop-sidebar .branch-items li::after { display: none; }
-.rail .desktop-sidebar .branch-heading { justify-content: center; }
+.rail .desktop-sidebar .branch-lines { display: none; }
+.rail .desktop-sidebar .branch-heading,
+.rail .desktop-sidebar .branch-items .sidebar-link { justify-content: center; }
 @media (prefers-reduced-motion: no-preference) {
   .branch-heading svg { transition: rotate 300ms ease; }
-  .branched-menu details[open] .branch-items { animation: branch-draw 400ms ease both; }
+  .branch-fold { transition: grid-template-rows 300ms ease; }
+  .branch-accent { animation: branch-draw 400ms ease both; }
 }
-@keyframes branch-draw { from { opacity: 0; } to { opacity: 1; } }
+@keyframes branch-draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+@media (max-width: 1199px) {
+  .branch-heading, .branched-menu .branch-items .sidebar-link { min-height: 44px; }
+  .branch-items .sidebar-link { transform: none; }
+  .branch-lines { height: 100%; }
+}
 
 .glide-select { position: relative; min-width: 0; }
 .glide-trigger {

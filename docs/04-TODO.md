@@ -153,3 +153,5 @@ Dashboard `/app/dashboard` ditambahkan sesuai permintaan pengguna. Sidebar klik 
 - Penyempurnaan sidebar demo: menu bercabang untuk Ruang kerja dan Admin, dengan rute aktif dan navigasi keyboard pada desktop serta drawer.
 
 - Dropdown pemilihan frontend memakai GlideSelect untuk filter poli petugas/publik, periode laporan, kecepatan demo, serta bidang poli dan peran pada formulir admin.
+
+- Sidebar BranchedMenu mengikuti referensi gelap, garis SVG lengkung dan aksen rute aktif, dengan animasi lipat 300 ms dan gambar garis 400 ms. Target sentuh pada drawer memakai 44 px.
