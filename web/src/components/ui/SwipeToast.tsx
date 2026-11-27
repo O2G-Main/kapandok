@@ -58,7 +58,6 @@ const RESIST_PX = 24;
 const COLLAPSE_MS = 200;
 const EXIT = 0.7;
 const BURN = [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }];
-const HAS_STARTING_STYLE = typeof window !== 'undefined' && 'CSSStartingStyleRule' in window;
 
 const rubberband = (over: number, dim: number, c = 0.55) => (over * dim * c) / (dim + c * Math.abs(over));
 const velocityOf = (hist: Sample[]) => {
@@ -95,7 +94,7 @@ const SwipeToast: React.FC<SwipeToastProps> = ({
   const reduce = useReducedMotion();
   const [phase, setPhase] = useState<SwipeToastPhase>('open');
   const [instant, setInstant] = useState(false);
-  const [mounted, setMounted] = useState(HAS_STARTING_STYLE);
+  const [mounted, setMounted] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
   const fuseRef = useRef<HTMLElement>(null);
   const anim = useRef<Animation | null>(null);
@@ -156,7 +155,8 @@ const SwipeToast: React.FC<SwipeToastProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
   useEffect(() => {
-    if (!HAS_STARTING_STYLE) requestAnimationFrame(() => setMounted(true));
+    const frame = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(frame);
   }, []);
   useEffect(() => {
     if (phase !== 'open' || duration <= 0 || !fuseRef.current) return undefined;

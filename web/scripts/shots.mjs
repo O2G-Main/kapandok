@@ -100,7 +100,7 @@ try {
   await open('/admin/dokter', 1440);
   await page.getByRole('link', {name:'Tambah dokter'}).click();
   await page.getByLabel('Nama dokter').fill('Dokter uji');
-  await page.getByLabel('Poli', {exact:true}).fill('Mata');
+  await page.getByRole('textbox', {name:'Poli', exact:true}).fill('Mata');
   await page.getByRole('button', {name:'Simpan'}).click();
   const doctorRow = page.locator('.directory-row').filter({hasText:'Dokter uji'});
   await doctorRow.getByRole('link', {name:'Ubah'}).click();
