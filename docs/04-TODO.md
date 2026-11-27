@@ -172,3 +172,5 @@ Ronde 2 frontend: kalender Indonesia di Riwayat, palet merek di landing, empat k
 Ronde G1–G5: Riwayat dapat menelusuri tanggal arsip hingga hari ini. Chat di bingkai HP memiliki riwayat, balasan cepat di atas input, konfirmasi pembatalan dan pembaruan timeline. Uji browser pada port 3000 dan 3001 mencakup konfirmasi, tiga penyesuaian waktu, pembatalan, dan peralihan tanggal Riwayat. Seluruh aksi masih dalam sesi frontend.
 
 Ronde H1–H3: `pnpm test:chat-footer` memeriksa opsi perubahan jam dalam satu ketukan, posisi footer setelah menggulir riwayat panjang, perubahan +30 menit hingga dashboard, dan pemulihan seed pada dokumen baru. Diuji pada kedua mode lokal dengan viewport 390 × 844 px.
+
+Halaman presentasi `/pitch` memakai dashboard dan percakapan dalam sesi frontend yang sama. Verifikasi lokal mencakup alur Hadir hingga perhitungan berangkat dari lokasi contoh, perubahan +30 menit dan pemulihan, 19 tes unit, serta paritas delapan rute pada mode mock dan API. Perbandingan gerak hero tercatat di `.reanimate/teal-treasury/spec.md`.
