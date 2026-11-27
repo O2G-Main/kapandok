@@ -2,12 +2,13 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowUpRight, CheckCheck, RotateCcw } from 'lucide-react';
-import data from '@/data/mockup-data.json';
+import { useSnapshot } from '@/lib/api/resource';
 import { Panel, StatusBadge } from '@/components/shared';
 import { Button } from '@/components/ui/button';
 import { DemoAction } from '@/components/demo-action';
 
 export function FollowUp() {
+  const data = useSnapshot();
   const [filter, setFilter] = useState('jadwal_ulang');
   const [done, setDone] = useState<string[]>([]);
   const [selected, setSelected] = useState('');

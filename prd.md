@@ -212,37 +212,38 @@ Setiap sinyal baru atau 5 menit sejak T-120. Ambang disimpan di Pengaturan dan v
 
 ### 8.1 Kontrak API /api/v1 — pola MilkGraph
 
-Base URL `${API_URL}/api/v1`. JSON UTF-8, camelCase sesuai tipe TS. GET payload langsung. Tulis POST/PUT umumnya `{ "result": <resource>, "log": <LogEntry> }`, dengan pengecualian eksplisit pada tabel. Field tambahan diperbolehkan, perubahan merusak pindah v2. `GET /meta` mengembalikan `schemaVersion: "1"` dan diperiksa FE saat start. Jam tampilan HH.MM WIB, tanggal D Mmm HH.MM, durasi Hj MMm, raw ISO 8601 +07:00. UI Indonesia tanpa em-dash.
+Base URL `${API_URL}/api/v1`. JSON UTF-8, snake_case persis sesuai fixture dan tipe TS, tanpa pemetaan klien. GET payload langsung. Tulis POST/PUT umumnya `{ "result": <resource>, "log": <LogEntry> }`, dengan pengecualian eksplisit pada tabel. Field tambahan diperbolehkan, perubahan merusak pindah v2. `GET /meta` mengembalikan `schema_version: "1"` dan diperiksa FE saat start. Jam tampilan HH.MM WIB, tanggal D Mmm HH.MM, durasi Hj MMm, raw ISO 8601 +07:00. UI Indonesia tanpa em-dash.
 
 Error `{"error":{"code":"VALIDATION","message":"...","field":"note"}}`. Kode: 400 BAD_REQUEST, 401 UNAUTHENTICATED, 403 FORBIDDEN (teks hak akses persis), 404 NOT_FOUND, 409 CONFLICT (keputusan/penyampaian ganda), 422 VALIDATION, 500 INTERNAL.
 
 | Method | Path | Respons / body | Izin | Layar |
 |---|---|---|---|---|
-| GET | /meta | Meta {schemaVersion: "1", mode: demo atau live, date, now, horizon, snapshotLabel} | publik | semua |
+| GET | /snapshot | Fixture lengkap mockup web, mode demo | publik pada mode demo | paritas frontend M1 |
+| GET | /meta | Meta {schema_version: "1", mode: demo atau live, date, now, horizon, snapshot_label} | publik | semua |
 | GET | /session | Session {user, role, permissions} | semua peran | shell |
 | GET | /roles | {roles, permissions} | semua | P19, RoleNote |
 | GET | /sesi/hari-ini | SesiView[] | petugas, admin | P10 |
 | GET | /sesi/{id} | SesiView {sesi, prediksi, antrean, pesan} | petugas, admin | P11 |
-| POST | /predict/start | {sesiId, jamResmi, penyebab, bebanTersisaMenit, kebiasaanTelat} → {result: Prediksi, log} | petugas, admin, sistem | alur 2 |
-| POST | /optimize/arrivals | {sesiId, mulai: {median, residualSampel}, pasien, bobotMenganggur} → {result: Kunjungan[], log} | petugas, admin, sistem | alur 3 |
-| GET | /plans/{sesiId} | PlanView {id, label, before: Kunjungan[], after: Kunjungan[], constraints, reasons} | petugas, admin | P11/P22 |
-| POST | /plans/{sesiId}/check | {limits?} → CheckResult {violations: {before, after}, holdingLeft, texts} | semua, pratinjau | P11/P20 |
-| POST | /plans/{sesiId}/solve | {limits?} → {result: PlanView, log} | petugas, admin | P11 |
+| POST | /predict/start | {sesi_id, jam_resmi, penyebab, beban_tersisa_menit, kebiasaan_telat} → {result: Prediksi, log} | petugas, admin, sistem | alur 2 |
+| POST | /optimize/arrivals | {sesi_id, mulai: {median, residual_sampel}, pasien, bobot_menganggur} → {result: Kunjungan[], log} | petugas, admin, sistem | alur 3 |
+| GET | /plans/{sesi_id} | PlanView {id, label, before: Kunjungan[], after: Kunjungan[], constraints, reasons} | petugas, admin | P11/P22 |
+| POST | /plans/{sesi_id}/check | {limits?} → CheckResult {violations: {before, after}, holding_left, texts} | semua, pratinjau | P11/P20 |
+| POST | /plans/{sesi_id}/solve | {limits?} → {result: PlanView, log} | petugas, admin | P11 |
 | GET | /decisions | KeputusanRencana[] | petugas, admin | P11/P27 |
-| POST | /plans/{sesiId}/decision | {status: approved atau rejected, note} → {result: KeputusanRencana, log}. Rejected wajib note, kedua 409, approved menerbitkan instruksi + WA. | petugas, admin | M1–M3/P11 |
-| GET | /plans/{sesiId}/instructions | InstructionView[] | petugas, admin | P11/P12 |
+| POST | /plans/{sesi_id}/decision | {status: approved atau rejected, note} → {result: KeputusanRencana, log}. Rejected wajib note, kedua 409, approved menerbitkan instruksi + WA. | petugas, admin | M1–M3/P11 |
+| GET | /plans/{sesi_id}/instructions | InstructionView[] | petugas, admin | P11/P12 |
 | POST | /instructions/{id}/ack | {result: InstructionView, log}, kedua 409 | pemilik instruksi | P11 |
-| GET | /kunjungan?kunjunganId=&kode= | KunjunganView | pemegang kode | P3/P4 |
-| POST | /kunjungan/{id}/jadwal-ulang | {slotId} → {result: Kunjungan, log} | tamu, petugas | P5 |
-| GET | /pesan?sesiId=&status= | Pesan[] | petugas, admin | P14 |
+| GET | /kunjungan?kunjungan_id=&kode= | KunjunganView | pemegang kode | P3/P4 |
+| POST | /kunjungan/{id}/jadwal-ulang | {slot_id} → {result: Kunjungan, log} | tamu, petugas | P5 |
+| GET | /pesan?sesi_id=&status= | Pesan[] | petugas, admin | P14 |
 | POST | /pesan/{id}/balasan | {tombol: hadir / jadwal_ulang / sesuai_prediksi / ubah_jam / batal} → {result: Pesan, log} | sistem, simulator | F18 |
 | GET | /tindak-lanjut | TindakLanjut[] | petugas, admin | P12 |
 | POST | /tindak-lanjut/{id}/selesai | {result: TindakLanjut, log} | petugas, admin | P12 |
 | GET | /audit | Filter kind rencana/pesan/keputusan/instruksi → LogEntry[] terbaru dulu | petugas, admin | P27 |
 | GET | /audit.csv | CSV UTF-8 BOM | admin | P27 |
 | GET | /events | SSE: plan.decided, plan.solved, instruction.acked, pesan.terkirim, pesan.dibalas, snapshot.updated | semua | muat ulang resource terdampak |
-| GET | /integrasi | DataSource[] {id, status, lastSync, latencyMs} | admin | P21 |
-| POST | /integrasi/{id}/test | {ok, text, latencyMs} | admin | P21 |
+| GET | /integrasi | DataSource[] {id, status, last_sync, latency_ms} | admin | P21 |
+| POST | /integrasi/{id}/test | {ok, text, latency_ms} | admin | P21 |
 | POST | /integrasi/{id}/sync | {result: DataSource, log: null}, event source.synced | admin | P21 |
 | GET | /pengaturan | Pengaturan | admin | P20 |
 | PUT | /pengaturan | {result: Pengaturan, log} | admin | P20 |

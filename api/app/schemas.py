@@ -4,12 +4,12 @@ from pydantic import BaseModel
 
 
 class Meta(BaseModel):
-    schemaVersion: Literal["1"] = "1"
+    schema_version: Literal["1"] = "1"
     mode: Literal["demo", "live"]
     date: str
     now: str
     horizon: int
-    snapshotLabel: str
+    snapshot_label: str
 
 
 class Sesi(BaseModel):

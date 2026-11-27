@@ -5,8 +5,9 @@ import { Globe, LayoutDashboard, MessageSquareText, BarChart3, Building2, Calend
 import { Sidebar, SidebarBody, SidebarLink } from '@/components/ui/sidebar';
 import { SimLabel } from '@/components/shared';
 import { LogoSymbol, LogoWordmark } from '@/components/logo';
-import data from '@/data/mockup-data.json';
+import { useSnapshot } from '@/lib/api/resource';
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const data = useSnapshot();
   const pathname = usePathname(); const router = useRouter(); const admin = pathname.startsWith('/admin');
   const nav = [
     { label: 'Dashboard', href: '/app/dashboard', icon: LayoutDashboard },

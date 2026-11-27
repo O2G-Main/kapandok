@@ -1,13 +1,14 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Bell, MapPin, MessageCircle } from 'lucide-react';
-import data from '@/data/mockup-data.json';
+import { useSnapshot } from '@/lib/api/resource';
 import config from '@/data/travel-config.json';
 import { departureTime, readRoadRoute } from '@/lib/travel';
 import { Button } from '@/components/ui/button';
 import { Panel } from '@/components/shared';
 
 export function StaffNotification() {
+  const data = useSnapshot();
   const [result, setResult] = useState<(Awaited<ReturnType<typeof readRoadRoute>> & ReturnType<typeof departureTime>) | null>(null);
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState('');

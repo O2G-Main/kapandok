@@ -3,11 +3,12 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from 'recharts';
 import { ArrowDownRight, ArrowUpDown, ChevronDown, FlaskConical, Info } from 'lucide-react';
-import data from '@/data/mockup-data.json';
+import { useSnapshot } from '@/lib/api/resource';
 import { desimal } from '@/lib/format';
 import { Panel } from '@/components/shared';
 import { ChartContainer } from '@/components/ui/chart';
 export function Report() {
+  const data = useSnapshot();
   const [sort, setSort] = useState<'nama' | 'rerata' | 'median' | 'lebih60' | 'menganggur'>('nama');
   const [reverse, setReverse] = useState(false);
   const { laporan } = data; const awal = laporan.strategi[0], hasil = laporan.strategi[3];

@@ -2,9 +2,10 @@ import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, CalendarClock, CheckCheck, Radio } from 'lucide-react';
 import { LogoSymbol, LogoWordmark } from '@/components/logo';
 import { SimLabel } from '@/components/shared';
-import data from '@/data/mockup-data.json';
+import { getSnapshot } from '@/lib/api/client';
 
-export default function Home() {
+export default async function Home() {
+  const data = await getSnapshot();
   const rina = data.sesi[0];
   const pasien = data.antrean_rina.find(p => p.kode_booking === 'KD-4812')!;
   return <div className="landing">

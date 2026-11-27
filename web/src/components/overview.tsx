@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, CalendarDays, Clock3, Users, Stethoscope, MessageCircle } from 'lucide-react';
-import data from '@/data/mockup-data.json';
+import { getSnapshot } from '@/lib/api/client';
 import { Panel, StatusBadge } from '@/components/shared';
 
-export function Overview() {
+export async function Overview() {
+  const data = await getSnapshot();
   const rina = data.sesi[0];
   const response = data.ringkasan_pesan_rina;
   const stats = [

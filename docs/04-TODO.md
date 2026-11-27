@@ -147,3 +147,5 @@ Dashboard `/app/dashboard` ditambahkan sesuai permintaan pengguna. Sidebar klik 
 
 - M0 dimulai di branch lokal `feat/backend-m0-m6`. Fondasi FastAPI, CORS, metadata versi 1, OpenAPI dan model skenario awal tersedia.
 - M1–M6 tetap terbuka. Kontrak fixture lengkap, paritas frontend, PostgreSQL, autentikasi, aturan, adapter, model dan alur simulator belum diverifikasi.
+
+- M1 fixture lokal tersedia. GET §8.1 menggunakan snake_case dan frontend mode API membaca snapshot utuh dari FastAPI. PostgreSQL, tulis, autentikasi JWT dan event perubahan masuk M2.

@@ -15,7 +15,7 @@ def meta_router(settings: Settings) -> APIRouter:
             date="2026-11-09",
             now=SEED["snapshot"],
             horizon=120,
-            snapshotLabel="Data simulasi",
+            snapshot_label="Data simulasi",
         )
 
     return router

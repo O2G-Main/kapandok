@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Check, Pause, Pencil, Play, Plus, RotateCcw, Search, X } from 'lucide-react';
-import data from '@/data/mockup-data.json';
+import { useSnapshot } from '@/lib/api/resource';
 import { Button } from '@/components/ui/button';
 import { DemoScene } from '@/components/demo-scene';
 import { Panel, StatusBadge } from '@/components/shared';
@@ -14,6 +14,7 @@ function Heading({ title, description, children }: { title: string; description:
 
 type RecordItem = { id: string; nama: string; detail: string; aktif: boolean };
 export function Directory({ kind }: { kind: 'dokter' | 'poli' | 'pengguna' }) {
+  const data = useSnapshot();
   const title = { dokter: 'Dokter', poli: 'Poli', pengguna: 'Pengguna' }[kind];
   const initial: RecordItem[] = kind === 'pengguna' ? data.administrasi.pengguna.map(p => ({ id: p.id, nama: p.nama, detail: p.peran, aktif: true })) : data.sesi.map(s => ({ id: s.id, nama: kind === 'dokter' ? s.dokter : s.poli, detail: kind === 'dokter' ? s.poli : s.dokter, aktif: true }));
   const [records, setRecords] = useState(initial);
@@ -39,12 +40,14 @@ export function Directory({ kind }: { kind: 'dokter' | 'poli' | 'pengguna' }) {
 }
 
 export function PracticeSchedule() {
+  const data = useSnapshot();
   const [rows, setRows] = useState(data.sesi.map(s => ({ ...s, mulai: s.jadwal.slice(0, 5).replace('.', ':'), selesai: s.jadwal.slice(6).replace('.', ':') })));
   const [notice, setNotice] = useState('');
   return <><Heading title="Jadwal praktik" description="Atur jam praktik dokter untuk Senin, 9 November 2026." /><form onSubmit={e => { e.preventDefault(); setNotice('Jadwal berhasil disimpan pada sesi tampilan ini.'); }}><Panel title="Jadwal Senin" aside={<small>{rows.length} dokter</small>}><div className="schedule-rows">{rows.map((r, i) => <div className="schedule-row" key={r.id}><div><h3>{r.dokter}</h3><p className="muted">Poli {r.poli} · {r.pasien} pasien terjadwal</p></div><label>Mulai<input aria-label={`Mulai ${r.dokter}`} type="time" required value={r.mulai} max={r.selesai} onChange={e => { setNotice(''); setRows(old => old.map((v, n) => n === i ? { ...v, mulai: e.target.value } : v)); }} /></label><label>Selesai<input aria-label={`Selesai ${r.dokter}`} type="time" required value={r.selesai} min={r.mulai} onChange={e => { setNotice(''); setRows(old => old.map((v, n) => n === i ? { ...v, selesai: e.target.value } : v)); }} /></label></div>)}</div><div className="form-actions"><Button type="submit"><Check />Simpan jadwal</Button></div></Panel></form><p className="save-notice" role="status">{notice}</p></>;
 }
 
 export function Settings() {
+  const data = useSnapshot();
   const defaults = data.administrasi.pengaturan;
   const [values, setValues] = useState(defaults);
   const [notice, setNotice] = useState('');
@@ -53,11 +56,13 @@ export function Settings() {
 }
 
 export function History() {
+  const data = useSnapshot();
   const [date, setDate] = useState(data.administrasi.tanggal);
   return <><Heading title="Riwayat sesi" description="Telusuri jadwal, estimasi mulai, dan status sesi berdasarkan tanggal."><label className="date-filter">Tanggal<input type="date" value={date} onChange={e => setDate(e.target.value)} /></label></Heading><Panel title="Sesi tersimpan" aside={<small>{date === data.administrasi.tanggal ? data.sesi.length : 0} sesi</small>}>{date === data.administrasi.tanggal ? data.sesi.map(s => <div className="history-row" key={s.id}><div><h3>{s.dokter}</h3><p className="muted">{s.poli} · Jadwal {s.jadwal}</p></div><div><small>{s.status === 'berjalan' ? 'Mulai aktual' : 'Perkiraan mulai'}</small><p>{s.status === 'batal' ? 'Dibatalkan' : s.prediksi_mulai}</p></div><StatusBadge status={s.status} />{s.id === 's-pd-rina' && <Link className="button secondary" href="/app/sesi/s-pd-rina">Detail sesi<ArrowUpRight /></Link>}</div>) : <div className="empty"><h2>Belum ada sesi pada tanggal ini</h2><p>Pilih tanggal lain untuk melihat riwayat.</p><Button variant="secondary" onClick={() => setDate(data.administrasi.tanggal)}>Lihat 9 November 2026</Button></div>}</Panel></>;
 }
 
 export function DemoPlayer() {
+  const data = useSnapshot();
   const events = data.administrasi.timeline;
   const [step, setStep] = useState(0);
   const [running, setRunning] = useState(false);

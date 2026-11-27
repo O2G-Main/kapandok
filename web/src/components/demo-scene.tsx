@@ -1,11 +1,12 @@
 'use client';
 import { useState } from 'react';
 import { Activity, CheckCheck, MessageCircle, Stethoscope, ArrowRight } from 'lucide-react';
-import data from '@/data/mockup-data.json';
+import { useSnapshot } from '@/lib/api/resource';
 import { Panel } from '@/components/shared';
 import { Button } from '@/components/ui/button';
 
 export function DemoScene({ step, onConfirm }: { step: number; onConfirm: () => void }) {
+  const data = useSnapshot();
   const [replied, setReplied] = useState(false);
   const rina = data.sesi[0];
   const sri = data.antrean_rina.find(p => p.kode_booking === 'KD-4812')!;

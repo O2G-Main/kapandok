@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowRight, CalendarClock, CheckCheck, Database, FileClock, Send, ShieldCheck } from 'lucide-react';
-import data from '@/data/mockup-data.json';
+import { useSnapshot } from '@/lib/api/resource';
 import { Panel, StatusBadge } from '@/components/shared';
 import { DemoAction } from '@/components/demo-action';
 import { LogoSymbol } from '@/components/logo';
@@ -18,6 +18,7 @@ function Asisten({ jam, jejak, children }: { jam: string; jejak: string; childre
 }
 
 export function Assistant() {
+  const data = useSnapshot();
   const [teks, setTeks] = useState('');
   const { asisten, antrean_rina: antrean, ringkasan_pesan_rina: ringkasan } = data;
   const rina = data.sesi[0];

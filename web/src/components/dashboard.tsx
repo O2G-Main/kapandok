@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowRight, ArrowUpRight, CheckCheck, ChevronDown, Clock3, Eye, Stethoscope } from 'lucide-react';
-import data from '@/data/mockup-data.json';
+import { useSnapshot } from '@/lib/api/resource';
 import type { Sesi } from '@/lib/types';
 import { menit } from '@/lib/format';
 import { Panel, StatusBadge } from '@/components/shared';
@@ -13,6 +13,7 @@ function SesiRow({ sesi }: { sesi: Sesi }) {
   return sesi.id === 's-pd-rina' ? <Link className="session-row interactive-row" href="/app/sesi/s-pd-rina">{content}<ArrowUpRight className="row-arrow" /></Link> : <div className="session-row">{content}</div>;
 }
 function DelayChart() {
+  const data = useSnapshot();
   const ids = ['s-og-bambang', 's-m-lestari', 's-pd-rina', 's-a-dewi', 's-b-agus'];
   const series = ids.map(id => data.sesi.find(s => s.id === id)!);
   return <div className="delay-bars" aria-label="Keterlambatan mulai per dokter">{series.map(sesi => {
@@ -21,6 +22,7 @@ function DelayChart() {
   })}</div>;
 }
 export function Dashboard() {
+  const data = useSnapshot();
   const [poli, setPoli] = useState('Semua poli');
   const summary = data.ringkasan_pesan_rina; const rina = data.sesi[0];
   const perhatian = ['s-b-agus', 's-a-dewi', 's-pd-rina'].map(id => data.sesi.find(s => s.id === id)!).filter(s => poli === 'Semua poli' || s.poli === poli);

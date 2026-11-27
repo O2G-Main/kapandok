@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "shots": "node scripts/shots.mjs",
-    "data:sync": "node scripts/sync-data.mjs"
+    "data:sync": "node scripts/sync-data.mjs",
+    "test:parity": "node scripts/check-fixture-parity.mjs"
   },
   "dependencies": {
     "@radix-ui/react-slot": "latest",
