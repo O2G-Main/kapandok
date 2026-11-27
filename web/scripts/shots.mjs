@@ -79,10 +79,10 @@ try {
   checks.push('Drawer: focus trap, Escape, scrim, close button, navigation, focus restoration');
   await open('/app', 1440); await page.getByRole('combobox', { name: 'Filter poli', exact: true }).click(); await page.getByRole('option', { name: 'Mata', exact: true }).click(); assert.equal(await page.locator('#perhatian .session-row').count(), 0); assert.ok(await page.getByText('Tidak ada sesi yang memerlukan perhatian di poli ini.').isVisible());
   await page.getByRole('textbox', { name: 'Cari pasien atau kode booking' }).fill('Sri'); await page.getByRole('textbox', { name: 'Cari pasien atau kode booking' }).press('Enter'); await page.waitForURL('**?q=Sri'); assert.equal(await page.locator('tbody tr').count(), 1);
-  await open('/app/sesi/s-pd-rina', 1440); await page.getByRole('button', { name: 'Belum dibaca', exact: true }).click(); assert.equal(await page.locator('tbody tr').count(), 5);
-  await page.getByRole('button', { name: 'Hadir', exact: true }).click(); assert.equal(await page.locator('tbody tr').count(), 12);
-  await page.getByRole('button', { name: 'Jadwal ulang', exact: true }).click(); assert.equal(await page.locator('tbody tr').count(), 1);
-  await page.getByRole('button', { name: 'Semua', exact: true }).click(); await page.getByRole('textbox', { name: 'Cari di antrean' }).fill('Tidakada'); assert.ok(await page.getByText('Pasien tidak ditemukan', { exact: true }).isVisible());
+  await open('/app/sesi/s-pd-rina', 1440); await page.getByRole('radio', { name: 'Belum dibaca', exact: true }).click(); assert.equal(await page.locator('tbody tr').count(), 5);
+  await page.getByRole('radio', { name: 'Hadir', exact: true }).click(); assert.equal(await page.locator('tbody tr').count(), 12);
+  await page.getByRole('radio', { name: 'Jadwal ulang', exact: true }).click(); assert.equal(await page.locator('tbody tr').count(), 1);
+  await page.getByRole('radio', { name: 'Semua', exact: true }).click(); await page.getByRole('textbox', { name: 'Cari di antrean' }).fill('Tidakada'); assert.ok(await page.getByText('Pasien tidak ditemukan', { exact: true }).isVisible());
   await page.getByRole('button', { name: 'Atur ulang pencarian' }).click(); assert.equal(await page.locator('tbody tr').count(), 22);
   await page.getByRole('button', { name: 'Urutkan nomor antrean' }).click(); assert.equal(await page.locator('tbody tr').first().locator('td').first().textContent(), '22');
   await page.getByRole('button', { name: 'Kirim ulang ke 5 pasien yang belum membaca' }).click(); assert.ok(await page.locator('dialog[open]').isVisible()); await page.keyboard.press('Escape');
@@ -211,7 +211,7 @@ try {
   assert.ok(await page.getByRole('heading', { name: 'Tindak lanjut pada daftar ini selesai' }).isVisible());
   await page.getByRole('button', { name: 'Atur ulang demo' }).click();
   assert.equal(await page.locator('.followup-row').count(), 1);
-  await page.getByRole('button', { name: 'Belum membaca (5)' }).click();
+  await page.getByRole('radio', { name: 'Belum membaca (5)' }).click();
   assert.equal(await page.locator('.followup-row').count(), 5);
   checks.push('Follow-up: real navigation, review, mark complete, empty state, reset and unread filter');
   await open('/admin/demo', 375);
