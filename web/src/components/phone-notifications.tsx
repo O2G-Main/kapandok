@@ -10,7 +10,7 @@ import { DoctorReplies } from './doctor-replies';
 import SwipeToast from './ui/SwipeToast';
 import './wa-chat.css';
 
-function Chat({ doctor, id = 's-pd-rina', code = 'KD-4812', landing = false }: { doctor: boolean; id?: string; code?: string; landing?: boolean }) {
+export function Chat({ onOpenPatient, doctor, id = 's-pd-rina', code = 'KD-4812', landing = false }: { onOpenPatient?: () => void; doctor: boolean; id?: string; code?: string; landing?: boolean }) {
   const { data, apply, log } = useWorkspace();
   const [messages, setMessages] = useSessionField<{text:string; ack?:string; time:string}[]>('chat-' + (doctor ? id : code), []);
   const [draft, setDraft] = useState('');
@@ -46,7 +46,7 @@ function Chat({ doctor, id = 's-pd-rina', code = 'KD-4812', landing = false }: {
     {!doctor && patient?.status_pesan==='hadir' && !messages.some(m=>m.text==='Hadir') && <><div className="wa-bubble out">Hadir<time>{data.snapshot} <CheckCheck color="#53bdeb"/></time></div><div className="wa-bubble">Terima kasih. Kehadiran Anda tercatat.<time>{data.snapshot}</time></div></>}
     {doctor && session.konfirmasi_dokter.startsWith('Pengingat') && <div className="wa-bubble">Mohon konfirmasi jam mulai praktik hari ini.</div>}
     {!doctor && changed && <SwipeToast inline title="Pembaruan jadwal dokter" description={cancelled ? 'Silakan pilih jadwal ulang.' : session.konfirmasi_dokter + '. Jam kunjungan terbaru tertera di atas.'} duration={0}/>}
-    {messages.map((msg,i) => <Fragment key={i}><div className="wa-bubble out">{msg.text}<time>{msg.time} {i===messages.length-1 && receipt===0 ? <Check/> : <CheckCheck style={{color:i===messages.length-1 && receipt===1?'gray':'#53bdeb'}}/>}</time></div>{msg.ack && <div className="wa-bubble">{msg.ack}{msg.text==='Jadwal ulang' && <Link className="wa-detail" href={'/k/'+code+'/jadwal-ulang'}>Pilih slot pengganti</Link>}<time>{msg.time}</time></div>}</Fragment>)}
+    {messages.map((msg,i) => <Fragment key={i}><div className="wa-bubble out">{msg.text}<time>{msg.time} {i===messages.length-1 && receipt===0 ? <Check/> : <CheckCheck style={{color:i===messages.length-1 && receipt===1?'gray':'#53bdeb'}}/>}</time></div>{msg.ack && <div className="wa-bubble">{msg.ack}{msg.text==='Hadir' && onOpenPatient && <button className="wa-detail" onClick={onOpenPatient}>Buka tampilan pasien</button>}{msg.text==='Jadwal ulang' && <Link className="wa-detail" href={'/k/'+code+'/jadwal-ulang'}>Pilih slot pengganti</Link>}<time>{msg.time}</time></div>}</Fragment>)}
     {draft && <div aria-label="Sedang mengetik" className="wa-bubble out">{[0,1,2].map(i=><motion.span key={i} animate={{opacity:reduced?1:[.3,1,.3]}} transition={{repeat:Infinity,duration:.9,delay:i*.15}}>•</motion.span>)}</div>}
     {landing && <Link className="wa-detail" href={doctor?'/dokter/'+id:'/k/'+code}>{doctor?'Lihat antrean dokter':'Buka jam datang'}</Link>}
     </div><div className="wa-quick">      {doctor ? <DoctorReplies session={session} onReply={text=>reply(text,text==='Batal praktik'?'Pembatalan diterima. Pasien dapat memilih jadwal pengganti.':'Terima kasih, konfirmasi diterima. Pasien akan menerima jam datang terbaru.')}/> : <div className="wa-actions">

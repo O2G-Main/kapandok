@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { useWorkspace } from '@/lib/api/resource';
+import { type Snapshot, useWorkspace } from '@/lib/api/resource';
 import { AnimatedModal } from './ui/animated-modal';
 import { menit } from '@/lib/format';
 import type { Sesi } from '@/lib/types';
@@ -10,14 +10,9 @@ function shifted(time: string, minutes: number) {
   return [Math.floor(n / 60), n % 60].map(part => String(part).padStart(2, '0')).join('.');
 }
 
-export function DoctorReplies({ session, onReply }: { session: Sesi; onReply?: (message: string) => void }) {
-  const { apply } = useWorkspace();
-  const [editing, setEditing] = useState(false);
-  const [cancelOpen, setCancelOpen] = useState(false);
-  function respond(action: string, delay = 0) {
-    const time = new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'});
-    const status = action === 'Batal praktik' ? action : 'Dikonfirmasi dokter';
-    apply(session.dokter + ': ' + action, previous => ({
+export function updateDoctorSession(previous: Snapshot, session: Sesi, action: string, delay: number, time: string): Snapshot {
+  const status = action === 'Batal praktik' ? action : 'Dikonfirmasi dokter';
+  return {
       ...previous,
       sesi: previous.sesi.map(s => s.id !== session.id ? s : {
         ...s, prediksi_mulai: shifted(s.prediksi_mulai, delay), konfirmasi_dokter: status + ' · ' + time,
@@ -28,7 +23,16 @@ export function DoctorReplies({ session, onReply }: { session: Sesi; onReply?: (
         ...p, jam_datang: shifted(p.jam_datang, delay), perkiraan_dipanggil: shifted(p.perkiraan_dipanggil, delay),
         saran_berangkat: shifted(p.saran_berangkat, delay),
       })),
-    }));
+    };
+}
+
+export function DoctorReplies({ session, onReply }: { session: Sesi; onReply?: (message: string) => void }) {
+  const { apply } = useWorkspace();
+  const [editing, setEditing] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  function respond(action: string, delay = 0) {
+    const time = new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'});
+    apply(session.dokter + ': ' + action, previous => updateDoctorSession(previous, session, action, delay, time));
     setEditing(false);
     onReply?.(action);
   }
