@@ -1,5 +1,6 @@
 'use client';
 
+import { useVisitChanges } from '@/lib/visit-changes';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -11,18 +12,20 @@ export function Reschedule({ code, currentTime, slots }: {
   currentTime: string;
   slots: Slot[];
 }) {
+  const { changes, schedule } = useVisitChanges();
+  const [message, setMessage] = useState('');
   const [selected, setSelected] = useState('');
   const [preview, setPreview] = useState<Slot>();
   return <section className="panel">
     <h1>Pilih jadwal pengganti</h1>
-    <p>Jadwal datang saat ini pukul {currentTime} WIB. Pilihan di bawah memakai data simulasi.</p>
+    <p>Jadwal datang saat ini {changes[code]?.slot.hari} pukul {changes[code]?.slot.jam ?? currentTime} WIB. Pilihan di bawah memakai data contoh.</p>
     <form className="mt-4 grid gap-4" onSubmit={event => {
       event.preventDefault();
       setPreview(slots.find(slot => slot.id === selected));
     }}>
       <fieldset className="grid gap-2">
         <legend>Pilihan jadwal</legend>
-        {slots.map(slot => <label key={slot.id} className="flex min-h-11 items-center gap-3">
+        {slots.filter(slot=>!Object.values(changes).some(c=>c.slot.id===slot.id)).map(slot => <label key={slot.id} className="flex min-h-11 items-center gap-3">
           <input type="radio" name="slot" value={slot.id} checked={selected === slot.id} onChange={() => {
             setSelected(slot.id);
             setPreview(undefined);
@@ -32,7 +35,8 @@ export function Reschedule({ code, currentTime, slots }: {
       </fieldset>
       {slots.length === 0 && <p>Belum ada slot pengganti.</p>}
       <Button type="submit" disabled={!selected}>Tinjau pilihan</Button>
-      <div role="status">{preview && <p>{preview.hari}, {preview.jam} WIB dipilih untuk simulasi. Jadwal awal masih berlaku.</p>}</div>
+      <div role="status">{message}</div>
+      {preview && <Button type="button" onClick={()=>{const ok=schedule(code,preview);setMessage(ok?'Pilihan jadwal disimpan dalam sesi ini.':'Slot sudah terisi. Pilih jadwal lain.');setPreview(undefined);setSelected('');}}>Konfirmasi {preview.hari}, {preview.jam}</Button>}
       <Button asChild variant="secondary"><Link href={`/k/${code}`}>Kembali ke jam datang</Link></Button>
     </form>
   </section>;

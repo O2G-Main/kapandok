@@ -1,6 +1,5 @@
-import { CalendarClock, Check, CheckCheck, Clock3, Eye, FlaskConical, XCircle } from 'lucide-react';
+import { CalendarClock, Check, CheckCheck, Clock3, Eye, XCircle } from 'lucide-react';
 import { statusInfo } from '@/lib/format';
-export function SimLabel() { return <span className="badge warning sim-label"><FlaskConical aria-hidden="true" />Data simulasi</span>; }
 const icons = { checks: CheckCheck, check: Check, clock: Clock3, calendar: CalendarClock, eye: Eye, cancel: XCircle };
 export function StatusBadge({ status, label }: { status: string; label?: string }) {
   const info = statusInfo(status); const Icon = icons[info.icon];

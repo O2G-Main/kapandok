@@ -1,9 +1,10 @@
 'use client';
 
+import { AnimatedList } from '@/components/ui/animated-list';
 import Link from 'next/link';
 import { useState } from 'react';
 import { StatusBadge } from '@/components/shared';
-import { useSnapshot } from '@/lib/api/resource';
+import { useSessionField, useSnapshot } from '@/lib/api/resource';
 
 export function PatientDirectory({ initialQuery }: { initialQuery: string }) {
   const { antrean_rina, sesi } = useSnapshot();
@@ -13,8 +14,11 @@ export function PatientDirectory({ initialQuery }: { initialQuery: string }) {
     patient.nama.toLowerCase().includes(term) || patient.kode_booking.toLowerCase().includes(term),
   );
 
+  const [source] = useSessionField('source', 'Data sintesis');
+  const [imported] = useSessionField<{ name: string; code: string; session: string }[]>('csv-rows', []);
+  if (source !== 'Data sintesis') return <section className="panel"><h1>Pasien hari ini</h1><label>Cari pasien<input value={query} onChange={e=>setQuery(e.target.value)} /></label>{source === 'CSV' ? imported.filter(r=>(r.name+' '+r.code).toLowerCase().includes(term)).map(r=><p key={r.code}>{r.name} · {r.code} · {r.session}</p>) : <p>Belum ada sumber data aktif.</p>}</section>;
   return <>
-    <div className="page-heading"><div><h1>Pasien hari ini</h1><p>Antrean simulasi {sesi[0].dokter}</p></div></div>
+    <div className="page-heading"><div><h1>Pasien hari ini</h1><p>Antrean contoh {sesi[0].dokter}</p></div></div>
     <section className="panel grid gap-4">
       <label className="grid gap-2">
         Cari pasien atau kode booking
@@ -22,15 +26,15 @@ export function PatientDirectory({ initialQuery }: { initialQuery: string }) {
           onChange={event => setQuery(event.target.value)} placeholder="Nama atau kode booking" />
       </label>
       <p role="status">{results.length} pasien ditemukan</p>
-      <ul className="grid gap-3">
-        {results.map(patient => <li key={patient.kode_booking} className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+      <AnimatedList role="list" delay={40}>
+        {results.map(patient => <div role="listitem" key={patient.kode_booking} className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
           <div>
             <Link className="font-semibold underline" href={`/app/sesi/${sesi[0].id}?q=${encodeURIComponent(patient.kode_booking)}`}>{patient.nama}</Link>
             <p>Antrean {patient.antrean} · {patient.kode_booking} · {patient.jam_datang} WIB</p>
           </div>
           <StatusBadge status={patient.status_pesan} />
-        </li>)}
-      </ul>
+        </div>)}
+      </AnimatedList>
     </section>
   </>;
 }

@@ -159,3 +159,6 @@ Dashboard `/app/dashboard` ditambahkan sesuai permintaan pengguna. Sidebar klik 
 - Kontrol tersegmentasi untuk status pesan antrean dan jenis Tindak lanjut memakai adaptasi React Bits RubberSegment dengan Motion. Verifikasi browser mencakup klik, tombol panah, geser indikator, dan viewport 375/768/1440.
 
 - M2 dimulai dari kontrak respons galat API dan uji 401, 403, 404, 422. Penyimpanan, autentikasi JWT, endpoint tulis, dan event perubahan masih terbuka.
+
+## Revisi frontend Q1–Q12
+Mode demo dan Asisten halaman penuh dihentikan. Pemilihan peran berada di /masuk dan asisten dibuka lewat tombol ruang kerja. Aksi lokal berlaku selama sesi frontend. Autentikasi dan penyimpanan server mengikuti M2.

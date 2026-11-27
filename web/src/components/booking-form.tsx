@@ -11,6 +11,10 @@ export function BookingForm() {
   return <form className="mt-4 grid gap-3" onSubmit={event => {
     event.preventDefault();
     const code = String(new FormData(event.currentTarget).get('kode') ?? '').trim().toUpperCase();
+    if (code === 'S-PD-RINA') {
+      router.push('/dokter/s-pd-rina');
+      return;
+    }
     if (code !== 'KD-4812') {
       setInvalid(true);
       return;
@@ -22,7 +26,7 @@ export function BookingForm() {
       className="min-h-11 rounded-md border px-3" placeholder="KD-4812"
       aria-invalid={invalid} aria-describedby={invalid ? 'kode-error' : undefined}
       onChange={() => setInvalid(false)} />
-    {invalid && <p id="kode-error" className="form-error" role="alert">Kode tidak ditemukan. Untuk simulasi, gunakan KD-4812.</p>}
+    {invalid && <p id="kode-error" className="form-error" role="alert">Kode tidak ditemukan. Untuk contoh, gunakan KD-4812.</p>}
     <Button type="submit">Lihat jam datang</Button>
   </form>;
 }

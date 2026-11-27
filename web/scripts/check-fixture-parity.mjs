@@ -16,7 +16,12 @@ try {
       links: [...main.querySelectorAll('a')].map(link => link.getAttribute('href')),
     }));
   }
-  for (const route of ['/', '/jadwal', '/app/dashboard', '/app', '/app/sesi/s-pd-rina', '/k/KD-4812', '/admin/laporan', '/admin/demo']) {
+  for (const base of [mock, api]) {
+    await page.goto(base + '/masuk');
+    await page.getByRole('button', { name: /^Admin/ }).click();
+    await page.waitForURL('**/app/dashboard');
+  }
+  for (const route of ['/', '/jadwal', '/app/dashboard', '/app', '/app/sesi/s-pd-rina', '/k/KD-4812', '/admin/laporan', '/masuk']) {
     assert.deepEqual(await read(api, route), await read(mock, route), route);
     console.log(`Paritas fixture: ${route}`);
   }
