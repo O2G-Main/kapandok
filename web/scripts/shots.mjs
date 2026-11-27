@@ -43,6 +43,13 @@ try {
   for (const [route, name, width, height] of screens) {
     await open(route, width, height);
     if (name === 'popup-asisten') await page.getByRole('button', {name: 'Buka asisten petugas'}).click();
+    if (route === '/' || route === '/jadwal') {
+      const header = page.locator(route === '/' ? '.clinic-header' : '.public-header');
+      assert.equal(await header.locator('a[href="/cek"]').count(), 0);
+      const login = header.getByRole('link', { name: 'Masuk', exact: true });
+      assert.equal(await login.count(), 1);
+      assert.equal(await login.getAttribute('href'), '/masuk');
+    }
     assert.equal(await page.locator('html').getAttribute('lang'), 'id');
     assert.doesNotMatch(await page.locator('body').innerText(), /simulasi|mockup fase 0|mode demo/i);
     await page.screenshot({ path: path.join(output, `${name}.png`), fullPage: true, animations: 'disabled' });
@@ -92,7 +99,7 @@ try {
   await page.getByRole('button', { name: 'Kirim ulang ke 5 pasien yang belum membaca' }).click(); assert.ok(await page.locator('dialog[open]').isVisible()); await page.keyboard.press('Escape');
   checks.push('P10/P11: clinic filter, patient search, status counts 5/12/1, empty state, reset, sorting, simulated resend dialog');
   await open('/jadwal', 390, 844); await page.getByRole('textbox', { name: 'Cari poli atau nama dokter' }).fill('Mata'); assert.equal(await page.locator('.public-doctor').count(), 1);
-  await page.getByRole('link', { name: 'Kode booking', exact: false }).click(); await page.getByLabel('Kode booking', { exact: true }).fill('SALAH'); await page.getByRole('button', { name: 'Lihat jam datang', exact: true }).click(); assert.ok(await page.locator('#kode-error').isVisible());
+  await page.getByRole('link', { name: 'Cek jam datang saya', exact: true }).click(); await page.getByLabel('Kode booking', { exact: true }).fill('SALAH'); await page.getByRole('button', { name: 'Lihat jam datang', exact: true }).click(); assert.ok(await page.locator('#kode-error').isVisible());
   await page.getByLabel('Kode booking', { exact: true }).fill('kd-4812'); await page.getByRole('button', { name: 'Lihat jam datang', exact: true }).click(); await page.waitForURL('**/k/KD-4812'); assert.ok(await page.getByRole('heading', { name: 'Ibu Sri Wahyuni', exact: true }).isVisible());
   checks.push('Patient: doctor search, invalid booking feedback, KD-4812 navigation');
   await open('/admin/laporan', 1440); await page.getByRole('button', { name: 'Rerata', exact: false }).click(); assert.ok((await page.locator('tbody tr').first().textContent()).includes('B1.')); await page.getByRole('button', { name: 'Rerata', exact: false }).click(); assert.ok((await page.locator('tbody tr').first().textContent()).includes('A.'));

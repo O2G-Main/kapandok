@@ -64,7 +64,7 @@
 .clinic-brand,
 .clinic-header > div,
 .clinic-header nav,
-.booking-cta,
+.login-cta,
 .stage-actions,
 .clinic-goals a {
   display: flex;
@@ -86,7 +86,7 @@
 .clinic-header nav {
   gap: clamp(12px, 2.1vw, 34px);
 }
-.clinic-header .booking-cta,
+.clinic-header .login-cta,
 .stage-actions a:first-child {
   padding: 11px 18px;
   color: #fff;
@@ -653,10 +653,10 @@
   .clinic-header > div {
     gap: 8px;
   }
-  .clinic-header .booking-cta svg {
+  .clinic-header .login-cta svg {
     display: none;
   }
-  .clinic-header .booking-cta {
+  .clinic-header .login-cta {
     white-space: nowrap;
     padding: 10px 12px;
   }

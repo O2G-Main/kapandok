@@ -241,9 +241,8 @@ function ChapterHeader({ current }: { current: string }) {
       </Link>
       <PillNav items={navigation} />
       <div>
-        <Link href="/masuk">Masuk</Link>
-        <Link className="booking-cta" href="/cek">
-          Kode booking <ArrowUpRight size={16} />
+        <Link className="login-cta" href="/masuk">
+          Masuk <ArrowUpRight size={16} aria-hidden="true" />
         </Link>
         <button
           type="button"

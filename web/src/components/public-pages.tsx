@@ -16,7 +16,7 @@ function BookingLink({ children }: { children: React.ReactNode }) {
   return <Link className="booking-link" href="/cek">{children}</Link>;
 }
 export function PublicHeader({ rumahSakit }: { rumahSakit: string }) {
-  return <header className="public-header"><div className="public-brand"><Link href="/jadwal" aria-label="KapanDok, jadwal dokter" className="logo-lockup"><LogoSymbol /><LogoWordmark /></Link><span className="public-hospital">{rumahSakit}</span></div><div className="public-header-bottom"><BookingLink>Kode booking <ArrowRight /></BookingLink></div></header>;
+  return <header className="public-header"><div className="public-brand"><Link href="/jadwal" aria-label="KapanDok, jadwal dokter" className="logo-lockup"><LogoSymbol /><LogoWordmark /></Link><span className="public-hospital">{rumahSakit}</span></div><div className="public-header-bottom"><Link className="button primary" href="/masuk">Masuk <ArrowRight aria-hidden="true" /></Link></div></header>;
 }
 export function PublicSchedule() {
   const { sesi, snapshot } = useSnapshot();

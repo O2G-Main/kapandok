@@ -198,3 +198,5 @@ Portal HP dokter menampilkan kartu sesi, pasien pertama terjadwal, dan empat kar
 Di beranda, langkah konfirmasi dokter, keberangkatan, dan portal pasien pada bagian Cara kerja kini berupa ilustrasi berurutan yang diputar saat terlihat. Jam ilustrasi mengikuti contoh awal dan pilihan lokasi digambarkan tanpa mengakses lokasi perangkat. Pengunjung mencoba perubahan jadwal dan perhitungan rute di bagian Demo.
 
 Ketiga ilustrasi Cara kerja kini memakai bingkai HP. Langkah konfirmasi dan keberangkatan memperlihatkan percakapan WhatsApp berurutan. Langkah portal memperlihatkan identitas kunjungan, rute contoh, dan saran berangkat di layar pasien. Ketiganya diputar otomatis saat digulir.
+
+Topbar beranda dan halaman publik menyediakan satu tombol **Masuk** ke pilihan peran. Pasien dapat membuka formulir kode booking lewat **Cek jam datang saya** di halaman jadwal.
