@@ -1,0 +1,6 @@
+KapanDok · Ibu Sri harus berangkat jam berapa?
+UI, identitas merek dan data kunjungan: proyek KapanDok. Slogan resmi berasal dari docs/brand/board-spec.json. Percakapan dan antrean diperagakan menggunakan fixture lokal.
+Gaya Mascot Screencast dan renderer: Lemo-Opuscar, revisi 439b98a. https://github.com/lemomo-ai/lemo-opuscar
+Font: Plus Jakarta Sans, Jakarta Sans Project Authors. SIL Open Font License 1.1; lisensi tersedia di OFL.txt.
+Visual dan musik instrumental: adaptasi proyek film KapanDok 115 detik. Poster menggunakan satu frame film.
+Master audio yang dipesan: Finn – Expressive & Ads Indonesian dan Eleven Text to Sound v2 dari ElevenLabs. Kedua berkas gambar sementara tidak memuat trek audio; audio/SOURCE hanya ditulis setelah stem ElevenLabs tersedia.

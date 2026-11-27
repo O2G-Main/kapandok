@@ -1,11 +1,11 @@
 import { notFound } from 'next/navigation';
-import data from '@/data/mockup-data.json';
+import { getVisit } from '@/lib/api/client';
+import { VisitPhone } from '@/components/phone-notifications';
 import { Arrival } from '@/components/public-pages';
 export const metadata = { title: 'Jam datang saya' };
-export function generateStaticParams() { return [{ kode: 'KD-4812' }]; }
-export default async function Page({ params }: { params: Promise<{ kode: string }> }) {
+export default async function Page({ params, searchParams }: { params: Promise<{ kode: string }>; searchParams: Promise<{ tampilan?: string }> }) {
   const { kode } = await params;
-  if (kode !== 'KD-4812') notFound();
-  const pasien = data.antrean_rina.find(p => p.kode_booking === kode)!;
-  return <Arrival pasien={pasien} sesi={data.sesi[0]} />;
+  const view = await getVisit(kode);
+  if (!view) notFound();
+  return <VisitPhone code={kode} patientSessionId={view.sesi.id} startChat={(await searchParams).tampilan === 'wa'}><Arrival pasien={view.kunjungan} sesi={view.sesi} /></VisitPhone>;
 }

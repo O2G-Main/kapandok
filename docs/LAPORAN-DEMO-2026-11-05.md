@@ -27,7 +27,7 @@ Server production lokal: http://127.0.0.1:3000
 1. `/`: jelaskan masalah dan alur.
 2. `/app/dashboard` lalu `/app`: ringkasan dan sesi perlu perhatian.
 3. `/app/sesi/s-pd-rina`: prediksi 10.15, antrean, status pesan dan dialog simulasi.
-4. `/k/KD-4812`: saran berangkat 10.45 dan dipanggil 11.30.
+4. `/k/KD-4812`: saran berangkat 10.51 dan dipanggil 11.30.
 5. `/app/asisten`: contoh percakapan statis, bukan model aktif.
 6. `/admin/laporan`: dampak berdasarkan simulasi sintetis.
 

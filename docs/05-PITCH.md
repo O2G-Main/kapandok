@@ -19,7 +19,7 @@
 | 1 | P10 Hari ini, 08.30 simulasi | "Ini layar petugas poli. Semua sesi hari ini, yang perlu perhatian di atas." |
 | 2 | Mode demo: operasi dr. Rina molor | "SIMRS memberi sinyal operasi di OK 2 lewat estimasi. KapanDok langsung memprediksi mulai 10.15." |
 | 3 | HP juri menerima WA dokter, tekan "Sesuai prediksi" | "Dokter cukup satu ketukan." |
-| 4 | HP juri menerima WA pasien | "Ibu Sri tidak perlu datang jam 10.50. Saran berangkat 10.45, dipanggil 11.30." |
+| 4 | HP juri menerima WA pasien | "Ibu Sri tidak perlu datang jam 10.50. Saran berangkat 10.51, dipanggil 11.30." |
 | 5 | Tekan "Hadir pukul 11.30"; P11 status berubah | "Petugas melihat siapa yang sudah membaca dan membalas, tanpa menelepon." |
 | 6 | dr. Agus batal; slot pengganti | "Kalau dokter batal, pasien langsung ditawari slot lain; yang tidak memilih masuk tindak lanjut petugas." |
 | 7 | P15 Laporan | "Ini dampaknya pada waktu tunggu." |

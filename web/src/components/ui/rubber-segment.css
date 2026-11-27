@@ -1,0 +1,42 @@
+.rubber-segment {
+  position: relative;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  max-width: 100%;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-alt);
+  touch-action: pan-y;
+  user-select: none;
+}
+.rubber-segment__track { position: absolute; inset: 3px; pointer-events: none; }
+.rubber-segment__thumb {
+  position: absolute;
+  inset-block: 0;
+  border-radius: 7px;
+  background: var(--color-surface);
+}
+.rubber-segment > button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  min-width: 0;
+  min-height: 36px;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background: transparent;
+  border-radius: 7px;
+  color: var(--color-on-surface-muted);
+  font-size: var(--text-body-sm);
+}
+.rubber-segment > button[aria-checked=true] {
+  color: var(--color-on-primary-soft);
+  font-weight: 600;
+  cursor: grab;
+}
+.rubber-segment > button:focus-visible { outline-offset: -2px; }
+@media (max-width: 1199px) {
+  .rubber-segment > button { min-height: 44px; }
+}

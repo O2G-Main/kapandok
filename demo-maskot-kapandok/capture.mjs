@@ -1,0 +1,42 @@
+// Refresh the source values by exercising one isolated browser session.
+import { chromium } from '../web/node_modules/playwright/index.mjs';
+import { writeFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const origin = process.env.KAPANDOK_URL || 'http://localhost:3000';
+const browser = await chromium.launch({executablePath:process.env.BROWSER_PATH || '/usr/bin/brave'});
+try {
+  const ctx = await browser.newContext({viewport:{width:1440,height:960}, reducedMotion:'reduce'});
+  const page = await ctx.newPage();
+  await page.goto(origin+'/masuk');
+  await page.getByRole('button',{name:/^Admin/}).click();
+  const hero = page.locator('.overview-hero');
+  const before = await hero.locator('.display-time').innerText();
+  await page.getByRole('link',{name:'Lihat semua sesi'}).click();
+  const [tv] = await Promise.all([ctx.waitForEvent('page'), page.getByRole('link',{name:'Buka layar lobi'}).click()]);
+  await tv.getByRole('table').waitFor();
+  await page.locator('summary').filter({hasText:'Admin RS'}).click();
+  await page.getByRole('link',{name:'Ganti peran'}).click();
+  const as = name => page.getByRole('link',{name:new RegExp('Coba sebagai '+name)}).click();
+  const button = name => page.getByRole('button',{name,exact:true});
+  const patientMessage = () => page.locator('.wa-bubble').filter({hasText:'Berangkat pukul'}).innerText();
+  await as('pasien');
+  const original = await patientMessage();
+  await page.getByRole('link',{name:'Kembali ke pilihan peran'}).click();
+  await as('dokter');
+  for (const label of ['Ubah keputusan','Ubah jam mulai','+30 menit']) await button(label).click();
+  await page.getByRole('link',{name:'Kembali ke pilihan peran'}).click();
+  await as('pasien');
+  const updated = await patientMessage();
+  await button('Hadir').click();
+  await button('Buka tampilan pasien').click();
+  await page.route('**/route/v1/**', route=>route.fulfill({json:{code:'Ok',routes:[{duration:540,distance:6700}]}}));
+  await button('Coba lokasi rumah contoh').click();
+  await page.locator('.travel-result').getByText('11.21 WIB').waitFor();
+  const route = await page.locator('.travel-result').innerText();
+  const board = await tv.locator('tbody tr').allInnerTexts();
+  assert.equal(before,'10.15');
+  assert.match(original,/10\.51/);
+  assert.match(updated,/11\.21.*11\.45.*12\.00/);
+  assert.match(board[0],/10\.45/);
+  await writeFile(new URL('session.json',import.meta.url),JSON.stringify({before,original,updated,route,board},null,2)+'\n');
+} finally {await browser.close();}

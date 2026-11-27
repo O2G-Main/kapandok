@@ -6,3 +6,8 @@ web/next-env.d.ts
 web/.browser-tmp/
 .env*
 *.log
+
+.venv/
+__pycache__/
+
+*.egg-info/

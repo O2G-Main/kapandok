@@ -1,0 +1,15 @@
+.phone-screen:has(>.wa){padding:0;overflow:hidden}
+.wa{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#efeae2;color:#172723;font-size:14px;line-height:1.45}
+.wa header{padding:36px 14px 10px;background:#075e54;color:white;display:flex;align-items:center;gap:10px}
+.wa header div{flex:1}.wa header small,.wa time{display:block}.wa header strong{display:flex;align-items:center;gap:4px}.wa header strong svg{width:18px;fill:#158a55}.wa-avatar{background:white;color:#2f66e0;border-radius:50%;padding:8px}
+.wa-thread{overflow:auto;padding:14px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='70' fill='none' stroke='%23d8cfc1' opacity='.65'%3E%3Cpath d='m8 16 14-6-5 15-3-6zM42 51q0-8 8-8h7q8 0 8 7t-8 7h-8l-5 4 1-6z'/%3E%3Ccircle cx='23' cy='57' r='3'/%3E%3C/svg%3E")}
+.wa-day,.wa-lock,.wa-detail{align-self:center;background:#f3f3f3;padding:4px 9px;border-radius:7px;text-align:center}.wa-lock{background:#fff5c6}.wa-lock svg,.wa time svg{display:inline;width:15px}
+.wa-bubble{background:white;padding:9px 11px;border-radius:0 10px 10px;max-width:94%;position:relative}.wa-bubble:before{content:'';position:absolute;top:0;left:-6px;border-top:8px solid white;border-left:7px solid transparent}.wa-bubble.out{align-self:flex-end;background:#d9fdd3;border-radius:10px 0 10px 10px}.out:before{left:auto;right:-6px;border:0;border-top:8px solid #d9fdd3;border-right:7px solid transparent}
+.wa time{text-align:right;font-size:11px;color:#687570}.wa-actions button,.wa-actions a{display:block;width:100%;text-align:center;color:#006c61;padding:8px;border-top:1px solid #dae5de;font-weight:600}
+.wa-detail{color:var(--color-on-primary-soft)}.wa form{padding:8px 12px 18px;display:flex;align-items:center;gap:8px;background:#f5f5f5}.wa form input{width:0;flex:1;border-radius:24px;padding:7px 12px;background:white}.wa form svg{width:18px}
+.wa {grid-template-rows:auto minmax(0,1fr) auto auto}
+.wa-thread {justify-content:space-between}
+.wa-thread > * {flex-shrink:0}
+.wa-quick {padding:8px;background:#f5f5f5}
+.wa-quick .wa-actions,.wa-quick .wa-actions>div {display:flex;flex-wrap:wrap;gap:5px}
+.wa-quick .wa-actions button {width:auto;border:1px solid #accfc4;border-radius:999px;background:white;padding:6px 10px;font-size:13px}

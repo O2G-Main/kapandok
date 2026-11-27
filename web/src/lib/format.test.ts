@@ -30,6 +30,6 @@ describe('konsistensi skenario', () => {
     expect(data.sesi.reduce((n, s) => n + s.pasien, 0)).toBe(90);
   });
   it('jam pribadi Ibu Sri sesuai lampiran WA', () => {
-    expect(data.antrean_rina.find(p => p.kode_booking === 'KD-4812')).toMatchObject({ antrean: 12, saran_berangkat: '10.45', jam_datang: '11.15', perkiraan_dipanggil: '11.30', status_pesan: 'hadir' });
+    expect(data.antrean_rina.find(p => p.kode_booking === 'KD-4812')).toMatchObject({ antrean: 12, saran_berangkat: '10.51', jam_datang: '11.15', perkiraan_dipanggil: '11.30', status_pesan: 'hadir' });
   });
 });

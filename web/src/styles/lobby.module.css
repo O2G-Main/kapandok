@@ -1,0 +1,32 @@
+.board {
+  min-height: 100svh;
+  padding: clamp(16px, 2.4vh, 44px) 4vw;
+  color: var(--color-on-surface);
+  background: var(--color-neutral);
+  font-variant-numeric: tabular-nums;
+}
+.board header, .board footer, .brand, .board button { display: flex; align-items: center; gap: .6em; }
+.board header, .board footer { justify-content: space-between; flex-wrap: wrap; }
+.brand { color: var(--color-primary); font-size: clamp(20px, 2vw, 40px); font-weight: 750; }
+.brand svg { width: 1.4em; height: 1.4em; }
+.board button { min-height: 44px; padding: 0 1em; background: var(--color-surface); border: 1px solid var(--color-outline); border-radius: 12px; cursor: pointer; font: inherit; }
+.board section { margin: 2vh 0; }
+.board h1 { font-size: clamp(32px, 3.7vw, 76px); line-height: 1.12; margin: .12em 0; }
+.board p, .board footer { font-size: clamp(16px, 1.3vw, 28px); color: var(--color-on-surface-muted); }
+.board table { width: 100%; border-spacing: 0; border-collapse: separate; margin-top: 2vh; overflow: hidden; text-align: left; border-radius: 16px; background: var(--color-surface); }
+.board thead { background: var(--color-inverse); color: var(--color-on-inverse); }
+.board thead th { color: var(--color-on-inverse); font-weight: 650; font-size: clamp(16px, 1.3vw, 28px); }
+.board th, .board td { padding: clamp(8px, 1.2vh, 20px) 1.4vw; line-height: 1.4; font-size: clamp(18px, 1.7vw, 38px); }
+.board tbody th, .board td { border-bottom: 1px solid var(--color-outline); }
+.board tbody th { color: var(--color-on-surface); font-weight: 650; }
+.board small { display: block; font-size: .78em; font-weight: 500; color: var(--color-on-surface-muted); }
+.board td strong { color: var(--color-on-primary-soft); font-size: 1.3em; }
+.board td span { font-size: .8em; padding: .35em .65em; border-radius: 8px; background: var(--color-primary-soft); color: var(--color-on-primary-soft); }
+.board span[data-status='Batal praktik'] { color: var(--color-on-danger-soft); background: var(--color-danger-soft); }
+.board span[data-status='Menunggu konfirmasi'] { color: var(--color-on-warning-soft); background: var(--color-warning-soft); }
+.board span[data-status='Sudah mulai'] { color: var(--color-on-success-soft); background: var(--color-success-soft); }
+.empty { padding: 2em 1em; margin-top: 1em; background: var(--color-surface); border-radius: 16px; }
+@media (max-width: 640px) {
+  .board table th, .board td { padding: 8px 3px; font-size: 14px; }
+  .board td span { display: inline-block; }
+}

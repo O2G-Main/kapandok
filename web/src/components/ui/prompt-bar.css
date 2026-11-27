@@ -1,0 +1,82 @@
+.prompt-bar {
+  position: relative;
+  width: 100%;
+  padding: var(--spacing-sm);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-alt);
+  color: var(--color-on-surface);
+}
+
+.prompt-bar:focus-within { border-color: var(--color-primary); }
+
+.prompt-bar textarea {
+  display: block;
+  width: 100%;
+  min-height: 22px;
+  padding: 0;
+  resize: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: max(16px, var(--text-body-md));
+  line-height: 22px;
+}
+
+.prompt-bar textarea::placeholder { color: var(--color-on-surface-muted); }
+
+.prompt-bar__bar {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--spacing-sm);
+}
+
+.prompt-bar__tool, .prompt-bar__send {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color 200ms ease, transform 160ms ease-out;
+}
+
+.prompt-bar__tool:hover, .prompt-bar__tool[aria-expanded='true'] { background: var(--color-surface); }
+.prompt-bar__send { background: var(--color-primary); color: var(--color-on-primary); }
+.prompt-bar__send:disabled { background: var(--color-outline); color: var(--color-on-surface-muted); cursor: default; }
+.prompt-bar__send:enabled:active { transform: scale(0.96); }
+.prompt-bar__send svg { width: 16px; height: 16px; }
+.prompt-bar__send path { transform-origin: center; }
+
+.prompt-bar__menu {
+  position: absolute;
+  inset: auto 0 calc(100% + 8px);
+  z-index: 2;
+  padding: var(--spacing-xs);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  animation: prompt-bar-pop 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.prompt-bar__menu button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--spacing-sm);
+  border-radius: var(--radius-sm);
+  text-align: start;
+  cursor: pointer;
+}
+
+.prompt-bar__menu button:hover { background: var(--color-surface-alt); }
+
+@keyframes prompt-bar-pop {
+  from { opacity: 0; transform: translateY(4px) scale(0.98); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prompt-bar__menu { animation: none; }
+  .prompt-bar__send { transition: none; }
+  .prompt-bar__send:enabled:active { transform: none; }
+}
