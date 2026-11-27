@@ -1,0 +1,13 @@
+{
+  "before": "10.15",
+  "original": "Ibu Sri Wahyuni, praktik diperkirakan mulai 10.15. Berangkat pukul 10.51, tiba di poli 11.15, dan perkiraan dipanggil 11.30.\n08.50",
+  "updated": "Ibu Sri Wahyuni, praktik diperkirakan mulai 10.45. Berangkat pukul 11.21, tiba di poli 11.45, dan perkiraan dipanggil 12.00.\n08.50",
+  "route": "Lokasi contoh · Mobil\n\nSaran berangkat\n\n11.21 WIB\nJarak rute\n6,7 km\nEstimasi perjalanan\n9 menit\nCadangan perjalanan\n5 menit\nParkir dan jalan ke poli\n10 menit\nTarget tiba di poli\n11.45 WIB\n\nEstimasi rute mobil dari OSRM/OpenStreetMap. Belum memperhitungkan kemacetan langsung; tidak menjamin waktu tiba.",
+  "board": [
+    "Penyakit Dalam\ndr. Rina Setyaningsih, Sp.PD\n\t09.00-13.00\n22 pasien terjadwal\n\t10.45\tDikonfirmasi dokter",
+    "Kebidanan dan Kandungan\ndr. Bambang Hartono, Sp.OG\n\t08.00-12.00\n18 pasien terjadwal\n\t08.05\tSudah mulai",
+    "Anak\ndr. Dewi Anggraini, Sp.A\n\t10.00-13.00\n16 pasien terjadwal\n\t10.20\nPerkiraan\n\tMenunggu konfirmasi",
+    "Mata\ndr. Lestari Wulandari, Sp.M\n\t09.30-12.30\n20 pasien terjadwal\n\t09.30\nPerkiraan\n\tTerjadwal",
+    "Bedah\ndr. Agus Prasetyo, Sp.B\n\t13.00-16.00\n14 pasien terjadwal\n\tBatal\tBatal praktik"
+  ]
+}

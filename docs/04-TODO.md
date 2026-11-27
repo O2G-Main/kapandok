@@ -190,3 +190,5 @@ Filter poli dan status pada Sesi praktik kini terbuka di atas kartu, dengan opsi
 Halaman masuk menyediakan POV WhatsApp dan portal HP dokter/pasien. Portal dokter mengelompokkan keputusan, antrean, dan riwayat. Uji browser mencakup perubahan jam, waktu perjalanan, pembatalan dan pilihan slot pengganti.
 
 Dari Cek jadwal dokter atau Sesi praktik, **Buka layar lobi** membuka papan jadwal poli di tab tersendiri. Layar menampilkan jam praktik, dokter, status dan jumlah pasien terjadwal. Perubahan dari tab sumber diteruskan selama sesi browser. Saat koneksi ke tab itu terputus, papan mempertahankan jadwal terakhir. Untuk menguji kedua mode lokal, jalankan `cd web && pnpm test:phone-demo && pnpm test:lobby`. Panggilan nomor antrean dan pembaruan antarperangkat memerlukan data operasional backend.
+
+Video demo [KapanDok · Setengah jam](../demo-maskot-kapandok/kapandok-demo.mp4) berdurasi 56 detik. Maskot jam saku mengikuti perubahan praktik dr. Rina dari 10.15 ke 10.45, saran berangkat Ibu Sri ke 11.21, lalu pembaruan layar lobi. Takarir, musik dan proyek render tersedia di folder yang sama.
