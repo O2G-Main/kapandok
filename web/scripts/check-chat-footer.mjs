@@ -26,6 +26,7 @@ try {
     }
     const thread = page.locator('.wa-thread');
     await thread.scrollIntoViewIfNeeded();
+    assert.equal(await thread.evaluate(el => getComputedStyle(el).scrollbarWidth), 'none');
     const start = await thread.evaluate(el => el.scrollTop);
     assert.ok(start > 100);
     const before = await footer.boundingBox();

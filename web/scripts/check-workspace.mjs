@@ -6,7 +6,7 @@ try {
   for (const base of [process.env.MOCK_URL ?? 'http://127.0.0.1:3000', process.env.API_WEB_URL ?? 'http://127.0.0.1:3001']) {
     for (const width of [390, 1440]) {
       for (const role of ['Petugas poli', 'Admin']) {
-        const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+        const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: role === 'Admin' ? 'reduce' : 'no-preference' });
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
         const main = page.locator('main#konten');
@@ -28,6 +28,21 @@ try {
         await page.waitForURL('**/app');
         await main.getByRole('heading', { name: /Sesi praktik/ }).waitFor();
         assert.equal(await main.locator('.session-row,.normal-row').count(), 5);
+        assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollbarWidth), 'none');
+        for (const label of ['Filter poli', 'Filter status sesi']) {
+          const filter = main.getByRole('combobox', { name: label, exact: true });
+          await filter.click();
+          const listbox = main.getByRole('listbox', { name: label });
+          const bounds = await listbox.boundingBox();
+          assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= width + 1, label);
+          const options = listbox.getByRole('option');
+          for (const option of await options.all()) await option.click({ trial: true, timeout: 3000 });
+          await filter.press('Escape');
+        }
+        await main.getByRole('combobox', { name: 'Filter poli', exact: true }).click();
+        await main.getByRole('option', { name: 'Bedah', exact: true }).click();
+        await page.waitForURL('**?poli=Bedah');
+        await main.locator('.session-row').filter({hasText: 'dr. Agus'}).waitFor();
         await main.getByRole('link', {name:'Riwayat sesi'}).click();
         await main.getByRole('heading', {name:'Riwayat sesi'}).waitFor();
         await select('Dashboard');

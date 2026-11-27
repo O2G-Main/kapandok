@@ -26,7 +26,8 @@ input { min-width: 0; caret-color: var(--color-primary); }
 input::placeholder { color: var(--color-on-surface-muted); opacity: 1; }
 ::selection { background: var(--color-primary-soft); color: var(--color-on-primary-soft); }
 :focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 3px; }
-* { scrollbar-color: var(--color-chart-2) var(--color-surface-alt); scrollbar-width: thin; }
+* { scrollbar-width: none; }
+::-webkit-scrollbar { display: none; }
 svg.lucide { width: 18px; height: 18px; stroke-width: 1.75; flex-shrink: 0; }
 h1, h2, h3, p { margin: 0; }
 h1 { font-size: var(--text-display-title); font-weight: 400; line-height: 1.05; letter-spacing: var(--tracking-display-title); text-wrap: balance; }
@@ -422,8 +423,6 @@ body { font-family: var(--font-jakarta), ui-sans-serif, sans-serif; }
 /* Fokus pencarian mengikuti wadah, bukan menggambar pil kedua di dalam input. */
 .search:focus-within { outline: 2px solid var(--color-focus-ring); outline-offset: 3px; }
 .search input:focus-visible { outline: none; }
-.desktop-sidebar, .desktop-sidebar .nav-items, .mobile-sidebar { scrollbar-width: none; }
-.desktop-sidebar::-webkit-scrollbar, .desktop-sidebar .nav-items::-webkit-scrollbar, .mobile-sidebar::-webkit-scrollbar { display: none; }
 .followup-row { padding: var(--spacing-lg) 0; border-bottom: 1px solid var(--color-outline); }
 .followup-row h2 { font-size: var(--text-headline-md); }
 .followup-review { display: grid; gap: var(--spacing-md); padding: var(--spacing-md); margin-top: var(--spacing-md); border-radius: var(--radius-md); background: var(--color-surface-alt); }
@@ -524,6 +523,11 @@ body { font-family: var(--font-jakarta), ui-sans-serif, sans-serif; }
   .branch-lines { height: 100%; }
 }
 
+/* The entrance animation gives each heading and card its own stacking context. */
+.workspace :is(.page-heading, .bento > .panel):has(.glide-trigger[aria-expanded="true"]) {
+  position: relative;
+  z-index: 2;
+}
 .glide-select { position: relative; min-width: 0; }
 .glide-trigger {
   display: flex; align-items: center; gap: var(--spacing-sm);
@@ -552,6 +556,10 @@ body { font-family: var(--font-jakarta), ui-sans-serif, sans-serif; }
 .management-detail-field > .glide-select { margin-block: var(--spacing-xs); }
 .public-filter .glide-select { flex: 1; }
 .report-heading .glide-menu { inset-inline: auto 0; }
+@media (max-width: 767px) {
+  .page-heading .controls > .glide-select { flex: 1 1 calc(50% - var(--spacing-md)); }
+  .page-heading .controls .glide-menu { width: 100%; max-width: 100%; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .glide-menu { animation: glide-pop 180ms ease-out; }
   .glide-option, .glide-trigger > svg:last-child { transition: background-color 220ms ease, rotate 220ms ease; }
