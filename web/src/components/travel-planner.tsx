@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useId, useRef, useState } from 'react';
 import { LocateFixed, MapPin, ArrowUpRight, Navigation } from 'lucide-react';
+import { LatticeStatus } from '@/components/ui/lattice-loader';
 import { Button } from '@/components/ui/button';
 import { departureTime, routeEstimate, readRoadRoute } from '@/lib/travel';
 import config from '@/data/travel-config.json';
@@ -46,14 +47,14 @@ export function TravelPlanner({ pasien, onDeparture }: { pasien: Pasien; onDepar
   }
   const maps = new URLSearchParams({ api: '1', destination: `${config.destination.latitude},${config.destination.longitude}`, travelmode: 'driving' });
   if (origin) maps.set('origin', `${origin.latitude},${origin.longitude}`);
-  return <section className="panel travel-planner" aria-labelledby={titleId} aria-busy={loading}>
+  return <section className="panel travel-planner" aria-labelledby={titleId}>
     <span className="badge info"><Navigation aria-hidden="true" />Perjalanan ke rumah sakit</span>
     <h2 id={titleId}>Kami hitungkan jam berangkat Anda.</h2>
     <p>Durasi rute dari lokasi Anda dipadukan dengan jam datang ke poli, agar tidak datang terlalu awal atau terlambat.</p>
     <p className="small muted">Dengan menekan tombol lokasi, koordinat diteruskan ke layanan rute OSRM. Lokasi tidak disimpan oleh aplikasi.</p>
     <Button onClick={locate} disabled={loading}><LocateFixed aria-hidden="true" />{loading ? 'Sedang menghitung…' : 'Hitung dari lokasi saya'}</Button>
     <Button variant="secondary" onClick={() => { const id = begin(); setExample(true); void calculate(config.example, id); }} disabled={loading}>Coba lokasi rumah contoh</Button>
-    <p role="status">{status}</p>
+    <LatticeStatus pending={loading} message={status} />
     <div className="travel-destination"><MapPin aria-hidden="true" /><span><b>{config.destination.name}</b><small>{config.destination.address}</small></span></div>
     {result && <>
       <div className="travel-result" role="status"><span className="badge info">{example ? 'Lokasi contoh' : 'Lokasi perangkat'} · Mobil</span><p>Saran berangkat</p><strong className="metric">{result.time} WIB</strong>{result.previousDay && <p>Berangkat pada hari sebelumnya.</p>}<dl><div><dt>Jarak rute</dt><dd>{result.kilometers.toLocaleString('id-ID', { maximumFractionDigits: 1 })} km</dd></div><div><dt>Estimasi perjalanan</dt><dd>{result.minutes} menit</dd></div><div><dt>Cadangan perjalanan</dt><dd>{config.roadBufferMinutes} menit</dd></div><div><dt>Parkir dan jalan ke poli</dt><dd>{config.parkingMinutes} menit</dd></div><div><dt>Target tiba di poli</dt><dd>{pasien.jam_datang} WIB</dd></div></dl><p className="small muted">Estimasi rute mobil dari OSRM/OpenStreetMap. Belum memperhitungkan kemacetan langsung; tidak menjamin waktu tiba.</p></div>

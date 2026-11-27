@@ -4,6 +4,7 @@ import { Bell, MapPin, MessageCircle } from 'lucide-react';
 import { useSnapshot } from '@/lib/api/resource';
 import config from '@/data/travel-config.json';
 import { departureTime, readRoadRoute } from '@/lib/travel';
+import { LatticeStatus } from '@/components/ui/lattice-loader';
 import { Button } from '@/components/ui/button';
 import { Panel } from '@/components/shared';
 
@@ -39,7 +40,7 @@ export function StaffNotification() {
         <p><MapPin aria-hidden="true" />Alamat rumah terdaftar, area Solo</p>
         <p className="muted">Perhitungan memakai titik alamat rumah yang tersimpan pada data contoh, tanpa meminta lokasi perangkat pasien atau petugas.</p>
         <Button variant="secondary" onClick={calculate} disabled={loading}>{loading ? 'Menghitung perjalanan…' : 'Hitung dari alamat pasien'}</Button>
-        <p role="status">{status}</p>
+        <LatticeStatus pending={loading} message={status} />
         {result && <>
           <p className="badge info">Saran berangkat {result.time} WIB{result.previousDay ? ' (hari sebelumnya)' : ''} · Perjalanan {result.minutes} menit</p>
           <p className="small muted">Target tiba {pasien.jam_datang}. Termasuk cadangan {config.roadBufferMinutes} menit dan parkir/jalan {config.parkingMinutes} menit. Estimasi mobil, tanpa kemacetan langsung.</p>
