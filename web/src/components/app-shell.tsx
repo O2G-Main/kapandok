@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Globe, LayoutDashboard, MessageSquareText, BarChart3, Building2, CalendarDays, ChevronDown, CircleAlert, Clock3, History, Play, Search, Settings2, Stethoscope, Users, UserRoundCog } from 'lucide-react';
+import { Globe, LayoutDashboard, MessageSquareText, BarChart3, Building2, CalendarDays, ChevronDown, CircleAlert, Clock3, History, Plug, Play, Search, Settings2, Stethoscope, Users, UserRoundCog } from 'lucide-react';
 import { Sidebar, SidebarBody, SidebarLink } from '@/components/ui/sidebar';
 import { BranchedMenu } from '@/components/ui/branched-menu';
 import { SimLabel } from '@/components/shared';
@@ -20,7 +20,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { label: 'Laporan', href: '/admin/laporan', icon: BarChart3 },
     { label: 'Dokter', href: '/admin/dokter', icon: Stethoscope }, { label: 'Poli', href: '/admin/poli', icon: Building2 },
     { label: 'Jadwal praktik', href: '/admin/jadwal', icon: CalendarDays }, { label: 'Pengguna', href: '/admin/pengguna', icon: UserRoundCog },
-    { label: 'Pengaturan', href: '/admin/pengaturan', icon: Settings2 }, { label: 'Mode demo', href: '/admin/demo', icon: Play },
+    { label: 'Pengaturan', href: '/admin/pengaturan', icon: Settings2 }, { label: 'Integrasi', href: '/admin/integrasi', icon: Plug }, { label: 'Mode demo', href: '/admin/demo', icon: Play },
   ];
   return <div className="app-shell"><a href="#konten" className="skip-link">Lewati navigasi</a><Sidebar><SidebarBody><Link className="brand" href="/app/dashboard" aria-label="KapanDok, dashboard"><LogoSymbol /><span className="brand-wordmark"><LogoWordmark /><small>Koordinasi praktik dokter</small></span></Link><BranchedMenu active={pathname} groups={[
     { label: 'Ruang kerja', items: nav.filter(item => item.href.startsWith('/app')).map(item => ({ ...item, icon: <item.icon /> })) },

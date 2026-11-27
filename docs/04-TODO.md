@@ -64,7 +64,7 @@
 | P2 | Detail jadwal dokter | Should | ⬜ | — |
 | P3 | Masukkan kode booking | Must | ⬜ | — |
 | P4 | Jam datang saya | Must | ⬜ | Fase 0 |
-| P5 | Pilih slot pengganti | Should | ⬜ | — |
+| P5 | Pilih slot pengganti | Should | 🔄 | Tinjau pilihan simulasi tersedia; penyimpanan menunggu API. |
 | P6 | Kebijakan privasi | Should | ⬜ | — |
 | P7 | Masuk | Must | ⬜ | — |
 | P8 | Lupa password | Could | ⬜ | — |
@@ -80,8 +80,8 @@
 | P18 | Poli & jadwal praktik | Should | ⬜ | — |
 | P19 | Pengguna | Should | ⬜ | — |
 | P20 | Pengaturan sistem | Should | ⬜ | — |
-| P21 | Integrasi | Could | ⬜ | — |
-| P22 | Mode demo | Should | ⬜ | — |
+| P21 | Integrasi | Could | 🔄 | Status fixture tersedia; uji koneksi dan log menunggu adapter. |
+| P22 | Mode demo | Should | ⬜ | Mode 30× tersedia untuk timeline simulasi; alur API belum terhubung. |
 | P23 | Tidak ditemukan | Should | ⬜ | — |
 | P24 | Galat server | Should | ⬜ | — |
 | P25 | Akses ditolak | Must | ⬜ | — |

@@ -450,7 +450,7 @@ body { font-family: var(--font-onest), ui-sans-serif, sans-serif; }
 .demo-flow-strip { margin-top: var(--spacing-lg); background: var(--color-surface-alt); }
 @media (prefers-reduced-motion: no-preference) { .demo-session-state, .demo-device-body { animation: content-enter 250ms ease both; } }
 @media(max-width:767px) { .demo-scene-grid { grid-template-columns: 1fr; } }
-.demo-controls { order: -2; }
+.demo-controls { order: -2; position: relative; z-index: 2; }
 .demo-scene { order: -1; }
 
 /* Parameter visual BranchedMenu dari referensi. */

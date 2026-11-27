@@ -20,3 +20,23 @@ export const getSnapshot = cache(async (): Promise<Snapshot> => {
   }
   return get('/snapshot');
 });
+
+type Integration = { id: string; status: string; last_sync: string | null; latency_ms: number | null };
+
+export async function getIntegrations(): Promise<Integration[] | null> {
+  if (process.env.NEXT_PUBLIC_DATA_MODE !== 'api') {
+    return [{ id: 'simrs', status: 'fixture', last_sync: null, latency_ms: null }];
+  }
+
+  const base = (process.env.NEXT_PUBLIC_API_URL ?? 'http://127.0.0.1:8000').replace(/\/$/, '');
+  try {
+    const response = await fetch(`${base}/api/v1/integrasi`, {
+      cache: 'no-store',
+      headers: { 'X-Demo-Role': 'admin' },
+      signal: AbortSignal.timeout(5000),
+    });
+    return response.ok ? await response.json() : null;
+  } catch {
+    return null;
+  }
+}
