@@ -166,3 +166,5 @@ Mode demo dan Asisten halaman penuh dihentikan. Pemilihan peran berada di /masuk
 Verifikasi lokal Q1–Q12: 19 tes unit, paritas delapan rute mock/API dan 66 pemeriksaan browser lulus. Perubahan jam di layar dokter ikut terlihat pada beranda, dashboard, dan detail sesi. Impor CSV dan pembatalan pesan diuji dalam sesi browser. Pengujian koneksi rumah sakit, kirim pesan eksternal, audit permanen, dan pemulihan sandi melalui server tetap menunggu M2.
 
 Landing memakai komposisi Teal Treasury dengan ringkasan sesi, antrean, aktivitas, dan tautan pasien. Referensi gerak diperiksa menggunakan Reanimate lokal.
+
+Ronde 2 frontend: kalender Indonesia di Riwayat, palet merek di landing, empat kartu Integrasi responsif, dan percakapan dokter/pasien di bingkai HP. Konfirmasi, penyesuaian jam, satu pengingat, dan eskalasi berjalan dalam sesi browser. Pengiriman WA, penjadwalan di latar belakang, dan penyimpanan permanen menunggu backend. Pemeriksaan dua mode: paritas delapan halaman, jam kanonik pulih setelah muat ulang, dan lebar kartu Integrasi 751/556/343 px pada viewport 1830/1440/375 px.
