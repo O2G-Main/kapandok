@@ -54,9 +54,12 @@ def test_demo_twice_and_retry(api):
         url = BASE + f"/demo/dokter/{SID}/balasan"
         body = {"tombol": "ubah_jam", "menit": 30, "prediksi_mulai": "10.15"}
         with ThreadPoolExecutor(max_workers=2) as pool:
-            responses = list(
-                pool.map(lambda _: api.post(url, json=body, headers=key), range(2))
-            )
+            responses = [
+                f.result()
+                for f in [
+                    pool.submit(api.post, url, json=body, headers=key) for _ in range(2)
+                ]
+            ]
         assert responses[0].json() == responses[1].json()
         assert responses[0].json()["result"]["prediksi_mulai"] == "10.45"
         updated = api.get(BASE + "/kunjungan?kode=KD-4812").json()["kunjungan"]

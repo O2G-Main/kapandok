@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import jwt
 from argon2 import PasswordHasher
@@ -63,7 +63,7 @@ def issue(settings, db, email, password):
                     "sub": email,
                     "role": u["peran"],
                     "name": u["nama"],
-                    "exp": datetime.now(timezone.utc) + timedelta(hours=8),
+                    "exp": datetime.now(UTC) + timedelta(hours=8),
                 },
                 settings.auth_secret,
                 algorithm="HS256",

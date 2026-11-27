@@ -7,9 +7,12 @@ from pydantic import BaseModel, Field
 from app import operations as ops
 from app import workspace as w
 from app.db import clock, execute, minute, pack, rows, scalar
-from app.persistence import command, connection, staff
-from ml.model1 import VERSION, fit_model1, predict
-from ml.model3 import optimize
+from app.persistence import (
+    db_session,
+    record_command,
+    staff,
+    staff_user,
+)
 
 router = APIRouter(dependencies=[Depends(staff)])
 TIME = r"^(?:[01]\d|2[0-3])\.[0-5]\d$"
@@ -24,10 +27,10 @@ class Signal(BaseModel):
 
 
 @router.post("/predict/start")
-def prediction(
-    body: Signal, user=Depends(staff), run=Depends(command), db=Depends(connection)
-):
+def prediction(body: Signal, user=staff_user, run=record_command, db=db_session):
     def calculate():
+        from ml.model1 import VERSION, predict
+
         s = w.session(db, body.sesi_id)
         if s["status"] == "batal":
             raise HTTPException(409, "Praktik dibatalkan")
@@ -41,13 +44,13 @@ def prediction(
             version=VERSION,
             v=pack(inputs),
         )
-        result = dict(
-            median=median,
-            lo90=lo,
-            hi90=hi,
-            alasan="Sinyal " + body.penyebab,
-            model_versi=VERSION,
-        )
+        result = {
+            "median": median,
+            "lo90": lo,
+            "hi90": hi,
+            "alasan": "Sinyal " + body.penyebab,
+            "model_versi": VERSION,
+        }
         pid = ops.store_prediction(db, s["id"], VERSION, inputs, result)
         if not existing:
             s.update(
@@ -108,6 +111,8 @@ class Optimization(BaseModel):
 
 
 def solve_arrivals(visits, start, residuals, weight):
+    from ml.model3 import optimize
+
     result = optimize(
         minute(start),
         residuals,
@@ -131,9 +136,9 @@ def solve_arrivals(visits, start, residuals, weight):
 @router.post("/optimize/arrivals")
 def arrivals(
     body: Optimization,
-    user=Depends(staff),
-    run=Depends(command),
-    db=Depends(connection),
+    user=staff_user,
+    run=record_command,
+    db=db_session,
 ):
     def solve():
         before = w.visits(db, body.sesi_id)
@@ -158,13 +163,18 @@ def plan_view(db, sid):
         sid=sid,
     )
     queue = w.visits(db, sid)
-    return latest or dict(
-        id=sid, label=s["dokter"], before=queue, after=queue, constraints=[], reasons=[]
-    )
+    return latest or {
+        "id": sid,
+        "label": s["dokter"],
+        "before": queue,
+        "after": queue,
+        "constraints": [],
+        "reasons": [],
+    }
 
 
 @router.get("/plans/{sid}")
-def plan(sid: str, db=Depends(connection)):
+def plan(sid: str, db=db_session):
     return plan_view(db, sid)
 
 
@@ -175,7 +185,7 @@ def confirmation_needed(width, has_signal, remaining, settings):
 
 
 @router.post("/plans/{sid}/check")
-def check(sid: str, user=Depends(staff), run=Depends(command), db=Depends(connection)):
+def check(sid: str, user=staff_user, run=record_command, db=db_session):
     def evaluate():
         s = w.session(db, sid)
         limits = re.findall(TIME.strip("^$"), s["rentang"])
@@ -201,7 +211,7 @@ def check(sid: str, user=Depends(staff), run=Depends(command), db=Depends(connec
 
 
 @router.post("/plans/{sid}/solve")
-def solve(sid: str, user=Depends(staff), run=Depends(command), db=Depends(connection)):
+def solve(sid: str, user=staff_user, run=record_command, db=db_session):
     def calculate():
         s = w.session(db, sid)
         if s["status"] == "batal":
@@ -216,20 +226,22 @@ def solve(sid: str, user=Depends(staff), run=Depends(command), db=Depends(connec
         if old:
             return old
         before = w.visits(db, sid)
+        from ml.model1 import fit_model1
+
         after = solve_arrivals(
             before,
             s["prediksi_mulai"],
             fit_model1()[2],
             w.config(db)["bobot_menganggur"],
         )
-        result = dict(
-            id=sid,
-            label=s["dokter"],
-            before=before,
-            after=after,
-            constraints=["slot_awal"],
-            reasons=["SAA 300 skenario"],
-        )
+        result = {
+            "id": sid,
+            "label": s["dokter"],
+            "before": before,
+            "after": after,
+            "constraints": ["slot_awal"],
+            "reasons": ["SAA 300 skenario"],
+        }
         pid = ops.store_prediction(
             db, sid, "saa-v1", {"versi": version}, {"median": s["prediksi_mulai"]}
         )
@@ -255,9 +267,9 @@ class Decision(BaseModel):
 def decide(
     sid: str,
     body: Decision,
-    user=Depends(staff),
-    run=Depends(command),
-    db=Depends(connection),
+    user=staff_user,
+    run=record_command,
+    db=db_session,
 ):
     def apply():
         if body.status == "rejected" and not body.note.strip():
@@ -305,12 +317,12 @@ def decide(
 
 
 @router.get("/decisions")
-def decisions(db=Depends(connection)):
+def decisions(db=db_session):
     return rows(db, "SELECT * FROM keputusan_rencana ORDER BY plan_id DESC")
 
 
 @router.get("/plans/{sid}/instructions")
-def instructions(sid: str, db=Depends(connection)):
+def instructions(sid: str, db=db_session):
     return rows(
         db,
         "SELECT i.* FROM instruksi i JOIN rencana_sesi r ON r.id=i.plan_id WHERE r.sesi_id=:sid ORDER BY i.id",
@@ -319,7 +331,7 @@ def instructions(sid: str, db=Depends(connection)):
 
 
 @router.post("/instructions/{iid}/ack")
-def ack(iid: int, user=Depends(staff), run=Depends(command), db=Depends(connection)):
+def ack(iid: int, user=staff_user, run=record_command, db=db_session):
     def confirm():
         ins = rows(db, "SELECT * FROM instruksi WHERE id=:id", id=iid)
         if not ins:

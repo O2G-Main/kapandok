@@ -19,13 +19,13 @@ def fixture_rows():
             ]
         )
         for visit in visits:
-            yield dict(
-                sesi=s["id"],
-                dokter=s["dokter"],
-                jadwal=s["jadwal"],
-                kode=visit["kode_booking"],
-                slot=visit["slot_awal"],
-            )
+            yield {
+                "sesi": s["id"],
+                "dokter": s["dokter"],
+                "jadwal": s["jadwal"],
+                "kode": visit["kode_booking"],
+                "slot": visit["slot_awal"],
+            }
 
 
 def csv_rows():

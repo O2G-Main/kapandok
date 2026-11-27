@@ -1,6 +1,7 @@
-from app.routers.plans import confirmation_needed
-from app.adapters.simrs import read
 from ml.model3 import optimize
+
+from app.adapters.simrs import read
+from app.routers.plans import confirmation_needed
 
 
 def test_thresholds():

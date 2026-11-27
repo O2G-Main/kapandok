@@ -5,13 +5,18 @@ from sqlalchemy import text
 
 from app.adapters.simrs import read
 from app.db import execute, pack, rows
-from app.persistence import admin, command, connection
+from app.persistence import (
+    admin,
+    admin_user,
+    db_session,
+    record_command,
+)
 
 router = APIRouter(dependencies=[Depends(admin)])
 
 
 @router.get("/integrasi")
-def sources(db=Depends(connection)):
+def sources(db=db_session):
     return rows(db, "SELECT * FROM integrasi ORDER BY id")
 
 
@@ -36,7 +41,12 @@ def inspect(db, adapter, sync):
                 "INSERT INTO sumber_resource VALUES (:adapter,:key,:kind,cast(:v as jsonb))"
             ),
             [
-                dict(adapter=adapter, key=r["id"], kind=r["resourceType"], v=pack(r))
+                {
+                    "adapter": adapter,
+                    "key": r["id"],
+                    "kind": r["resourceType"],
+                    "v": pack(r),
+                }
                 for r in resources
             ],
         )
@@ -59,9 +69,7 @@ def inspect(db, adapter, sync):
 
 
 @router.post("/integrasi/{adapter}/test")
-def test(
-    adapter: str, user=Depends(admin), run=Depends(command), db=Depends(connection)
-):
+def test(adapter: str, user=admin_user, run=record_command, db=db_session):
     return run(
         user,
         "source.tested",
@@ -72,9 +80,7 @@ def test(
 
 
 @router.post("/integrasi/{adapter}/sync")
-def sync(
-    adapter: str, user=Depends(admin), run=Depends(command), db=Depends(connection)
-):
+def sync(adapter: str, user=admin_user, run=record_command, db=db_session):
     return run(
         user,
         "source.synced",

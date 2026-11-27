@@ -13,7 +13,17 @@ from app import operations as ops
 from app import workspace as w
 from app.auth import hasher, issue
 from app.db import DAY, execute, minute, pack, rows, scalar
-from app.persistence import admin, command, connection, log_view, simulator, staff
+from app.persistence import (
+    admin,
+    admin_user,
+    db_session,
+    demo_user,
+    log_view,
+    record_command,
+    simulator,
+    staff,
+    staff_user,
+)
 from app.routers.fixtures import WEB_FIXTURE
 from app.seed import populate
 
@@ -29,12 +39,12 @@ def snapshot():
 
 
 @protected.get("/workspace")
-def workspace(db=Depends(connection)):
+def workspace(db=db_session):
     return w.workspace(db)
 
 
 @router.get("/kesiapan")
-def readiness(db=Depends(connection)):
+def readiness(db=db_session):
     return {
         "penyimpanan": "postgres",
         "siap": bool(scalar(db, "SELECT max(id) FROM demo_run")),
@@ -42,7 +52,7 @@ def readiness(db=Depends(connection)):
 
 
 @protected.get("/session")
-def current(user=Depends(staff)):
+def current(user=staff_user):
     return user
 
 
@@ -55,22 +65,22 @@ def roles():
 
 
 @protected.get("/sesi/hari-ini")
-def today(tanggal: date = DAY, db=Depends(connection)):
+def today(tanggal: date = DAY, db=db_session):
     return [w.view(db, s["id"]) for s in w.sessions(db, tanggal)]
 
 
 @protected.get("/sesi/{sid}")
-def detail(sid: str, db=Depends(connection)):
+def detail(sid: str, db=db_session):
     return w.view(db, sid)
 
 
 @router.get("/publik/jadwal")
-def public_schedule(db=Depends(connection)):
+def public_schedule(db=db_session):
     return [w.public_session(s) for s in w.sessions(db)]
 
 
 @demo.get("/demo/dokter/{sid}")
-def doctor_view(sid: str, db=Depends(connection)):
+def doctor_view(sid: str, db=db_session):
     s = w.session(db, sid)
     return {
         "sesi": {**w.public_session(s), "konfirmasi_dokter": s["konfirmasi_dokter"]},
@@ -91,15 +101,26 @@ def doctor_view(sid: str, db=Depends(connection)):
     }
 
 
-@router.get("/kunjungan")
-def patient(kode: str, kunjungan_id: str | None = None, db=Depends(connection)):
+def valid_booking(request: Request, kode: str, db=db_session):
+    if request.app.state.settings.mode == "live" and not scalar(
+        db,
+        """SELECT 1 FROM kunjungan k
+        JOIN sesi_praktik s ON s.id=k.sesi_id WHERE k.kode=:kode AND
+        s.tanggal >= (now() AT TIME ZONE 'Asia/Jakarta')::date""",
+        kode=kode,
+    ):
+        raise HTTPException(404, "Kunjungan tidak ditemukan")
+
+
+@router.get("/kunjungan", dependencies=[Depends(valid_booking)])
+def patient(kode: str, kunjungan_id: str | None = None, db=db_session):
     if kunjungan_id and kode != kunjungan_id:
         raise HTTPException(404, "Kunjungan tidak ditemukan")
     return w.patient(db, kode)
 
 
-@router.get("/kunjungan/{kode}/slot")
-def slots(kode: str, db=Depends(connection)):
+@router.get("/kunjungan/{kode}/slot", dependencies=[Depends(valid_booking)])
+def slots(kode: str, db=db_session):
     w.patient(db, kode)
     return rows(
         db,
@@ -115,10 +136,8 @@ class SlotChoice(BaseModel):
     slot_id: str
 
 
-@router.post("/kunjungan/{kode}/jadwal-ulang")
-def reschedule(
-    kode: str, body: SlotChoice, run=Depends(command), db=Depends(connection)
-):
+@router.post("/kunjungan/{kode}/jadwal-ulang", dependencies=[Depends(valid_booking)])
+def reschedule(kode: str, body: SlotChoice, run=record_command, db=db_session):
     return run(
         {"user": kode, "role": "pasien"},
         "kunjungan.dijadwal_ulang",
@@ -138,9 +157,9 @@ class DoctorReply(BaseModel):
 def doctor_reply(
     sid: str,
     body: DoctorReply,
-    user=Depends(simulator),
-    run=Depends(command),
-    db=Depends(connection),
+    user=demo_user,
+    run=record_command,
+    db=db_session,
 ):
     s = w.session(db, sid)
     return run(
@@ -166,9 +185,9 @@ class PatientReply(BaseModel):
 def reply(
     kode: str,
     body: PatientReply,
-    user=Depends(simulator),
-    run=Depends(command),
-    db=Depends(connection),
+    user=demo_user,
+    run=record_command,
+    db=db_session,
 ):
     return run(
         user,
@@ -180,7 +199,7 @@ def reply(
 
 
 @demo.post("/demo/reset")
-def reset(user=Depends(admin), run=Depends(command), db=Depends(connection)):
+def reset(user=admin_user, run=record_command, db=db_session):
     def restore():
         populate(db, reset=True)
         return {"ok": True}
@@ -189,9 +208,7 @@ def reset(user=Depends(admin), run=Depends(command), db=Depends(connection)):
 
 
 @protected.get("/pesan")
-def messages(
-    sesi_id: str | None = None, status: str | None = None, db=Depends(connection)
-):
+def messages(sesi_id: str | None = None, status: str | None = None, db=db_session):
     return rows(
         db,
         """SELECT p.id,p.sesi_id,p.kode AS kode_booking,p.status AS status_pesan,p.template,p.variabel,p.balasan
@@ -204,17 +221,16 @@ def messages(
 
 
 @protected.get("/tindak-lanjut")
-def followups(db=Depends(connection)):
+def followups(db=db_session):
     return rows(
         db,
-        "SELECT kode AS kode_booking,alasan,status FROM tindak_lanjut WHERE jatuh_tempo<=now() ORDER BY kode",
+        """SELECT t.kode AS kode_booking,t.alasan,t.status,k.sesi_id,k.payload AS kunjungan
+           FROM tindak_lanjut t JOIN kunjungan k ON k.kode=t.kode WHERE t.jatuh_tempo<=now() ORDER BY t.kode""",
     )
 
 
 @protected.post("/tindak-lanjut/{kode}/selesai")
-def finish(
-    kode: str, run=Depends(command), user=Depends(staff), db=Depends(connection)
-):
+def finish(kode: str, run=record_command, user=staff_user, db=db_session):
     def complete():
         found = rows(
             db,
@@ -229,7 +245,7 @@ def finish(
 
 
 @protected.get("/audit")
-def audit(kind: str | None = None, db=Depends(connection)):
+def audit(kind: str | None = None, db=db_session):
     return [
         log_view(r)
         for r in rows(
@@ -241,7 +257,7 @@ def audit(kind: str | None = None, db=Depends(connection)):
 
 
 @management.get("/audit.csv")
-def audit_csv(db=Depends(connection)):
+def audit_csv(db=db_session):
     output = io.StringIO()
     writer = csv.DictWriter(
         output,
@@ -262,9 +278,12 @@ def audit_csv(db=Depends(connection)):
     return Response("\ufeff" + output.getvalue(), media_type="text/csv")
 
 
+event_cursor = Header(None)
+
+
 @router.get("/events")
 async def events(
-    request: Request, after: int | None = None, last_event_id: int | None = Header(None)
+    request: Request, after: int | None = None, last_event_id: int | None = event_cursor
 ):
     # The public stream contains invalidations only. Private projections require their own credentials.
     engine = request.app.state.engine
@@ -298,7 +317,7 @@ async def events(
 
 
 @management.get("/pengaturan")
-def settings(db=Depends(connection)):
+def settings(db=db_session):
     return w.config(db)
 
 
@@ -311,9 +330,9 @@ class ConfigUpdate(BaseModel):
 @management.put("/pengaturan")
 def configure(
     body: ConfigUpdate,
-    user=Depends(admin),
-    run=Depends(command),
-    db=Depends(connection),
+    user=admin_user,
+    run=record_command,
+    db=db_session,
 ):
     def update():
         execute(
@@ -339,9 +358,7 @@ class Account(Credentials):
 
 
 @router.post("/auth/login")
-def login(
-    request: Request, body: Credentials, db=Depends(connection), run=Depends(command)
-):
+def login(request: Request, body: Credentials, db=db_session, run=record_command):
     token = issue(request.app.state.settings, db, body.email, body.password)
     return run(
         {"user": body.email, "role": "pengguna"},
@@ -354,9 +371,7 @@ def login(
 
 
 @management.post("/pengguna")
-def account(
-    body: Account, user=Depends(admin), run=Depends(command), db=Depends(connection)
-):
+def account(body: Account, user=admin_user, run=record_command, db=db_session):
     def add():
         new = rows(
             db,
@@ -389,9 +404,9 @@ class MessageReply(BaseModel):
 def message_reply(
     mid: int,
     body: MessageReply,
-    user=Depends(simulator),
-    db=Depends(connection),
-    run=Depends(command),
+    user=demo_user,
+    db=db_session,
+    run=record_command,
 ):
     def apply():
         found = rows(
@@ -436,9 +451,9 @@ class Receipt(BaseModel):
 def receipt(
     mid: int,
     body: Receipt,
-    user=Depends(simulator),
-    db=Depends(connection),
-    run=Depends(command),
+    user=demo_user,
+    db=db_session,
+    run=record_command,
 ):
     def receive():
         current = rows(
@@ -471,7 +486,7 @@ def receipt(
 
 
 @protected.get("/pasien")
-def patients(q: str = "", db=Depends(connection)):
+def patients(q: str = "", db=db_session):
     return [
         r["payload"] | {"sesi_id": r["sesi_id"]}
         for r in rows(
@@ -487,14 +502,14 @@ def patients(q: str = "", db=Depends(connection)):
 
 
 @management.get("/laporan")
-def report(db=Depends(connection)):
+def report(db=db_session):
     return rows(
         db,
-        """SELECT s.tanggal,count(*) AS kunjungan,round(avg(
-        EXTRACT(epoch FROM (replace(k.payload->>'perkiraan_dipanggil','.',':')::time -
-        replace(k.payload->>'jam_datang','.',':')::time))/60),1) AS rerata_menit_terjadwal
-        FROM sesi_praktik s JOIN kunjungan k ON k.sesi_id=s.id WHERE s.tanggal<:day
-        GROUP BY s.tanggal ORDER BY s.tanggal""",
+        """SELECT s.tanggal,count(*) AS kunjungan, count(*) FILTER(WHERE h.hadir) AS hadir,
+        round(avg(h.waktu_tunggu),1) AS rerata_menit,round(avg(h.waktu_tunggu_awal),1) AS rerata_awal,
+        round(100.0*count(*) FILTER(WHERE h.waktu_tunggu>60)/nullif(count(h.waktu_tunggu),0),1) AS persen_lebih_60
+        FROM sesi_praktik s JOIN kunjungan k ON k.sesi_id=s.id JOIN hasil_kunjungan h ON h.kode=k.kode
+        WHERE s.tanggal<:day GROUP BY s.tanggal ORDER BY s.tanggal DESC""",
         day=DAY,
     )
 
@@ -509,9 +524,9 @@ class ManualDecision(BaseModel):
 def manual(
     sid: str,
     body: ManualDecision,
-    user=Depends(staff),
-    run=Depends(command),
-    db=Depends(connection),
+    user=staff_user,
+    run=record_command,
+    db=db_session,
 ):
     delta = minute(body.jam_baru) - minute(body.prediksi_mulai)
     if abs(delta) > 240:
@@ -530,3 +545,36 @@ def manual(
             manual=True,
         ),
     )
+
+
+@management.get("/pengguna")
+def accounts(db=db_session):
+    return rows(db, "SELECT email,nama,peran,aktif FROM pengguna ORDER BY nama")
+
+
+class EditAccount(BaseModel):
+    nama: str = Field(min_length=1, max_length=160)
+    peran: Literal["admin", "petugas"]
+    aktif: bool
+
+
+@management.put("/pengguna/{email}")
+def edit_account(
+    email: str, body: EditAccount, user=admin_user, run=record_command, db=db_session
+):
+    def update():
+        if email == user["user"] and (not body.aktif or body.peran != "admin"):
+            raise HTTPException(
+                409, "Akun admin yang sedang digunakan harus tetap aktif"
+            )
+        updated = rows(
+            db,
+            "UPDATE pengguna SET nama=:nama,peran=:peran,aktif=:aktif WHERE email=:email RETURNING email,nama,peran,aktif",
+            email=email,
+            **body.model_dump(),
+        )
+        if not updated:
+            raise HTTPException(404, "Pengguna tidak ditemukan")
+        return updated[0]
+
+    return run(user, "pengguna.diubah", "Akun diperbarui", body.model_dump(), update)

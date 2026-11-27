@@ -4,9 +4,8 @@ import asyncio
 import logging
 import re
 
-from app.routers.fixtures import WEB_FIXTURE
-
 from app.db import execute, lock_workspace, minute, pack, rows, scalar
+from app.routers.fixtures import WEB_FIXTURE
 from app.workspace import config
 
 

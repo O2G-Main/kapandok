@@ -12,11 +12,18 @@ def connection(request: Request):
         yield db
 
 
-def staff(request: Request, db=Depends(connection)):
+db_session = Depends(connection, scope="function")
+key_header = Header(None)
+
+
+def staff(request: Request, db=db_session):
     return identity(request, db)
 
 
-def admin(user=Depends(staff)):
+staff_user = Depends(staff)
+
+
+def admin(user=staff_user):
     if user["role"] != "admin":
         raise HTTPException(403, "Halaman khusus admin")
     return user
@@ -29,23 +36,23 @@ def simulator(request: Request):
 
 
 def log_view(row):
-    return dict(
-        id=row["id"],
-        kind=row["kind"],
-        title=row["title"],
-        detail="",
-        note="",
-        by=row["actor"],
-        role=row["role"],
-        at=row["at"].isoformat(),
-        tone="info",
-    )
+    return {
+        "id": row["id"],
+        "kind": row["kind"],
+        "title": row["title"],
+        "detail": "",
+        "note": "",
+        "by": row["actor"],
+        "role": row["role"],
+        "at": row["at"].isoformat(),
+        "tone": "info",
+    }
 
 
 def command(
     request: Request,
-    idempotency_key: UUID | None = Header(None),
-    db=Depends(connection),
+    idempotency_key: UUID | None = key_header,
+    db=db_session,
 ):
     def run(actor, kind, title, body, work, *, remember=True):
         lock_workspace(db)
@@ -53,7 +60,7 @@ def command(
         fingerprint = hashlib.sha256(
             pack([request.url.path, body]).encode()
         ).hexdigest()
-        params = dict(run=run_id, actor=actor["user"], key=idempotency_key)
+        params = {"run": run_id, "actor": actor["user"], "key": idempotency_key}
         if idempotency_key and remember:
             existing = rows(
                 db,
@@ -81,3 +88,8 @@ def command(
         return {"result": result, "log": log_view(row)}
 
     return run
+
+
+admin_user = Depends(admin)
+demo_user = Depends(simulator)
+record_command = Depends(command)

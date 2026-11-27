@@ -11,7 +11,7 @@ from app.db import DAY, clock, execute, lock_workspace, minute, pack, scalar
 from app.routers.fixtures import WEB_FIXTURE
 
 OPERATIONAL = """notifikasi, usulan_aksi, instruksi, keputusan_rencana, rencana_sesi,
-    sumber_resource, slot, tindak_lanjut, pesan, sinyal, prediksi, kunjungan, pasien, sesi_praktik,
+    hasil_kunjungan, sumber_resource, slot, tindak_lanjut, pesan, sinyal, prediksi, kunjungan, pasien, sesi_praktik,
     jadwal_praktik, dokter, poli, integrasi, pengaturan"""
 
 
@@ -22,17 +22,17 @@ def generated_visit(session, prefix, number, rng):
     call = slot + rng.choice([5, 10, 15, 20])
     arrival = max(slot, call - 15)
     digest = blake2s(f"{prefix}/{number}".encode(), digest_size=8).hexdigest().upper()
-    return dict(
-        kode_booking="KD-" + digest,
-        antrean=number,
-        nama=f"Pasien Sintesis {digest[:5]}",
-        jenis=rng.choice(["baru", "kontrol"]),
-        slot_awal=clock(slot),
-        jam_datang=clock(arrival),
-        perkiraan_dipanggil=clock(call),
-        saran_berangkat=clock(arrival - rng.choice([9, 20, 40]) - 15),
-        status_pesan=rng.choice(["hadir", "terkirim", "dibaca", "jadwal_ulang"]),
-    )
+    return {
+        "kode_booking": "KD-" + digest,
+        "antrean": number,
+        "nama": f"Pasien Sintesis {digest[:5]}",
+        "jenis": rng.choice(["baru", "kontrol"]),
+        "slot_awal": clock(slot),
+        "jam_datang": clock(arrival),
+        "perkiraan_dipanggil": clock(call),
+        "saran_berangkat": clock(arrival - rng.choice([9, 20, 40]) - 15),
+        "status_pesan": rng.choice(["hadir", "terkirim", "dibaca", "jadwal_ulang"]),
+    }
 
 
 def populate(db, *, reset=False):
@@ -98,14 +98,14 @@ def populate(db, *, reset=False):
                 ]
             )
             params = [
-                dict(
-                    kode=v["kode_booking"],
-                    nama=v["nama"],
-                    no=v["antrean"],
-                    sid=sid,
-                    status=v["status_pesan"],
-                    payload=pack(v),
-                )
+                {
+                    "kode": v["kode_booking"],
+                    "nama": v["nama"],
+                    "no": v["antrean"],
+                    "sid": sid,
+                    "status": v["status_pesan"],
+                    "payload": pack(v),
+                }
                 for v in visits
             ]
             db.execute(
@@ -118,18 +118,50 @@ def populate(db, *, reset=False):
                 ),
                 params,
             )
-            if offset > 0:
-                execute(
-                    db,
-                    """INSERT INTO slot SELECT :sid || '-' || n,:sid,jam,NULL FROM
-                  (SELECT 1 AS n, :jam AS jam UNION ALL SELECT 2,:jam2 UNION ALL SELECT 3,:jam3) s""",
-                    sid=sid,
-                    jam=clock(scheduled + 5),
-                    jam2=clock(scheduled + 15),
-                    jam3=clock(scheduled + 25),
+            if offset < 0:
+                outcomes = []
+                for v in visits:
+                    attended = rng.random() >= 0.15
+                    variation = rng.randint(-4, 25)
+                    actual = minute(v["perkiraan_dipanggil"]) + variation
+                    outcomes.append(
+                        {
+                            "kode": v["kode_booking"],
+                            "hadir": attended,
+                            "tunggu": max(0, actual - minute(v["jam_datang"]))
+                            if attended
+                            else None,
+                            "awal": max(0, actual - minute(v["slot_awal"]))
+                            if attended
+                            else None,
+                        }
+                    )
+                db.execute(
+                    text(
+                        "INSERT INTO hasil_kunjungan VALUES(:kode,:hadir,:tunggu,:awal)"
+                    ),
+                    outcomes,
                 )
+            if offset > 0:
+                occupied = {v["slot_awal"] for v in visits}
+                vacant = [
+                    clock(t)
+                    for t in range(scheduled + 5, minute(session["jadwal"][-5:]), 5)
+                    if clock(t) not in occupied
+                ]
+                for index, jam in enumerate(vacant[:3], 1):
+                    execute(
+                        db,
+                        "INSERT INTO slot VALUES (:id,:sid,:jam,NULL)",
+                        id=f"{sid}-{index}",
+                        sid=sid,
+                        jam=jam,
+                    )
                 continue
-            result = dict(median=session["prediksi_mulai"], rentang=session["rentang"])
+            result = {
+                "median": session["prediksi_mulai"],
+                "rentang": session["rentang"],
+            }
             pid = scalar(
                 db,
                 """INSERT INTO prediksi(sesi_id,model_versi,masukan,hasil)

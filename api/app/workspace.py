@@ -119,16 +119,16 @@ def workspace(db):
                     for r in reversed(log)
                 ],
             },
-            "ringkasan_pesan_rina": dict(
-                terkirim_total=len(visits_rina),
-                sudah_dibaca_total=sum(
+            "ringkasan_pesan_rina": {
+                "terkirim_total": len(visits_rina),
+                "sudah_dibaca_total": sum(
                     counts[s] for s in ["hadir", "dibaca", "jadwal_ulang"]
                 ),
-                konfirmasi_hadir=counts["hadir"],
-                minta_jadwal_ulang=counts["jadwal_ulang"],
-                dibaca_belum_membalas=counts["dibaca"],
-                belum_dibaca=counts["terkirim"],
-            ),
+                "konfirmasi_hadir": counts["hadir"],
+                "minta_jadwal_ulang": counts["jadwal_ulang"],
+                "dibaca_belum_membalas": counts["dibaca"],
+                "belum_dibaca": counts["terkirim"],
+            },
         },
         "log": log,
     }

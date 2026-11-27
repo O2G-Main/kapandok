@@ -6,7 +6,12 @@ from pydantic import BaseModel, Field
 from app import operations as ops
 from app import workspace as w
 from app.db import execute, pack, rows, scalar
-from app.persistence import command, connection, staff
+from app.persistence import (
+    db_session,
+    record_command,
+    staff,
+    staff_user,
+)
 
 router = APIRouter(prefix="/asisten", dependencies=[Depends(staff)])
 
@@ -18,9 +23,7 @@ class Proposal(BaseModel):
 
 
 @router.post("/usulan")
-def propose(
-    body: Proposal, user=Depends(staff), run=Depends(command), db=Depends(connection)
-):
+def propose(body: Proposal, user=staff_user, run=record_command, db=db_session):
     def prepare():
         if len(set(body.kode)) != len(body.kode) or (
             body.jenis == "jadwal_ulang" and (len(body.kode) != 1 or not body.slot_id)
@@ -48,9 +51,7 @@ def propose(
 
 
 @router.post("/usulan/{pid}/konfirmasi")
-def confirm(
-    pid: int, user=Depends(staff), run=Depends(command), db=Depends(connection)
-):
+def confirm(pid: int, user=staff_user, run=record_command, db=db_session):
     def apply():
         found = rows(
             db,
@@ -95,7 +96,7 @@ def confirm(
 
 
 @router.post("/usulan/{pid}/batal")
-def undo(pid: int, user=Depends(staff), run=Depends(command), db=Depends(connection)):
+def undo(pid: int, user=staff_user, run=record_command, db=db_session):
     def cancel():
         found = rows(
             db,
@@ -124,11 +125,42 @@ def undo(pid: int, user=Depends(staff), run=Depends(command), db=Depends(connect
                 id=data["slot_id"],
                 code=v["kode_booking"],
             )
-            current.pop("slot_pengganti")
-            current.pop("jam_pengganti")
-            current["status_pesan"] = v["status_pesan"]
-            ops.save_visit(db, current)
+            ops.move_visit(db, v, data["sebelum"][0]["sesi"]["id"])
+            if v["status_pesan"] in ("terkirim", "jadwal_ulang"):
+                ops.follow_up(
+                    db,
+                    v["kode_booking"],
+                    "belum_dibaca"
+                    if v["status_pesan"] == "terkirim"
+                    else "jadwal_ulang",
+                )
         execute(db, "UPDATE usulan_aksi SET status='dibatalkan' WHERE id=:id", id=pid)
         return {"id": pid, "status": "dibatalkan"}
 
     return run(user, "usulan.dibatalkan", "Usulan dibatalkan", {}, cancel)
+
+
+@router.get("/cari")
+def search(q: str, db=db_session):
+    return rows(
+        db,
+        """SELECT k.kode AS kode_booking,k.payload->>'nama' AS nama,k.antrean,s.payload->>'dokter' AS dokter
+       FROM kunjungan k JOIN sesi_praktik s ON s.id=k.sesi_id WHERE s.tanggal='2026-11-09'
+       AND strpos(lower((k.payload->>'nama') || ' ' || k.kode),lower(:q))>0 ORDER BY k.kode LIMIT 5""",
+        q=q,
+    )
+
+
+@router.get("/sesi/{sid}/rekap")
+def recap(sid: str, db=db_session):
+    s = w.session(db, sid)
+    return {
+        "dokter": s["dokter"],
+        "prediksi_mulai": s["prediksi_mulai"],
+        "pasien": s["pasien"],
+        "status": rows(
+            db,
+            "SELECT payload->>'status_pesan' AS status_pesan,count(*) AS jumlah FROM kunjungan WHERE sesi_id=:sid GROUP BY 1 ORDER BY 1",
+            sid=sid,
+        ),
+    }

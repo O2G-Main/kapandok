@@ -1,9 +1,9 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import create_engine
-from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import Settings
 from app.errors import install_error_handlers
@@ -72,10 +72,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.include_router(meta_router(settings), prefix="/api/v1")
     if engine is not None:
-        from app.routers.database import demo, management, protected, router
-        from app.routers.plans import router as plans
-        from app.routers.integration import router as integration
         from app.routers.assistant import router as assistant
+        from app.routers.database import demo, management, protected, router
+        from app.routers.integration import router as integration
+        from app.routers.plans import router as plans
 
         for routes in (router, protected, management, plans, integration, assistant):
             app.include_router(routes, prefix="/api/v1")

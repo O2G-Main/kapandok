@@ -7,7 +7,12 @@ from app.workspace import config, now, session, visits
 
 
 def store_prediction(db, sid, version, inputs, result):
-    params = dict(sid=sid, version=version, inputs=pack(inputs), result=pack(result))
+    params = {
+        "sid": sid,
+        "version": version,
+        "inputs": pack(inputs),
+        "result": pack(result),
+    }
     pid = scalar(
         db,
         """INSERT INTO prediksi(sesi_id,model_versi,masukan,hasil)
@@ -137,10 +142,30 @@ def patient_reply(db, code, button, message_id=None):
     return v
 
 
+def move_visit(db, visit, sid):
+    code = visit["kode_booking"]
+    previous = scalar(db, "SELECT sesi_id FROM kunjungan WHERE kode=:code", code=code)
+    execute(
+        db,
+        "UPDATE kunjungan SET sesi_id=:sid, antrean=:no, payload=cast(:v as jsonb) WHERE kode=:code",
+        sid=sid,
+        no=visit["antrean"],
+        v=pack(visit),
+        code=code,
+    )
+    for key in (previous, sid):
+        execute(
+            db,
+            """UPDATE sesi_praktik SET versi=versi+1,payload=jsonb_set(payload,'{pasien}',
+            to_jsonb((SELECT count(*) FROM kunjungan WHERE sesi_id=:key))) WHERE id=:key""",
+            key=key,
+        )
+
+
 def reserve(db, code, slot_id):
     matches = rows(
         db,
-        """SELECT s.id,s.jam,s.dipesan_oleh FROM slot s JOIN sesi_praktik tujuan ON tujuan.id=s.sesi_id
+        """SELECT s.id,s.jam,s.dipesan_oleh,s.sesi_id FROM slot s JOIN sesi_praktik tujuan ON tujuan.id=s.sesi_id
         JOIN kunjungan k ON k.kode=:code JOIN sesi_praktik asal ON asal.id=k.sesi_id
         WHERE s.id=:slot AND asal.jadwal_id=tujuan.jadwal_id AND tujuan.tanggal>asal.tanggal FOR UPDATE OF s""",
         code=code,
@@ -157,8 +182,22 @@ def reserve(db, code, slot_id):
         db, "UPDATE slot SET dipesan_oleh=:code WHERE id=:slot", code=code, slot=slot_id
     )
     visit = patient_reply(db, code, "jadwal_ulang")
-    visit.update(slot_pengganti=slot_id, jam_pengganti=slot["jam"])
-    save_visit(db, visit)
+    travel = minute(visit["jam_datang"]) - minute(visit["saran_berangkat"])
+    number = scalar(
+        db,
+        "SELECT coalesce(max(antrean),0)+1 FROM kunjungan WHERE sesi_id=:sid",
+        sid=slot["sesi_id"],
+    )
+    visit.update(
+        slot_pengganti=slot_id,
+        jam_pengganti=slot["jam"],
+        antrean=number,
+        slot_awal=slot["jam"],
+        jam_datang=slot["jam"],
+        saran_berangkat=clock(minute(slot["jam"]) - travel),
+        perkiraan_dipanggil=clock(minute(slot["jam"]) + 15),
+    )
+    move_visit(db, visit, slot["sesi_id"])
     execute(db, "UPDATE tindak_lanjut SET status='selesai' WHERE kode=:code", code=code)
     enqueue(
         db,
