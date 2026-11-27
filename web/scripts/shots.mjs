@@ -77,7 +77,7 @@ try {
   await burger.click(); await page.getByRole('button', { name: 'Tutup menu', exact: true }).click(); assert.equal(await burger.getAttribute('aria-expanded'), 'false');
   await burger.click(); await page.locator('#mobile-sidebar').getByRole('link', { name: 'Laporan', exact: true }).click(); await page.waitForURL('**/admin/laporan'); assert.equal(await page.getByRole('button', { name: 'Buka menu' }).getAttribute('aria-expanded'), 'false');
   checks.push('Drawer: focus trap, Escape, scrim, close button, navigation, focus restoration');
-  await open('/app', 1440); await page.getByRole('combobox', { name: 'Filter poli' }).selectOption('Mata'); assert.equal(await page.locator('#perhatian .session-row').count(), 0); assert.ok(await page.getByText('Tidak ada sesi yang memerlukan perhatian di poli ini.').isVisible());
+  await open('/app', 1440); await page.getByRole('combobox', { name: 'Filter poli', exact: true }).click(); await page.getByRole('option', { name: 'Mata', exact: true }).click(); assert.equal(await page.locator('#perhatian .session-row').count(), 0); assert.ok(await page.getByText('Tidak ada sesi yang memerlukan perhatian di poli ini.').isVisible());
   await page.getByRole('textbox', { name: 'Cari pasien atau kode booking' }).fill('Sri'); await page.getByRole('textbox', { name: 'Cari pasien atau kode booking' }).press('Enter'); await page.waitForURL('**?q=Sri'); assert.equal(await page.locator('tbody tr').count(), 1);
   await open('/app/sesi/s-pd-rina', 1440); await page.getByRole('button', { name: 'Belum dibaca', exact: true }).click(); assert.equal(await page.locator('tbody tr').count(), 5);
   await page.getByRole('button', { name: 'Hadir', exact: true }).click(); assert.equal(await page.locator('tbody tr').count(), 12);
@@ -133,7 +133,7 @@ try {
   assert.equal(await page.locator('.history-row').count(), 5);
   checks.push('History: date filter and empty state recovery');
   await open('/admin/demo', 1440);
-  await page.getByLabel('Kecepatan', { exact: true }).selectOption('4');
+  await page.getByRole('combobox', { name: 'Kecepatan', exact: true }).click(); await page.getByRole('option', { name: '4×', exact: true }).click();
   await page.getByRole('button', { name: 'Mulai demo', exact: true }).click();
   await page.waitForFunction(() => document.querySelector('.demo-current small')?.textContent !== 'Peristiwa 1 dari 6');
   await page.getByRole('button', { name: 'Jeda', exact: true }).click();
@@ -149,7 +149,7 @@ try {
   await page.locator('.desktop-sidebar').getByRole('link', { name: 'Jadwal publik', exact: true }).click();
   await page.waitForURL('**/jadwal');
   assert.ok(await page.locator('.public-page').evaluate(n => n.getBoundingClientRect().width) > 1000);
-  await page.getByRole('combobox', { name: 'Filter poli publik' }).selectOption('Mata');
+  await page.getByRole('combobox', { name: 'Filter poli publik', exact: true }).click(); await page.getByRole('option', { name: 'Mata', exact: true }).click();
   assert.equal(await page.locator('.public-doctor').count(), 1);
   await page.getByRole('textbox', { name: 'Cari poli atau nama dokter' }).fill('Rina');
   assert.equal(await page.locator('.public-doctor').count(), 0);

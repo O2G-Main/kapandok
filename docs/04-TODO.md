@@ -151,3 +151,5 @@ Dashboard `/app/dashboard` ditambahkan sesuai permintaan pengguna. Sidebar klik 
 - M1 fixture lokal tersedia. GET §8.1 menggunakan snake_case dan frontend mode API membaca snapshot utuh dari FastAPI. PostgreSQL, tulis, autentikasi JWT dan event perubahan masuk M2.
 
 - Penyempurnaan sidebar demo: menu bercabang untuk Ruang kerja dan Admin, dengan rute aktif dan navigasi keyboard pada desktop serta drawer.
+
+- Dropdown pemilihan frontend memakai GlideSelect untuk filter poli petugas/publik, periode laporan, kecepatan demo, serta bidang poli dan peran pada formulir admin.

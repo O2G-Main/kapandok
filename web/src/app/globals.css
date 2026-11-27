@@ -509,3 +509,38 @@ body { font-family: var(--font-onest), ui-sans-serif, sans-serif; }
   .branched-menu details[open] .branch-items { animation: branch-draw 400ms ease both; }
 }
 @keyframes branch-draw { from { opacity: 0; } to { opacity: 1; } }
+
+.glide-select { position: relative; min-width: 0; }
+.glide-trigger {
+  display: flex; align-items: center; gap: var(--spacing-sm);
+  width: 100%; min-height: 44px; padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-sm); background: var(--color-surface-alt);
+  color: var(--color-on-surface); text-align: left;
+}
+.glide-trigger > span { flex: 1; }
+.glide-trigger > svg:last-child { margin-inline-start: auto; }
+.glide-menu {
+  position: absolute; z-index: 20; top: calc(100% + var(--spacing-xs)); inset-inline-start: 0;
+  width: max-content; min-width: 100%; max-width: min(18rem, 85vw);
+  padding: var(--spacing-xs); border: 1px solid var(--color-outline);
+  border-radius: var(--radius-sm); background: var(--color-surface);
+  box-shadow: 0 6px 16px -4px rgba(37,37,39,.12);
+}
+.glide-menu[hidden] { display: none; }
+.glide-option {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--spacing-sm); min-height: 44px; padding: var(--spacing-sm);
+  border-radius: var(--radius-xs); cursor: pointer;
+}
+.glide-option[data-highlighted=true] { background: var(--color-primary-soft); }
+.glide-option[aria-selected=true] { color: var(--color-on-primary-soft); }
+.demo-speed { display: flex; align-items: center; gap: var(--spacing-sm); }
+.management-detail-field > .glide-select { margin-block: var(--spacing-xs); }
+.public-filter .glide-select { flex: 1; }
+.report-heading .glide-menu { inset-inline: auto 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .glide-menu { animation: glide-pop 180ms ease-out; }
+  .glide-option, .glide-trigger > svg:last-child { transition: background-color 220ms ease, rotate 220ms ease; }
+  .glide-trigger[aria-expanded=true] > svg:last-child { rotate: 180deg; }
+}
+@keyframes glide-pop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
