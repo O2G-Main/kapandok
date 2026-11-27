@@ -12,13 +12,17 @@ function shifted(time: string, minutes: number) {
 
 export function updateDoctorSession(previous: Snapshot, session: Sesi, action: string, delay: number, time: string): Snapshot {
   const status = action === 'Batal praktik' ? action : 'Dikonfirmasi dokter';
+  const previousStart = previous.sesi.find(s => s.id === session.id)?.prediksi_mulai;
+  const note = delay && previousStart
+    ? `Jam mulai diubah dari ${previousStart} menjadi ${shifted(previousStart, delay)} WIB.`
+    : status;
   return {
       ...previous,
       sesi: previous.sesi.map(s => s.id !== session.id ? s : {
         ...s, prediksi_mulai: shifted(s.prediksi_mulai, delay), konfirmasi_dokter: status + ' · ' + time,
         status: action === 'Batal praktik' ? 'batal' : s.status === 'menunggu_konfirmasi' ? 'terlambat_terkonfirmasi' : s.status,
       }),
-      administrasi: {...previous.administrasi, timeline: [...previous.administrasi.timeline, {jam:time, judul:session.dokter + ': ' + action, catatan:status}]},
+      administrasi: {...previous.administrasi, timeline: [...previous.administrasi.timeline, {jam:time, judul:session.dokter + ': ' + action, catatan:note}]},
       antrean_rina: session.id !== 's-pd-rina' || !delay ? previous.antrean_rina : previous.antrean_rina.map(p => ({
         ...p, jam_datang: shifted(p.jam_datang, delay), perkiraan_dipanggil: shifted(p.perkiraan_dipanggil, delay),
         saran_berangkat: shifted(p.saran_berangkat, delay),

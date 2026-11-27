@@ -622,12 +622,49 @@ body { font-family: var(--font-jakarta), ui-sans-serif, sans-serif; }
 .visit-phone { text-align: center; }
 .visit-phone .phone-frame { text-align: left; }
 .phone-view-switch { margin: var(--spacing-md) auto; }
-.doctor-summary, .doctor-disclosure { padding-block: var(--spacing-md); }
-.doctor-summary > * + *, .doctor-disclosure p { margin-top: var(--spacing-sm); }
-.doctor-summary h2 strong { display: block; font-size: var(--text-display-time); color: var(--color-primary); }
-.doctor-disclosure { border-top: 1px solid var(--color-outline); }
+.phone-screen:has(> .doctor-portal) { background: var(--color-neutral); }
+.doctor-portal { display: grid; gap: var(--spacing-md); }
+.doctor-portal section { min-width: 0; }
+.doctor-portal h2 { font-size: var(--text-title); font-weight: 650; }
+.doctor-summary, .doctor-first, .doctor-disclosure {
+  padding: var(--spacing-md); border-radius: var(--radius-md); background: var(--color-surface);
+}
+.doctor-summary { background: var(--color-primary-soft); color: var(--color-inverse); }
+.doctor-eyebrow, .doctor-result { display: flex; align-items: center; gap: var(--spacing-sm); }
+.doctor-eyebrow { color: var(--color-on-primary-soft); font-size: var(--text-caption); font-weight: 600; }
+.phone-screen .doctor-summary h1 { margin-block: var(--spacing-sm) var(--spacing-xs); font-size: var(--text-headline-md); line-height: 1.25; }
+.doctor-meta, .doctor-result { font-size: var(--text-caption); }
+.doctor-verdict { margin-top: var(--spacing-md); border-top: 1px solid var(--color-outline); padding-top: var(--spacing-sm); }
+.doctor-start { color: var(--color-on-primary-soft); font-size: var(--text-display-time); font-weight: 600; line-height: 1.15; letter-spacing: var(--tracking-display-time); }
+.doctor-start small { color: inherit; font-size: var(--text-body-sm); letter-spacing: normal; }
+.doctor-result { margin-top: var(--spacing-sm); }
+.doctor-summary .wa-actions { display: grid; gap: var(--spacing-xs); margin-top: var(--spacing-sm); }
+.doctor-summary .wa-actions button {
+  min-height: 44px; border: 0; border-radius: var(--radius-sm); background: var(--color-surface);
+  color: var(--color-on-primary-soft); font-size: var(--text-body-sm);
+}
+.doctor-summary .wa-actions > button:first-child { background: var(--color-primary); color: var(--color-on-primary); }
+.doctor-summary .wa-actions > div { display: flex; gap: var(--spacing-xs); }
+.doctor-first { border-inline-start: var(--spacing-xs) solid var(--color-primary); }
+.doctor-patient { display: flex; gap: var(--spacing-sm); align-items: center; }
+.doctor-first .doctor-patient { margin-block: var(--spacing-sm); }
+.doctor-number {
+  display: grid; place-items: center; min-width: var(--spacing-xl); height: var(--spacing-xl);
+  background: var(--color-secondary); color: var(--color-on-surface-muted); border-radius: var(--radius-sm); font-weight: 600;
+}
+.doctor-first .doctor-number { background: var(--color-primary-soft); color: var(--color-on-primary-soft); }
+.doctor-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.doctor-name strong, .doctor-name small, .doctor-call strong { display: block; }
+.doctor-first .doctor-name strong { font-size: var(--text-headline-md); }
+.doctor-times { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-sm); border-top: 1px solid var(--color-outline); padding-top: var(--spacing-sm); }
+.doctor-times dt { font-size: var(--text-caption); color: var(--color-on-surface-muted); }
+.doctor-times dd { font-weight: 600; }
+.doctor-times div:first-child dd { color: var(--color-on-primary-soft); }
+.doctor-queue { display: grid; gap: var(--spacing-xs); margin-top: var(--spacing-sm); }
+.doctor-queue li { padding: var(--spacing-sm); background: var(--color-surface); border-radius: var(--radius-sm); }
+.doctor-call { max-width: 9ch; text-align: end; line-height: 1.3; }
 .doctor-disclosure summary { cursor: pointer; font-weight: 600; }
-.doctor-disclosure li { display: flex; justify-content: space-between; padding-block: var(--spacing-xs); }
+.doctor-disclosure p { margin-top: var(--spacing-sm); }
 
 .workspace-tabs .button { margin-inline-start: auto; gap: var(--spacing-sm); }
 @media(max-width: 480px) {
