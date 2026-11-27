@@ -9,13 +9,13 @@
   "example": {
     "latitude": -7.57,
     "longitude": 110.75,
-    "label": "Rumah simulasi di Solo"
+    "label": "Rumah contoh di Solo"
   },
   "parkingMinutes": 10,
   "roadBufferMinutes": 5,
   "savedPatientAddress": {
     "bookingCode": "KD-4812",
-    "label": "Alamat rumah simulasi, area Solo",
+    "label": "Alamat rumah contoh, area Solo",
     "latitude": -7.57,
     "longitude": 110.75
   }

@@ -31,18 +31,16 @@ try {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   for (const base of [mock, api]) {
     await page.goto(base);
-    await page.getByRole('link', { name: 'Buka sesi hari ini' }).click();
-    await page.getByRole('button', { name: 'Ubah jam mulai' }).click();
-    await page.getByLabel('Jam mulai', { exact: true }).fill('10:25');
-    await page.getByRole('button', { name: 'Simpan' }).click();
-    await page.goBack();
-    await page.getByText('10.25', { exact: true }).first().waitFor();
+    assert.equal(await page.locator('.tr-time').innerText(), '10.15');
+    await page.getByRole('button', {name:'Ubah jam mulai'}).click();
+    await page.getByRole('button', {name:'+15 menit',exact:true}).click();
+    await page.getByText('10.30', {exact:true}).first().waitFor();
     await page.getByRole('link', { name: 'Masuk ruang kerja' }).click();
     await page.getByRole('button', { name: /^Petugas poli/ }).click();
     await page.waitForURL('**/app/dashboard');
-    await page.getByText('10.25', { exact: true }).first().waitFor();
+    await page.getByText('10.30', { exact: true }).first().waitFor();
     await page.getByRole('link', { name: /Pantau sesi dr/ }).click();
-    assert.equal(await page.locator('.session-head .display-time').innerText(), '10.25');
+    assert.equal(await page.locator('.session-head .display-time').innerText(), '10.30');
   }
   assert.deepEqual(errors, []);
 } finally {

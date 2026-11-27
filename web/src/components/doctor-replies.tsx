@@ -1,0 +1,35 @@
+'use client';
+import { useState } from 'react';
+import { useWorkspace } from '@/lib/api/resource';
+import { menit } from '@/lib/format';
+import type { Sesi } from '@/lib/types';
+
+function shifted(time: string, minutes: number) {
+  const n = (menit(time) + minutes) % 1440;
+  return [Math.floor(n / 60), n % 60].map(part => String(part).padStart(2, '0')).join('.');
+}
+
+export function DoctorReplies({ session, onReply }: { session: Sesi; onReply?: (message: string) => void }) {
+  const { apply } = useWorkspace();
+  const [editing, setEditing] = useState(false);
+  function respond(action: string, delay = 0) {
+    apply(session.dokter + ': ' + action, previous => ({
+      ...previous,
+      sesi: previous.sesi.map(s => s.id !== session.id ? s : {
+        ...s, prediksi_mulai: shifted(s.prediksi_mulai, delay), konfirmasi_dokter: action,
+        status: action === 'Batal praktik' ? 'batal' : s.status === 'menunggu_konfirmasi' ? 'terlambat_terkonfirmasi' : s.status,
+      }),
+      antrean_rina: session.id !== 's-pd-rina' || !delay ? previous.antrean_rina : previous.antrean_rina.map(p => ({
+        ...p, jam_datang: shifted(p.jam_datang, delay), perkiraan_dipanggil: shifted(p.perkiraan_dipanggil, delay),
+        saran_berangkat: shifted(p.saran_berangkat, delay),
+      })),
+    }));
+    setEditing(false);
+    onReply?.(action);
+  }
+  if (session.status === 'batal') return <p>Praktik dibatalkan.</p>;
+  return <div className="wa-actions"><button onClick={() => respond('Sesuai prediksi')}>Sesuai prediksi</button>
+    <button aria-expanded={editing} onClick={() => setEditing(!editing)}>Ubah jam mulai</button>
+    {editing && <div>{[15,30,60].map(n => <button key={n} onClick={() => respond('Mulai ' + shifted(session.prediksi_mulai,n), n)}>+{n} menit</button>)}</div>}
+    <button onClick={() => respond('Batal praktik')}>Batal praktik</button></div>;
+}
