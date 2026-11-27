@@ -11,3 +11,9 @@ web/.browser-tmp/
 __pycache__/
 
 *.egg-info/
+
+# Materi produksi video dan tangkapan layar lokal
+/promo-kapandok-*/
+/demo-maskot-kapandok/
+/.impeccable/review/
+/Lampiran_SS_web/

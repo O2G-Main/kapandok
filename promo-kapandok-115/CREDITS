@@ -1,8 +1,0 @@
-KapanDok · Jam datang Ibu Sri
-Produk, identitas visual, data fixture dan adegan: proyek KapanDok, tim Hadi Sudah Membaik. Antarmuka film dibangun ulang dari komponen dan fixture proyek. Rekaman cadangan memakai aplikasi di localhost.
-Gaya Mascot Screencast dan renderer: Lemo-Opuscar, revisi 439b98a. https://github.com/lemomo-ai/lemo-opuscar
-Font: Plus Jakarta Sans, Jakarta Sans Project Authors. SIL Open Font License 1.1, terlampir di OFL.txt. https://github.com/tokotype/PlusJakartaSans
-Logo: aset KapanDok (web/src/app/icon.svg). Maskot, gerak kamera dan Foley pratinjau dibuat di kode untuk KapanDok. Musik instrumental dihasilkan oleh synthesizer proyek, diadaptasi dari komposisi demo-maskot-kapandok.
-Suara untuk ekspor ini: lihat audio/SOURCE. Untuk versi lokal, model Piper Indonesia news_tts-medium dijalankan lewat sherpa-onnx. Kartu model dan keterangan dataset: https://huggingface.co/rhasspy/piper-voices/blob/main/id/id_ID/news_tts/medium/MODEL_CARD
-Penyedia untuk master yang dipesan: ElevenLabs, Bilqis – Soft Indonesian Teacher dan Eleven Text to Sound v2. Atribusi ini hanya berlaku bila audio/SOURCE menyatakan ElevenLabs.
-WhatsApp adalah merek pemiliknya. Percakapan ditampilkan dengan data contoh KapanDok.

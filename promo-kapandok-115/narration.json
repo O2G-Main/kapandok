@@ -1,9 +1,0 @@
-[
-  [0,10,"KapanDok memberi setiap pasien jam datang yang pas, saat jadwal dokter berubah."],
-  [10,25,"Ini layar petugas. dr. Rina Setyaningsih, Poli Penyakit Dalam, jadwal 09.00 sampai 13.00. Operasi molor, sistem memprediksi mulai 10.15."],
-  [25,45,"Dokter cukup satu ketukan di WhatsApp. Tidak perlu menelepon petugas."],
-  [45,70,"Pasien menerima jam datang pribadi. Saran berangkat 10.51, perkiraan dipanggil 11.30. Pasien balas Hadir atau Jadwal ulang."],
-  [70,90,"Petugas melihat siapa yang sudah membaca dan membalas, tanpa menelepon satu per satu."],
-  [90,105,"Kalau dokter batal, pasien langsung ditawari slot pengganti."],
-  [105,115,"Pada simulasi, rerata tunggu turun dari 35,5 menjadi 16,8 menit. Semua angka ini data simulasi. Terima kasih."]
-]
