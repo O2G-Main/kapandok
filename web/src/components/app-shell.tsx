@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { Sidebar, SidebarBody, SidebarLink } from '@/components/ui/sidebar';
 import { BranchedMenu } from '@/components/ui/branched-menu';
+import { LobbyLink } from './lobby-link';
 import { SourceView } from './source-view';
 import { AssistantSheet } from './assistant-sheet';
 import { LogoSymbol, LogoWordmark } from '@/components/logo';
@@ -21,7 +22,7 @@ const sections = [
 
 export function AppShell({ children, role }: { role: string; children: React.ReactNode }) {
   const data = useSnapshot();
-  const pathname = usePathname();
+  const pathname = usePathname() ?? '';
   const router = useRouter();
   const admin = role === 'admin';
   const { total } = useFollowUpQueue();
@@ -87,6 +88,7 @@ export function AppShell({ children, role }: { role: string; children: React.Rea
         <main id="konten">
           {section && <nav className="workspace-tabs" aria-label={section.label}>
             {section.pages.map(page => <Link key={page.href} href={page.href} aria-current={pathname === page.href ? 'page' : undefined}>{page.label}</Link>)}
+            {pathname === '/app' && <LobbyLink />}
           </nav>}
           <SourceView>{children}</SourceView>
         </main>

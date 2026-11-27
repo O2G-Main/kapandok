@@ -13,7 +13,9 @@
     "data:sync": "node scripts/sync-data.mjs",
     "test:parity": "node scripts/check-fixture-parity.mjs",
     "test:workspace": "node scripts/check-workspace.mjs",
-    "test:chat-footer": "node scripts/check-chat-footer.mjs"
+    "test:chat-footer": "node scripts/check-chat-footer.mjs",
+    "test:phone-demo": "node scripts/check-phone-demo.mjs",
+    "test:lobby": "node scripts/check-lobby.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.3.1",

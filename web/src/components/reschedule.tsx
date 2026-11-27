@@ -1,5 +1,6 @@
 'use client';
 
+import { useSnapshot } from '@/lib/api/resource';
 import { useVisitChanges } from '@/lib/visit-changes';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -7,11 +8,11 @@ import { Button } from '@/components/ui/button';
 
 type Slot = { id: string; hari: string; jam: string };
 
-export function Reschedule({ code, currentTime, slots }: {
+export function Reschedule({ code, slots }: {
   code: string;
-  currentTime: string;
   slots: Slot[];
 }) {
+  const currentTime = useSnapshot().antrean_rina.find(p => p.kode_booking === code)?.jam_datang;
   const { changes, schedule } = useVisitChanges();
   const [message, setMessage] = useState('');
   const [selected, setSelected] = useState('');

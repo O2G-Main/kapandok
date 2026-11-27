@@ -188,3 +188,5 @@ Ruang kerja petugas dan admin kini memakai menu Sesi praktik, Pasien, dan Tindak
 Filter poli dan status pada Sesi praktik kini terbuka di atas kartu, dengan opsi di dalam viewport pada ponsel. Scrollbar visual disembunyikan di seluruh web. Pemeriksaan browser pada lebar 390 dan 1.306 px mencakup sepuluh opsi filter dan gulir halaman lewat Page Down.
 
 Halaman masuk menyediakan POV WhatsApp dan portal HP dokter/pasien. Portal dokter mengelompokkan keputusan, antrean, dan riwayat. Uji browser mencakup perubahan jam, waktu perjalanan, pembatalan dan pilihan slot pengganti.
+
+Dari Cek jadwal dokter atau Sesi praktik, **Buka layar lobi** membuka papan jadwal poli di tab tersendiri. Layar menampilkan jam praktik, dokter, status dan jumlah pasien terjadwal. Perubahan dari tab sumber diteruskan selama sesi browser. Saat koneksi ke tab itu terputus, papan mempertahankan jadwal terakhir. Untuk menguji kedua mode lokal, jalankan `cd web && pnpm test:phone-demo && pnpm test:lobby`. Panggilan nomor antrean dan pembaruan antarperangkat memerlukan data operasional backend.

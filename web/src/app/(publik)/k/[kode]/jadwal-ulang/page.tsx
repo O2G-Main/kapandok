@@ -11,5 +11,5 @@ export default async function Page({ params }: { params: Promise<{ kode: string 
   const patient = data.antrean_rina.find(item => item.kode_booking === kode);
   if (!patient) notFound();
 
-  return <PhoneFrame><Reschedule code={kode} currentTime={patient.jam_datang} slots={data.asisten.analisis.slot} /></PhoneFrame>;
+  return <PhoneFrame><Reschedule code={kode} slots={data.asisten.analisis.slot} /></PhoneFrame>;
 }

@@ -1,17 +1,18 @@
 'use client';
+import { LobbyLink } from './lobby-link';
 import { useSessionField } from '@/lib/api/resource';
 import { usePathname } from 'next/navigation';
 import { NumberTicker } from './ui/number-ticker';
 import type { previewVisits } from '@/lib/import-visits';
 
 export function SourceView({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? '';
   const [source] = useSessionField('source', 'Data sintesis');
   const [rows] = useSessionField<ReturnType<typeof previewVisits>>('csv-rows', []);
   if (source === 'Data sintesis') return children;
   if (pathname === '/jadwal') {
     const sessions = source === 'CSV' ? [...new Set(rows.map(row => row.session))] : [];
-    return <section className="panel"><h1>Jadwal dokter</h1>{sessions.length ? <ul>{sessions.map(s => <li key={s}>{s}</li>)}</ul> : <p>Belum ada jadwal tersedia.</p>}</section>;
+    return <section className="panel"><h1>Jadwal dokter</h1><LobbyLink />{sessions.length ? <ul>{sessions.map(s => <li key={s}>{s}</li>)}</ul> : <p>Belum ada jadwal tersedia.</p>}</section>;
   }
   if (['/dokter/', '/jadwal/', '/k/'].some(prefix => pathname.startsWith(prefix))) return <section className="panel"><h1>Jadwal pribadi</h1><p>Belum ada jadwal pribadi dari sumber aktif.</p></section>;
   const pages: Record<string, [string, string]> = {

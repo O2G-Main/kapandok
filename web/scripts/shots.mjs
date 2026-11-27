@@ -221,7 +221,10 @@ try {
   assert.match(await page.locator('.workflow-phone .wa-thread').innerText(), /10\.51/);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open('/', 375);
-  assert.equal(await page.locator('.work-story article.step-spread').count(), 6);
+  // The responsive layout expands the server-rendered chapter after hydration.
+  const mobileChapters = page.locator('.work-story article.step-spread');
+  await mobileChapters.nth(5).waitFor();
+  assert.equal(await mobileChapters.count(), 6);
   const menu = page.getByRole('button', { name: 'Menu beranda' });
   await menu.click();
   const mobileDemo = page.getByRole('navigation', { name: 'Navigasi beranda' }).getByRole('link', { name: 'Alur kunjungan', exact: true });
