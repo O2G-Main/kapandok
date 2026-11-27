@@ -1,15 +1,24 @@
 'use client';
+
+import * as Sheet from '@radix-ui/react-dialog';
 import { motion, useReducedMotion } from 'motion/react';
-import { useRef } from 'react';
 import { MessageSquareText, X } from 'lucide-react';
 import { Assistant } from './assistant';
 
 export function AssistantSheet() {
   const reduced = useReducedMotion();
-  const dialog = useRef<HTMLDialogElement>(null);
-  return <><motion.button whileTap={reduced ? undefined : {scale:0.94}} whileHover={reduced ? undefined : {scale:1.05}} className="assistant-trigger" aria-label="Buka asisten petugas" onClick={() => dialog.current?.showModal()}><MessageSquareText /></motion.button>
-    <dialog ref={dialog} className="assistant-sheet" aria-label="Asisten petugas">
-      <header><h2>Asisten petugas</h2><button aria-label="Tutup asisten" onClick={() => dialog.current?.close()}><X /></button></header>
-      <Assistant />
-    </dialog></>;
+  return <Sheet.Root>
+    <Sheet.Trigger asChild>
+      <motion.button whileTap={reduced ? undefined : { scale: 0.94 }}
+        whileHover={reduced ? undefined : { scale: 1.05 }}
+        className="assistant-trigger" aria-label="Buka asisten petugas"><MessageSquareText /></motion.button>
+    </Sheet.Trigger>
+    <Sheet.Portal>
+      <Sheet.Overlay className="sheet-overlay" />
+      <Sheet.Content className="assistant-sheet" aria-describedby={undefined}>
+        <header><Sheet.Title>Asisten petugas</Sheet.Title><Sheet.Close aria-label="Tutup asisten"><X /></Sheet.Close></header>
+        <Assistant />
+      </Sheet.Content>
+    </Sheet.Portal>
+  </Sheet.Root>;
 }

@@ -69,7 +69,7 @@ export function NumberTicker({
       )}
       {...props}
     >
-      {reduce ? value : startValue}
+      {Intl.NumberFormat("id-ID", { minimumFractionDigits: decimalPlaces, maximumFractionDigits: decimalPlaces }).format(value)}
     </span>
   )
 }

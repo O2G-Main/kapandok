@@ -1,4 +1,5 @@
 'use client';
+import type { previewVisits } from '@/lib/import-visits';
 import { useVisitChanges } from '@/lib/visit-changes';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
@@ -19,12 +20,14 @@ function Asisten({ jam, jejak, children }: { jam: string; jejak: string; childre
 export function Assistant() {
   const { changes, schedule, cancel } = useVisitChanges();
   const { data, apply } = useWorkspace();
-  const [resend, setResend] = useState<{ codes: string[]; expires: number } | null>(null);
+  const [source] = useSessionField('source', 'Data sintesis');
+  const [imported] = useSessionField<ReturnType<typeof previewVisits>>('csv-rows', []);
+  const [resend, setResend] = useSessionField<{ codes: string[]; expires: number } | null>('assistant-resend', null);
   const [outbox, setOutbox] = useSessionField<{ code: string; release: number }[]>('assistant-outbox', []);
-  const [expires, setExpires] = useState(0);
-  const [turns, setTurns] = useState<{ text: string; kind: 'rekap' | 'analisis' | 'konfirmasi' | 'lain'; note?: string }[]>([]);
+  const [expires, setExpires] = useSessionField('assistant-expires', 0);
+  const [turns, setTurns] = useSessionField<{ text: string; kind: 'rekap' | 'analisis' | 'konfirmasi' | 'lain'; note?: string }[]>('assistant-turns', []);
   const [busy, setBusy] = useState(false);
-  const [proposal, setProposal] = useState(false);
+  const [proposal, setProposal] = useSessionField('assistant-proposal', false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const { asisten, antrean_rina: antrean, ringkasan_pesan_rina: ringkasan } = data;
@@ -48,6 +51,27 @@ export function Assistant() {
       timer.current = undefined;
       setBusy(false);
       const normalized = text.toLowerCase().trim();
+      if (source !== 'Data sintesis') {
+        const rows = source === 'CSV' ? imported : [];
+        let note: string;
+        if (normalized.startsWith('cari pasien ')) {
+          const query = normalized.slice('cari pasien '.length);
+          note = rows.filter(r => (r.name + ' ' + r.code).toLowerCase().includes(query))
+            .slice(0, 5).map(r => r.name + ' · ' + r.code).join(' / ') || 'Pasien tidak ditemukan.';
+        } else if (normalized.startsWith('ringkas sesi ')) {
+          const query = normalized.slice('ringkas sesi '.length);
+          const count = rows.filter(r => r.session.toLowerCase().includes(query)).length;
+          note = count ? count + ' kunjungan tercatat.' : 'Sesi tidak ditemukan.';
+        } else if (normalized.includes('rekap')) {
+          note = rows.length + ' kunjungan pada sumber aktif.';
+        } else {
+          note = 'Sumber aktif belum memiliki informasi pesan atau slot pengganti.';
+        }
+        setProposal(false);
+        setResend(null);
+        setTurns(previous => [...previous, { text, kind: 'lain', note }]);
+        return;
+      }
       const kind = normalized === asisten.rekap.permintaan.toLowerCase() || normalized === '/rekap' ? 'rekap'
         : normalized === asisten.analisis.permintaan.toLowerCase() || normalized === '/jadwal-ulang' ? 'analisis'
         : 'lain';
@@ -128,7 +152,7 @@ export function Assistant() {
           </ol>
           </li>)}
         </ol>
-        {proposal && <div className="chips" aria-label="Tinjau usulan">
+        {source === 'Data sintesis' && proposal && <div className="chips" aria-label="Tinjau usulan">
           <button className="chip" type="button" disabled={busy} onClick={() => {
             setProposal(false);
             const ok = Date.now() < expires && schedule(nur.kode_booking, slotUsulan);
@@ -140,11 +164,11 @@ export function Assistant() {
           }}>Konfirmasi usulan</button>
           <button className="chip" type="button" disabled={busy} onClick={() => setProposal(false)}>Tutup usulan</button>
         </div>}
-        {changes[nur.kode_booking] && <button type="button" className="chip" onClick={()=>{
+        {source === 'Data sintesis' && changes[nur.kode_booking] && <button type="button" className="chip" onClick={()=>{
           const ok = cancel(nur.kode_booking);
           setTurns(old=>[...old,{text:'Batalkan perubahan',kind:'konfirmasi',note:ok?'Jadwal awal dipulihkan.':'Waktu pembatalan sudah berakhir.'}]);
         }}>Batalkan jadwal ulang</button>}
-        {resend && <button type="button" className="button primary" disabled={busy} onClick={()=>{
+        {source === 'Data sintesis' && resend && <button type="button" className="button primary" disabled={busy} onClick={()=>{
           const ok = Date.now() < resend.expires;
           if (ok) {
             const release = Date.now()+300_000;
@@ -155,7 +179,10 @@ export function Assistant() {
           setResend(null);
         }}>Konfirmasi kirim ulang ({resend.codes.length})</button>}
         {outbox.map((item,i)=><button key={item.code+'-'+i} className="chip" onClick={()=>{
-          if (Date.now()>=item.release) return;
+          if (Date.now() >= item.release) {
+            setTurns(old => [...old, {text: 'Batalkan pesan', kind: 'konfirmasi', note: 'Waktu pembatalan sudah berakhir.'}]);
+            return;
+          }
           setOutbox(old=>old.filter(x=>x!==item));
           apply('Kirim ulang dibatalkan untuk '+item.code,prev=>prev);
         }}>Batalkan pesan {item.code}</button>)}

@@ -54,7 +54,7 @@ Skenarionya: Senin, 9 November 2026, snapshot pukul 08.50. **Angka-angka ini dip
 
 **Ibu Sri Wahyuni**
 - Antrean 12, kode `KD-4812`.
-- Slot awal 10.50, jam datang 11.15, perkiraan dipanggil **11.30**, saran berangkat **10.45**.
+- Slot awal 10.50, jam datang 11.15, perkiraan dipanggil **11.30**, saran berangkat **10.51**.
 - Status: Hadir.
 
 **Sesi dokter lain**

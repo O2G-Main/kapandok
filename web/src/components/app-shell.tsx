@@ -7,14 +7,17 @@ import { BranchedMenu } from '@/components/ui/branched-menu';
 import { SourceView } from './source-view';
 import { AssistantSheet } from './assistant-sheet';
 import { LogoSymbol, LogoWordmark } from '@/components/logo';
-import { useSnapshot } from '@/lib/api/resource';
+import { useSessionField, useSnapshot } from '@/lib/api/resource';
 export function AppShell({ children, role }: { role: string; children: React.ReactNode }) {
   const data = useSnapshot();
   const pathname = usePathname(); const router = useRouter(); const admin = role === 'admin';
+  const [done] = useSessionField<string[]>('followup-done', []);
+  const [source] = useSessionField('source', 'Data sintesis');
+  const pending = source === 'Data sintesis' ? data.antrean_rina.filter(p => p.status_pesan === 'jadwal_ulang' && !done.includes(p.kode_booking)).length : 0;
   const nav = [
     { label: 'Dashboard', href: '/app/dashboard', icon: LayoutDashboard },
     { label: 'Hari ini', href: '/app', icon: Clock3 },
-    { label: 'Tindak lanjut', href: '/app/tindak-lanjut', icon: CircleAlert, badge: data.ringkasan_pesan_rina.minta_jadwal_ulang },
+    { label: 'Tindak lanjut', href: '/app/tindak-lanjut', icon: CircleAlert, badge: pending },
     { label: 'Pasien', href: '/app/pasien', icon: Users },
     { label: 'Riwayat', href: '/app/riwayat', icon: History },
     { label: 'Laporan', href: '/admin/laporan', icon: BarChart3 },

@@ -97,7 +97,7 @@
 1. **Header** sama seperti P1.
 2. **Sapaan:** "Ibu Sri Wahyuni" + "Kode KD-4812".
 3. **Blok utama:**
-   - "Saran berangkat" + **"10.45"** (`display-time`).
+   - "Saran berangkat" + **"10.51"** (`display-time`).
    - Di bawahnya "Perkiraan dipanggil 11.30 · Nomor antrean 12".
 4. **Detail** (daftar definisi):
    - Dokter: dr. Rina Setyaningsih, Sp.PD.

@@ -16,9 +16,9 @@ export function DoctorForm({ id }: { id?: string }) {
       const nama = String(fields.get('nama')).trim(), poli = String(fields.get('poli')).trim();
       if (!nama || !poli) return;
       const key = id ?? crypto.randomUUID();
-      const item = { id: key, nama, detail: poli, aktif: doctor?.aktif ?? true };
+      const item = { id: key, nama, detail: poli, aktif: fields.get('aktif') === 'on' };
       setRecords(old => doctor ? old.map(r => r.id === key ? item : r) : [...old, item]);
       apply(`Data dokter diperbarui: ${nama}`, prev => ({ ...prev, sesi: prev.sesi.map(s => s.id === key ? { ...s, dokter: nama, poli } : s) }));
       router.push('/admin/dokter');
-    }}><label>Nama dokter<input required name="nama" defaultValue={doctor?.nama} /></label><label>Poli<input required name="poli" defaultValue={doctor?.detail} /></label><Button>Simpan</Button></form></section>;
+    }}><label>Nama dokter<input required name="nama" defaultValue={doctor?.nama} /></label><label>Poli<input required name="poli" defaultValue={doctor?.detail} /></label><label className="check-field"><input type="checkbox" name="aktif" defaultChecked={doctor?.aktif ?? true} />Aktif</label><Button>Simpan</Button></form></section>;
 }

@@ -188,7 +188,7 @@ Satu aksen hijau pinus untuk aksi; warna status hanya untuk status sesi dan pesa
 **Plus Jakarta Sans** (dirancang di Indonesia), dimuat lewat `next/font/google` sehingga di-host sendiri saat build, dengan fallback `ui-sans-serif, system-ui, sans-serif`. Satu keluarga font untuk semua; hierarki lewat ukuran, ketebalan, dan warna.
 
 - **Semua jam dan angka memakai `font-variant-numeric: tabular-nums`** supaya kolom jam rata.
-- **display-time (40px):** hanya untuk jam terpenting di layar, mis. "10.15" (mulai praktik) di P11 dan "10.45" (saran berangkat) di P4.
+- **display-time (40px):** hanya untuk jam terpenting di layar, mis. "10.15" (mulai praktik) di P11 dan "10.51" (saran berangkat) di P4.
 - **Headline:** judul halaman (`headline-lg`) dan judul panel (`headline-md`).
 - **Body:** paragraf 16px; teks pendukung 14px `on-surface-muted`.
 - **Label caps:** hanya untuk header kolom tabel; tidak pernah di atas judul.
@@ -238,7 +238,7 @@ Satu aksen hijau pinus untuk aksi; warna status hanya untuk status sesi dan pesa
   - Aksi utama "Kirim ulang ke 5 pasien yang belum membaca". Aksi sekunder di ⋯: ubah jam mulai, batalkan praktik.
   - Tabel 22 pasien: no, nama, jenis, slot awal, jam datang, perkiraan dipanggil, status pesan. Baris 12 Ibu Sri Wahyuni: 10.50 → 11.15, dipanggil 11.30, Hadir.
 - **P1 Cek jadwal (390px):** daftar 5 dokter hari ini dengan perkiraan mulai; Bedah tampil "Praktik dibatalkan". Kolom cari poli. Tautan "Punya kode booking?".
-- **P4 Jam datang `KD-4812` (390px):** "Saran berangkat 10.45" (display-time), "Perkiraan dipanggil 11.30", antrean 12, dr. Rina Setyaningsih, Sp.PD, Poli Penyakit Dalam. Status "Kehadiran tercatat" (sudah menekan Hadir di WA). Aksi sekunder "Jadwal ulang". Teks "Diperbarui 08.44".
+- **P4 Jam datang `KD-4812` (390px):** "Saran berangkat 10.51" (display-time), "Perkiraan dipanggil 11.30", antrean 12, dr. Rina Setyaningsih, Sp.PD, Poli Penyakit Dalam. Status "Kehadiran tercatat" (sudah menekan Hadir di WA). Aksi sekunder "Jadwal ulang". Teks "Diperbarui 08.44".
 - **P15 Laporan:** periode "Simulasi 300 sesi". Angka: rerata tunggu 35,5 → 16,8 menit; > 60 menit 20,2% → 4,6%; cakupan interval 93,4%; MAE 16,0 menit. Grafik batang 4 strategi (A, B1, B2, C) dengan warna dari palet, plus catatan "Data simulasi (sintetis), bukan data rumah sakit".
 
 ## Elevation & Depth

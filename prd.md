@@ -95,7 +95,7 @@ H1–H3 belum terbukti per 27 Nov. Debrief klinik 6 Nov belum ada pada catatan C
 4. Kirim jam datang, perkiraan dipanggil, saran berangkat, dan tombol Hadir / Jadwal ulang. Saat batal, tawarkan slot pengganti.
 5. Petugas memantau terkirim/dibaca/hadir/jadwal ulang dan menangani pasien yang belum merespons.
 
-Seed Senin 9 Nov 2026 pukul 08.50: dr. Rina Setyaningsih, Sp.PD, Penyakit Dalam, jadwal 09.00–13.00, 22 pasien. Prediksi 10.15, rentang 10.05–10.30, konfirmasi 08.41. Ibu Sri Wahyuni, antrean 12, KD-4812, berangkat 10.45, dipanggil 11.30. dr. Agus tampil “Batal”.
+Seed Senin 9 Nov 2026 pukul 08.50: dr. Rina Setyaningsih, Sp.PD, Penyakit Dalam, jadwal 09.00–13.00, 22 pasien. Prediksi 10.15, rentang 10.05–10.30, konfirmasi 08.41. Ibu Sri Wahyuni, antrean 12, KD-4812, berangkat 10.51, dipanggil 11.30. dr. Agus tampil “Batal”.
 
 ## 5. Keputusan arsitektur 27 Nov 2026 (Q1–Q5, Lucky)
 

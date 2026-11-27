@@ -6,7 +6,11 @@ import Stepper, { Step } from './ui/Stepper';
 import { Button } from './ui/button';
 import { GlideSelect } from './ui/glide-select';
 
-export function IntegrationConsole({ status }: { status: string }) {
+type ConnectorStatus = { status: string; last_sync: string | null };
+export function IntegrationConsole({ initial, check }: { initial: ConnectorStatus; check: () => Promise<ConnectorStatus> }) {
+  const [connector, setConnector] = useState(initial);
+  const [checking, setChecking] = useState(false);
+  const [errors, setErrors] = useSessionField<string[]>('connector-errors', []);
   const { data, apply } = useWorkspace();
   const [source, setSource] = useSessionField('source', 'Data sintesis');
   const [preview, setPreview] = useState<ReturnType<typeof previewVisits>>([]);
@@ -21,7 +25,7 @@ export function IntegrationConsole({ status }: { status: string }) {
   const generation = useRef(0);
   const accepted = preview.filter(r => !r.errors.length);
   return <div className="bento">
-    <section className="panel span12"><h2>Sumber data saat ini</h2><p>{source} · Sinkron terakhir {sync || 'belum tersedia'}</p>
+    <section className="panel span12"><h2>Sumber data saat ini</h2><p>{source} · Sinkron terakhir {(source === 'CSV' && sync) || 'belum tersedia'}</p>
       <p>{source === 'CSV' ? counts.sessions : source === 'Data sintesis' ? data.sesi.length : 0} sesi · {source === 'CSV' ? counts.visits : source === 'Data sintesis' ? data.sesi.reduce((n,s)=>n+s.pasien,0) : 0} pasien</p>
       <a href="#impor" className="button secondary">Ganti sumber</a></section>
     <section className="panel span12" id="impor"><h2>Upload CSV</h2><p>Gunakan data sintesis. Pratinjau hanya berlaku di browser ini.</p>
@@ -53,7 +57,24 @@ export function IntegrationConsole({ status }: { status: string }) {
       {stage > 1 && <Button variant="secondary" onClick={()=>{setStage(1);setPreview([]);setNotice('');}}>Pilih file lain</Button>}
       <p role="status">{notice}</p></section>
     <section className="panel span6"><h2>Sambung SIMRS</h2><GlideSelect ariaLabel="Adapter SIMRS" value={adapter} onChange={setAdapter} options={['FHIR','REST'].map(value=>({value,label:value}))} />
-      <p>Status {status} · Sinkron terakhir belum tersedia</p><Button onClick={()=>setConnection(`Adapter ${adapter} belum terhubung. Endpoint uji koneksi belum tersedia.`)}>Uji koneksi</Button><p role="status">{connection}</p></section>
-    <section className="panel span6"><h2>Data sintesis</h2><p>Demo · Angka dampak dan akurasi berasal dari data sintesis.</p><label><input type="checkbox" checked={source==='Data sintesis'} onChange={e=>{setSource(e.target.checked?'Data sintesis':counts.visits?'CSV':'Belum dipilih');setSync('');}} /> Aktifkan seed</label></section>
+      <p>Status {connector.status} · Sinkron terakhir {connector.last_sync || 'belum tersedia'}</p>
+      <Button disabled={checking} onClick={async () => {
+        setChecking(true);
+        try {
+          const result = await check();
+          setConnector(result);
+          const message = result.status === 'API tidak tersedia' ? 'Status API tidak dapat dibaca.' :
+            `Status adapter ${adapter} berhasil dibaca. Pengujian koneksi ke SIMRS menunggu konektor rumah sakit.`;
+          setConnection(message);
+          if (result.status === 'API tidak tersedia') setErrors(old => [message, ...old].slice(0, 10));
+        } catch {
+          setConnection('Pemeriksaan status gagal.');
+          setErrors(old => ['Pemeriksaan status gagal.', ...old].slice(0, 10));
+        } finally {
+          setChecking(false);
+        }
+      }}>{checking ? 'Memeriksa…' : 'Uji koneksi'}</Button>
+      <p role="status">{connection}</p><details><summary>Log galat</summary>{errors.length ? <ul>{errors.map((error,i)=><li key={i}>{error}</li>)}</ul> : <p>Belum ada galat tercatat.</p>}</details></section>
+    <section className="panel span6"><h2>Data sintesis</h2><p>Demo · Angka dampak dan akurasi berasal dari data sintesis.</p><label><input type="checkbox" checked={source==='Data sintesis'} onChange={e=>{setSource(e.target.checked?'Data sintesis':counts.visits?'CSV':'Belum dipilih');}} /> Aktifkan seed</label></section>
   </div>;
 }

@@ -301,7 +301,7 @@ Satu warna utama (biru), lapisan abu kebiruan, dan status pastel.
 **Plus Jakarta Sans** (dirancang di Indonesia), lewat `next/font/google`. Fallback: `ui-sans-serif, system-ui, sans-serif`.
 
 - **Judul halaman** (`display-title`): judul utama tegas; konteks tanggal bila ada memakai teks pendukung kecil di atasnya. Dashboard memakai judul langsung dan deskripsi di bawah. Ukuran dan bobot resmi mengikuti frontmatter.
-- **display-time** (44px/600): satu jam terpenting per layar, warna `primary`. Contoh: "10.15" di P10/P11, "10.45" di P4.
+- **display-time** (44px/600): satu jam terpenting per layar, warna `primary`. Contoh: "10.15" di P10/P11, "10.51" di P4.
 - **metric** (30px/600): angka utama panel lain.
 - **title** (15px/500): judul panel (implementasi memakai bobot 600), diawali penanda kotak 6px radius 3px dengan warna bermakna (biru = data/AI, kuning = perlu perhatian, hijau = normal).
 - **caption** (12px/500, minimal): satuan dan keterangan di samping angka.

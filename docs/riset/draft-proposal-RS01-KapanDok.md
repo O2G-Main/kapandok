@@ -50,7 +50,7 @@ Pengguna utama adalah pasien rawat jalan, dokter, dan petugas poliklinik RS AR F
 **Cara kerja.**
 1. **Prediksi jam mulai praktik (Lapis 1, otomatis).** Model membaca sinyal operasional dari SIMRS: status dan durasi berjalan operasi dokter di kamar operasi, sisa daftar visite rawat inap, serta riwayat ketepatan waktu dokter per hari dan jam. Keluaran berupa estimasi jam mulai beserta rentang keyakinan (mis. "10.15, rentang 10.05-10.30").
 2. **Konfirmasi satu sentuhan (Lapis 3, hanya bila perlu).** Jika menjelang jam praktik tidak ada sinyal yang cukup, dokter menerima notifikasi berisi pilihan *Tepat waktu / +15 / +30 / +60 / Batal*. Notifikasi dibatasi agar tidak menimbulkan kelelahan notifikasi (*alert fatigue*) [14].
-3. **Notifikasi personal ke pasien.** Estimasi jam mulai digabung dengan nomor antrean dan estimasi durasi konsultasi menjadi waktu panggil per pasien, dikirim via WhatsApp: "Dokter diperkirakan mulai 10.15, Anda dipanggil sekitar 11.30, disarankan berangkat 10.45."
+3. **Notifikasi personal ke pasien.** Estimasi jam mulai digabung dengan nomor antrean dan estimasi durasi konsultasi menjadi waktu panggil per pasien, dikirim via WhatsApp: "Dokter diperkirakan mulai 10.15, Anda dipanggil sekitar 11.30, disarankan berangkat 10.51."
 4. **Realokasi slot otomatis.** Bila praktik batal atau slot kosong, sistem menawarkan alternatif (dokter lain di poli yang sama atau slot terdekat) dan menawarkan slot kosong ke daftar tunggu dengan urutan prioritas: urgensi kontrol, lama penundaan, dan riwayat penundaan.
 
 **Rancangan sistem.** [gambar arsitektur di lampiran]

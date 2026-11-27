@@ -1,6 +1,18 @@
 import { getIntegrations } from '@/lib/api/client';
+import { currentRole } from '@/lib/role';
 import { IntegrationConsole } from '@/components/integration-console';
-export default async function Page() {
+
+async function readStatus() {
+  'use server';
+  if (await currentRole() !== 'admin') throw new Error('Halaman ini khusus admin.');
   const sources = await getIntegrations();
-  return <><h1>Integrasi</h1><IntegrationConsole status={sources ? 'Belum terhubung' : 'API tidak tersedia'} /></>;
+  const simrs = sources?.find(source => source.id === 'simrs');
+  return {
+    status: !sources ? 'API tidak tersedia' : !simrs || simrs.status === 'fixture' ? 'Belum terhubung' : simrs.status,
+    last_sync: simrs?.last_sync ?? null,
+  };
+}
+
+export default async function Page() {
+  return <><h1>Integrasi</h1><IntegrationConsole initial={await readStatus()} check={readStatus} /></>;
 }
