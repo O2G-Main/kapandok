@@ -200,3 +200,7 @@ Di beranda, langkah konfirmasi dokter, keberangkatan, dan portal pasien pada bag
 Ketiga ilustrasi Cara kerja kini memakai bingkai HP. Langkah konfirmasi dan keberangkatan memperlihatkan percakapan WhatsApp berurutan. Langkah portal memperlihatkan identitas kunjungan, rute contoh, dan saran berangkat di layar pasien. Ketiganya diputar otomatis saat digulir.
 
 Topbar beranda dan halaman publik menyediakan satu tombol **Masuk** ke pilihan peran. Pasien dapat membuka formulir kode booking lewat **Cek jam datang saya** di halaman jadwal.
+
+[Promo Mascot Screencast 1080p](../promo-kapandok-115/promo-kapandok.mp4) dan [rekaman layar cadangan 720p](../promo-kapandok-115/cadangan-kapandok.mp4) tersedia untuk pemutaran lokal. Keduanya 115 detik. Versi ini memakai narasi Indonesia dan Foley lokal sementara. Master audio ElevenLabs masih menunggu akses generasi. Treatment, poster, SRT dan sumber render ada di folder film.
+
+[Revisi visual 1080p](../promo-kapandok-118/promo-gambar.mp4) dan [rekaman layar cadangan 720p](../promo-kapandok-118/cadangan-gambar.mp4) tersedia, masing-masing 118 detik. Cerita kembali ke Ibu Sri dan ditutup dengan slogan resmi. [Naskah](../promo-kapandok-118/TREATMENT.md) dan [SRT pratinjau](../promo-kapandok-118/takarir/pratinjau.srt) siap ditinjau. Kedua ekspor masih tanpa audio. Master dengan Finn dan Foley ElevenLabs tertunda karena antrean generasi gratis sibuk.
