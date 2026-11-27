@@ -164,3 +164,5 @@ Dashboard `/app/dashboard` ditambahkan sesuai permintaan pengguna. Sidebar klik 
 Mode demo dan Asisten halaman penuh dihentikan. Pemilihan peran berada di /masuk dan asisten dibuka lewat tombol ruang kerja. Aksi lokal berlaku selama sesi frontend. Autentikasi dan penyimpanan server mengikuti M2.
 
 Verifikasi lokal Q1–Q12: 19 tes unit, paritas delapan rute mock/API dan 66 pemeriksaan browser lulus. Perubahan jam di layar dokter ikut terlihat pada beranda, dashboard, dan detail sesi. Impor CSV dan pembatalan pesan diuji dalam sesi browser. Pengujian koneksi rumah sakit, kirim pesan eksternal, audit permanen, dan pemulihan sandi melalui server tetap menunggu M2.
+
+Landing memakai komposisi Teal Treasury dengan ringkasan sesi, antrean, aktivitas, dan tautan pasien. Referensi gerak diperiksa menggunakan Reanimate lokal.
