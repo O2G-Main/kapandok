@@ -7,4 +7,6 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     mode: Literal["demo", "live"] = "demo"
-    frontend_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
+    database_url: str | None = None
+    auth_secret: str | None = None
+    frontend_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:3001", "http://127.0.0.1:3001"]

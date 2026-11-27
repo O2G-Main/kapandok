@@ -8,3 +8,5 @@ web/.browser-tmp/
 
 .venv/
 __pycache__/
+
+*.egg-info/
