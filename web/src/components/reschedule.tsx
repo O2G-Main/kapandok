@@ -1,6 +1,7 @@
 'use client';
 
-import { useSnapshot } from '@/lib/api/resource';
+import { persistent } from '@/lib/api/demo';
+import { useWorkspace, useSnapshot } from '@/lib/api/resource';
 import { useVisitChanges } from '@/lib/visit-changes';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -12,6 +13,7 @@ export function Reschedule({ code, slots }: {
   code: string;
   slots: Slot[];
 }) {
+  const { commit } = useWorkspace();
   const currentTime = useSnapshot().antrean_rina.find(p => p.kode_booking === code)?.jam_datang;
   const { changes, schedule } = useVisitChanges();
   const [message, setMessage] = useState('');
@@ -37,7 +39,7 @@ export function Reschedule({ code, slots }: {
       {slots.length === 0 && <p>Belum ada slot pengganti.</p>}
       <Button type="submit" disabled={!selected}>Tinjau pilihan</Button>
       <div role="status">{message}</div>
-      {preview && <Button type="button" onClick={()=>{const ok=schedule(code,preview);setMessage(ok?'Pilihan jadwal disimpan dalam sesi ini.':'Slot sudah terisi. Pilih jadwal lain.');setPreview(undefined);setSelected('');}}>Konfirmasi {preview.hari}, {preview.jam}</Button>}
+      {preview && <Button type="button" onClick={async ()=>{const ok=persistent ? await commit('/kunjungan/'+code+'/jadwal-ulang',{slot_id:preview.id}) : schedule(code,preview);setMessage(ok?'Pilihan jadwal disimpan dalam sesi ini.':'Slot sudah terisi. Pilih jadwal lain.');setPreview(undefined);setSelected('');}}>Konfirmasi {preview.hari}, {preview.jam}</Button>}
       <Button asChild variant="secondary"><Link href={`/k/${code}`}>Kembali ke jam datang</Link></Button>
     </form>
   </section>;

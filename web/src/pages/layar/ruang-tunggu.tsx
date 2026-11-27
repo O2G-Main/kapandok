@@ -5,6 +5,8 @@ import { Plus_Jakarta_Sans } from 'next/font/google';
 import { useEffect, useState } from 'react';
 import { Maximize, Minimize } from 'lucide-react';
 import { LogoSymbol } from '@/components/logo';
+import { persistent, readApi, subscribe } from '@/lib/api/demo';
+import type { Sesi } from '@/lib/types';
 import { getSnapshot } from '@/lib/api/client';
 import { lobbySchedule, type LobbyMessage, type LobbySchedule } from '@/lib/lobby';
 import styles from '@/styles/lobby.module.css';
@@ -15,13 +17,18 @@ type Props = { initial: LobbySchedule | null; paired: boolean };
 // Isolate this public document from the workspace provider and its private snapshot.
 export const getServerSideProps: GetServerSideProps<Props> = async ({ query, res }) => {
   res.setHeader('Cache-Control', 'private, no-store');
-  const paired = query.berpasangan === '1';
+  const paired = !persistent && query.berpasangan === '1';
   try {
-    return { props: { initial: paired ? null : lobbySchedule(await getSnapshot()), paired } };
+    return { props: { initial: persistent ? await readBoard() : paired ? null : lobbySchedule(await getSnapshot()), paired } };
   } catch {
     return { props: { initial: null, paired } };
   }
 };
+
+async function readBoard() {
+  const sessions = await readApi<Sesi[]>('/publik/jadwal');
+  return lobbySchedule({sesi:sessions,rumah_sakit:'RS AR Fachrudin UMS',administrasi:{tanggal:'2026-11-09'},snapshot:new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})});
+}
 
 export default function WaitingRoom({ initial, paired }: Props) {
   const [board, setBoard] = useState(initial);
@@ -48,6 +55,16 @@ export default function WaitingRoom({ initial, paired }: Props) {
     };
   }, []);
   useEffect(() => {
+    if (persistent) {
+      let version = 0;
+      const refresh = async () => {
+        const turn = ++version;
+        try { const latest=await readBoard(); if(turn===version){setBoard(latest);setOnline(true);} }
+        catch { if(turn===version)setOnline(false); }
+      };
+      const close = subscribe(() => void refresh());
+      return () => { ++version; close(); };
+    }
     if (!paired) {
       const refresh = setInterval(() => {
         if (navigator.onLine) void Router.replace(Router.asPath, undefined, { scroll: false })

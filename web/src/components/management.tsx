@@ -1,11 +1,13 @@
 'use client';
+import { persistent } from '@/lib/api/demo';
+import type { Sesi } from '@/lib/types';
 import { HistoryDatePicker } from './history-date-picker';
 import { GlideSelect } from '@/components/ui/glide-select';
 
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { ArrowUpRight, Check, Pencil, RotateCcw, Plus, Search, X } from 'lucide-react';
-import { useSessionField, useWorkspace, useSnapshot } from '@/lib/api/resource';
+import { useSessionField, useWorkspace, useSnapshot, useApiResource } from '@/lib/api/resource';
 import { Button } from '@/components/ui/button';
 import { Panel, StatusBadge } from '@/components/shared';
 
@@ -59,16 +61,18 @@ export function PracticeSchedule() {
 }
 
 export function Settings() {
-  const { data, apply } = useWorkspace();
+  const { data, apply, commit } = useWorkspace();
   const [defaults] = useState(data.administrasi.pengaturan);
   const [values, setValues] = useState(data.administrasi.pengaturan);
   const [notice, setNotice] = useState('');
   const fields = [{ key: 'ambang_rentang' as const, label: 'Rentang prediksi perlu konfirmasi', note: 'Minta dokter mengonfirmasi bila rentang prediksi melebihi ambang ini.' }, { key: 'ambang_perubahan' as const, label: 'Perubahan jam untuk notifikasi', note: 'Beri kabar pasien ketika perubahan jam mencapai ambang ini.' }, { key: 'batas_konfirmasi' as const, label: 'Batas tunggu konfirmasi dokter', note: 'Petugas mengambil tindak lanjut jika dokter belum merespons.' }];
-  return <><Heading title="Pengaturan" description="Tetapkan kapan sistem meminta konfirmasi dan memberi kabar pasien." /><form className="settings-layout" onSubmit={e => { e.preventDefault(); apply('Pengaturan diperbarui', prev => ({ ...prev, administrasi: { ...prev.administrasi, pengaturan: values } })); setNotice('Pengaturan disimpan untuk sesi ini.'); }}><Panel title="Konfirmasi dan pemberitahuan">{fields.map(field => <div className="setting-row" key={field.key}><label htmlFor={field.key}><b>{field.label}</b><span>{field.note}</span></label><div><input id={field.key} type="number" min={1} max={120} required value={values[field.key]} onChange={e => { setNotice(''); setValues({ ...values, [field.key]: Number(e.target.value) }); }} /><span>menit</span></div></div>)}<div className="form-actions"><Button type="submit"><Check />Simpan pengaturan</Button><Button type="button" variant="secondary" onClick={() => { setValues(defaults); setNotice('Nilai awal dipulihkan.'); }}><RotateCcw />Kembalikan nilai awal</Button></div></Panel><Panel title="Tetap dalam kendali petugas" className="alt"><p>Prediksi merupakan perkiraan. Petugas dapat memantau konfirmasi dokter dan respons pasien sebelum menindaklanjuti perubahan sesi.</p><Link className="overview-link" href="/app/sesi/s-pd-rina">Buka sesi dr. Rina<ArrowUpRight /></Link></Panel></form><p className="save-notice" role="status">{notice}</p></>;
+  return <><Heading title="Pengaturan" description="Tetapkan kapan sistem meminta konfirmasi dan memberi kabar pasien." /><form className="settings-layout" onSubmit={async e => { e.preventDefault(); if (persistent) {if (await commit('/pengaturan',values,'PUT')) setNotice('Pengaturan tersimpan.'); return;} apply('Pengaturan diperbarui', prev => ({ ...prev, administrasi: { ...prev.administrasi, pengaturan: values } })); setNotice('Pengaturan disimpan untuk sesi ini.'); }}><Panel title="Konfirmasi dan pemberitahuan">{fields.map(field => <div className="setting-row" key={field.key}><label htmlFor={field.key}><b>{field.label}</b><span>{field.note}</span></label><div><input id={field.key} type="number" min={1} max={120} required value={values[field.key]} onChange={e => { setNotice(''); setValues({ ...values, [field.key]: Number(e.target.value) }); }} /><span>menit</span></div></div>)}<div className="form-actions"><Button type="submit"><Check />Simpan pengaturan</Button><Button type="button" variant="secondary" onClick={() => { setValues(defaults); setNotice('Nilai awal dipulihkan.'); }}><RotateCcw />Kembalikan nilai awal</Button></div></Panel><Panel title="Tetap dalam kendali petugas" className="alt"><p>Prediksi merupakan perkiraan. Petugas dapat memantau konfirmasi dokter dan respons pasien sebelum menindaklanjuti perubahan sesi.</p><Link className="overview-link" href="/app/sesi/s-pd-rina">Buka sesi dr. Rina<ArrowUpRight /></Link></Panel></form><p className="save-notice" role="status">{notice}</p></>;
 }
 
 export function History() {
   const data = useSnapshot();
   const [date, setDate] = useState(data.administrasi.tanggal);
-  return <><Heading title="Riwayat sesi" description="Telusuri jadwal, estimasi mulai, dan status sesi berdasarkan tanggal."><HistoryDatePicker earliest={data.administrasi.tanggal} value={date} onChange={setDate} /></Heading><Panel title="Sesi tersimpan" aside={<small>{date === data.administrasi.tanggal ? data.sesi.length : 0} sesi</small>}>{date === data.administrasi.tanggal ? data.sesi.map(s => <div className="history-row" key={s.id}><div><h3>{s.dokter}</h3><p className="muted">{s.poli} · Jadwal {s.jadwal}</p></div><div><small>{s.status === 'berjalan' ? 'Mulai aktual' : 'Perkiraan mulai'}</small><p>{s.status === 'batal' ? 'Dibatalkan' : s.prediksi_mulai}</p></div><StatusBadge status={s.status} />{s.id === 's-pd-rina' && <Link className="button secondary" href="/app/sesi/s-pd-rina">Detail sesi<ArrowUpRight /></Link>}</div>) : <div className="empty"><h2>Belum ada sesi pada tanggal ini</h2><p>Pilih tanggal lain untuk melihat riwayat.</p><Button variant="secondary" onClick={() => setDate(data.administrasi.tanggal)}>Lihat 9 November 2026</Button></div>}</Panel></>;
+  const history = useApiResource<{sesi:Sesi}[]>('/sesi/hari-ini?tanggal='+date);
+  const shown = persistent ? (history.data ?? []).map(s=>s.sesi) : date === data.administrasi.tanggal ? data.sesi : [];
+  return <>{history.error && <p role="alert">{history.error}</p>}<Heading title="Riwayat sesi" description="Telusuri jadwal, estimasi mulai, dan status sesi berdasarkan tanggal."><HistoryDatePicker earliest={persistent ? '2026-10-10' : data.administrasi.tanggal} value={date} onChange={setDate} /></Heading><Panel title="Sesi tersimpan" aside={<small>{shown.length} sesi</small>}>{shown.length ? shown.map(s => <div className="history-row" key={s.id}><div><h3>{s.dokter}</h3><p className="muted">{s.poli} · Jadwal {s.jadwal}</p></div><div><small>{s.status === 'berjalan' ? 'Mulai aktual' : 'Perkiraan mulai'}</small><p>{s.status === 'batal' ? 'Dibatalkan' : s.prediksi_mulai}</p></div><StatusBadge status={s.status} />{s.id === 's-pd-rina' && <Link className="button secondary" href="/app/sesi/s-pd-rina">Detail sesi<ArrowUpRight /></Link>}</div>) : <div className="empty"><h2>Belum ada sesi pada tanggal ini</h2><p>Pilih tanggal lain untuk melihat riwayat.</p><Button variant="secondary" onClick={() => setDate(data.administrasi.tanggal)}>Lihat 9 November 2026</Button></div>}</Panel></>;
 }

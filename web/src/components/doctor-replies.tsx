@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { type Snapshot, useWorkspace } from '@/lib/api/resource';
+import { persistent } from '@/lib/api/demo';
 import { AnimatedModal } from './ui/animated-modal';
 import { menit } from '@/lib/format';
 import type { Sesi } from '@/lib/types';
@@ -35,13 +36,16 @@ export function doctorConfirmed(session: Sesi) {
 }
 
 export function DoctorReplies({ session, onReply }: { session: Sesi; onReply?: (message: string) => void }) {
-  const { apply } = useWorkspace();
+  const { apply, commit } = useWorkspace();
   const [revising, setRevising] = useState(false);
   const [editing, setEditing] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
-  function respond(action: string, delay = 0) {
+  async function respond(action: string, delay = 0) {
     const time = new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'});
-    apply(session.dokter + ': ' + action, previous => updateDoctorSession(previous, session, action, delay, time));
+    if (persistent) {
+      const ok = await commit('/demo/dokter/' + session.id + '/balasan', { tombol: delay ? 'ubah_jam' : action === 'Batal praktik' ? 'batal' : 'sesuai_prediksi', menit: delay, prediksi_mulai: session.prediksi_mulai });
+      if (!ok) return;
+    } else apply(session.dokter + ': ' + action, previous => updateDoctorSession(previous, session, action, delay, time));
     setEditing(false);
     setRevising(false);
     onReply?.(action);

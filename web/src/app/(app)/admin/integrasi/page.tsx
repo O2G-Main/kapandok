@@ -6,7 +6,7 @@ async function readStatus() {
   'use server';
   if (await currentRole() !== 'admin') throw new Error('Halaman ini khusus admin.');
   const sources = await getIntegrations();
-  const simrs = sources?.find(source => source.id === 'simrs');
+  const simrs = sources?.find(source => source.id === 'simrs' || source.id === 'fhir');
   return {
     status: !sources ? 'API tidak tersedia' : !simrs || simrs.status === 'fixture' ? 'Belum terhubung' : simrs.status,
     last_sync: simrs?.last_sync ?? null,

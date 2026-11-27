@@ -3,13 +3,14 @@
 import { useEffect } from 'react';
 import { Monitor } from 'lucide-react';
 import { useSessionField, useWorkspace } from '@/lib/api/resource';
+import { persistent } from '@/lib/api/demo';
 import { lobbySchedule, type LobbyMessage } from '@/lib/lobby';
 
 export function LobbyLink() {
   const [channel, setChannel] = useSessionField('lobby-channel', '');
   return <a href="/layar/ruang-tunggu" target="_blank" rel="noopener noreferrer" className="button ghost"
     onClick={event => {
-      if (!('BroadcastChannel' in window) || !crypto.randomUUID) return;
+      if (persistent || !('BroadcastChannel' in window) || !crypto.randomUUID) return;
       const token = channel || crypto.randomUUID();
       setChannel(token);
       event.currentTarget.href = '/layar/ruang-tunggu?berpasangan=1#' + token;

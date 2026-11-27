@@ -1,5 +1,6 @@
 'use client';
 import { useRef, useState } from 'react';
+import { persistent } from '@/lib/api/demo';
 import { csvHeader, previewVisits } from '@/lib/import-visits';
 import { useWorkspace, useSessionField } from '@/lib/api/resource';
 import Stepper, { Step } from './ui/Stepper';
@@ -11,7 +12,7 @@ export function IntegrationConsole({ initial, check }: { initial: ConnectorStatu
   const [connector, setConnector] = useState(initial);
   const [checking, setChecking] = useState(false);
   const [errors, setErrors] = useSessionField<string[]>('connector-errors', []);
-  const { data, apply } = useWorkspace();
+  const { data, apply, commit } = useWorkspace();
   const [source, setSource] = useSessionField('source', 'Data sintesis');
   const [preview, setPreview] = useState<ReturnType<typeof previewVisits>>([]);
   const [counts, setCounts] = useSessionField('csv-counts', { sessions: 0, visits: 0 });
@@ -56,11 +57,15 @@ export function IntegrationConsole({ initial, check }: { initial: ConnectorStatu
       <Step title="Impor"><p>{counts.visits} kunjungan tersimpan di sesi ini.</p></Step></Stepper>
       {stage > 1 && <Button variant="secondary" onClick={()=>{setStage(1);setPreview([]);setNotice('');}}>Pilih file lain</Button>}
       <p role="status">{notice}</p></section>
-    <section className="panel"><h2>Sambung SIMRS</h2><GlideSelect ariaLabel="Adapter SIMRS" value={adapter} onChange={setAdapter} options={['FHIR','REST'].map(value=>({value,label:value}))} />
+    <section className="panel"><h2>Sambung SIMRS</h2><GlideSelect ariaLabel="Adapter SIMRS" value={adapter} onChange={setAdapter} options={(persistent ? ['FHIR','CSV'] : ['FHIR','REST']).map(value=>({value,label:value}))} />
       <p>Status {connector.status} · Sinkron terakhir {connector.last_sync || 'belum tersedia'}</p>
       <Button disabled={checking} onClick={async () => {
         setChecking(true);
         try {
+          if (persistent) {
+            if(await commit('/integrasi/'+adapter.toLowerCase()+'/test',{})) {setConnector(await check());setConnection('Adapter dummy '+adapter+' dapat dibaca.');}
+            return;
+          }
           const result = await check();
           setConnector(result);
           const message = result.status === 'API tidak tersedia' ? 'Status API tidak dapat dibaca.' :
@@ -74,7 +79,8 @@ export function IntegrationConsole({ initial, check }: { initial: ConnectorStatu
           setChecking(false);
         }
       }}>{checking ? 'Memeriksa…' : 'Uji koneksi'}</Button>
+      {persistent && <Button variant="secondary" onClick={async()=>{if(await commit('/integrasi/'+adapter.toLowerCase()+'/sync',{})) {setConnector(await check());setConnection('Data adapter dummy disinkronkan.');}}}>Sinkronkan</Button>}
       <p role="status">{connection}</p><details><summary>Log galat</summary>{errors.length ? <ul>{errors.map((error,i)=><li key={i}>{error}</li>)}</ul> : <p>Belum ada galat tercatat.</p>}</details></section>
-    <section className="panel"><h2>Data sintesis</h2><p>Demo · Angka dampak dan akurasi berasal dari data sintesis.</p><label><input type="checkbox" checked={source==='Data sintesis'} onChange={e=>{setSource(e.target.checked?'Data sintesis':counts.visits?'CSV':'Belum dipilih');}} /> Aktifkan seed</label></section>
+    <section className="panel"><h2>Data sintesis</h2><p>Demo · Angka dampak dan akurasi berasal dari data sintesis.</p><label><input type="checkbox" checked={source==='Data sintesis'} onChange={e=>{setSource(e.target.checked?'Data sintesis':counts.visits?'CSV':'Belum dipilih');}} /> Aktifkan seed</label>{persistent && <Button variant="secondary" onClick={async()=>{if(window.confirm('Pulihkan seluruh sesi dan kunjungan demo ke kondisi awal?')) await commit('/demo/reset',{});}}>Pulihkan data demo</Button>}</section>
   </div>;
 }

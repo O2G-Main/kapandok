@@ -1,3 +1,4 @@
+import { persistent, apiBase, type VisitView } from './demo';
 import { cache } from 'react';
 import fixture from '@/data/mockup-data.json';
 import type { Snapshot } from './resource';
@@ -39,4 +40,16 @@ export async function getIntegrations(): Promise<Integration[] | null> {
   } catch {
     return null;
   }
+}
+
+export async function getVisit(code: string): Promise<VisitView | null> {
+  if (persistent) {
+    const response = await fetch(apiBase+'/kunjungan?kode='+encodeURIComponent(code),{cache:'no-store'});
+    if(response.status===404) return null;
+    if(!response.ok) throw new Error('Kunjungan tidak dapat dibaca.');
+    return response.json();
+  }
+  const snapshot=await getSnapshot();
+  const visit=snapshot.antrean_rina.find(p=>p.kode_booking===code);
+  return visit ? {kunjungan:visit,sesi:snapshot.sesi[0]} : null;
 }

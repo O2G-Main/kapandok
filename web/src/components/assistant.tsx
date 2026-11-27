@@ -1,4 +1,6 @@
 'use client';
+import { persistent } from '@/lib/api/demo';
+import { DatabaseAssistant } from './assistant-database';
 import type { previewVisits } from '@/lib/import-visits';
 import { useVisitChanges } from '@/lib/visit-changes';
 import Link from 'next/link';
@@ -17,7 +19,9 @@ function Asisten({ jam, jejak, children }: { jam: string; jejak: string; childre
   return <li className="chat-row from-ai"><LogoSymbol className="ai-avatar" /><div className="ai-body"><span className="chat-meta"><b>Asisten KapanDok</b> · {jam}</span><p className="trace"><Database aria-hidden="true" />{jejak}</p>{children}</div></li>;
 }
 
-export function Assistant() {
+export function Assistant() { return persistent ? <DatabaseAssistant /> : <FixtureAssistant />; }
+
+function FixtureAssistant() {
   const { changes, schedule, cancel } = useVisitChanges();
   const { data, apply } = useWorkspace();
   const [source] = useSessionField('source', 'Data sintesis');

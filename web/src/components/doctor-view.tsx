@@ -3,13 +3,14 @@ import Link from 'next/link';
 import { CalendarDays, CheckCheck } from 'lucide-react';
 import type { Pasien } from '@/lib/types';
 import { useState } from 'react';
-import { useWorkspace, useSessionField } from '@/lib/api/resource';
+import { useWorkspace, useSessionField, useApiResource } from '@/lib/api/resource';
 import { VisitPhone } from './phone-notifications';
 import { doctorConfirmed, DoctorReplies } from './doctor-replies';
 
 export function DoctorView({ id, phone = false, admin = false, startChat = false }: { id: string; phone?: boolean; admin?: boolean; startChat?: boolean }) {
   const [all, setAll] = useState(false);
   const { data, log, baseline } = useWorkspace();
+  const directoryQueue = useApiResource<{antrean: Pick<Pasien,'nama'|'antrean'|'jenis'|'jam_datang'|'perkiraan_dipanggil'>[]}>(phone ? '/demo/dokter/'+id : '',false);
   const session = data.sesi.find(s => s.id === id);
   const [directory] = useSessionField('directory-dokter', data.sesi.map(s => ({ id: s.id, nama: s.dokter, detail: s.poli })));
   const record = directory.find(r => r.id === id);
@@ -17,7 +18,7 @@ export function DoctorView({ id, phone = false, admin = false, startChat = false
   if (!session) return <p>Jadwal belum tersedia.</p>;
   const summary = <><h1>{session.dokter}</h1><p>Poli {session.poli} · {session.jadwal}</p><h2>Perkiraan mulai {session.prediksi_mulai}</h2><p>Rentang {session.rentang} WIB · {session.pasien} pasien</p></>;
   if (!phone) return <section className="panel">{summary}<p>Jadwal tersedia untuk Senin, 9 November 2026.</p>{admin && <Link href={`/admin/dokter/${id}/ubah`}>Ubah dokter</Link>}</section>;
-  const queue = id === 's-pd-rina' ? data.antrean_rina.toSorted((a, b) => a.antrean - b.antrean) : [];
+  const queue = directoryQueue.data?.antrean ?? (id === 's-pd-rina' ? data.antrean_rina.toSorted((a, b) => a.antrean - b.antrean) : []);
   const [first, ...rest] = queue;
   const prefix = session.dokter + ': ';
   const history = log.filter(entry => entry.title.startsWith(prefix));
@@ -86,7 +87,7 @@ export function DoctorView({ id, phone = false, admin = false, startChat = false
   </VisitPhone>;
 }
 
-function PatientIdentity({ patient }: { patient: Pasien }) {
+function PatientIdentity({ patient }: { patient: Pick<Pasien,'antrean'|'nama'|'jenis'> }) {
   return <>
     <span className="doctor-number" aria-label={`Antrean ${patient.antrean}`}>{String(patient.antrean).padStart(2, '0')}</span>
     <div className="doctor-name"><strong>{patient.nama}</strong><small>{patient.jenis === 'baru' ? 'Pasien baru' : 'Kontrol'}</small></div>

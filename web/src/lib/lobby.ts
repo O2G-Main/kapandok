@@ -1,7 +1,7 @@
 import type { Snapshot } from './api/resource';
 
 // Only fields that can be shown in the waiting room may cross the tab boundary.
-export function lobbySchedule(data: Snapshot, updated = data.snapshot) {
+export function lobbySchedule(data: Pick<Snapshot, 'sesi' | 'rumah_sakit' | 'snapshot'> & {administrasi: {tanggal: string}}, updated = data.snapshot) {
   return {
     hospital: data.rumah_sakit,
     date: data.administrasi.tanggal,

@@ -9,6 +9,7 @@ import {
   MessageCircle,
   Users,
 } from "lucide-react";
+import { persistent } from '@/lib/api/demo';
 import { useWorkspace } from "@/lib/api/resource";
 import { menit } from "@/lib/format";
 import { Chat } from "@/components/phone-notifications";
@@ -187,7 +188,7 @@ export function Board({ hero = false, example = false }: { hero?: boolean; examp
 }
 
 export function Demo({ home }: { home: boolean }) {
-  const { baseline, session, patient, apply, setFields } = useVisit();
+  const { baseline, session, patient, apply, setFields, commit } = useVisit();
   const originalSession = baseline.sesi.find((s) => s.id === session.id)!;
   const [web, setWeb] = useState(false);
   const [location, setLocation] = useState(9);
@@ -287,8 +288,9 @@ export function Demo({ home }: { home: boolean }) {
               session.status === "batal" ||
               session.prediksi_mulai !== originalSession.prediksi_mulai
             }
-            onClick={() =>
-              apply(session.dokter + ": Mulai diperbarui", (prev) =>
+            onClick={() => persistent
+              ? void commit('/demo/dokter/'+session.id+'/balasan', {tombol:'ubah_jam',menit:30,prediksi_mulai:session.prediksi_mulai})
+              : apply(session.dokter + ": Mulai diperbarui", (prev) =>
                 updateDoctorSession(
                   prev,
                   session,
@@ -301,9 +303,9 @@ export function Demo({ home }: { home: boolean }) {
           >
             Coba ubah jam dokter +30 menit
           </button>
-          <button className="pp-link" onClick={reset}>
+          {!persistent && <button className="pp-link" onClick={reset}>
             Kembalikan ke 10.15
-          </button>
+          </button>}
         </div>
       </div>
       <div className="pp-actions">
