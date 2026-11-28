@@ -9,3 +9,5 @@
 .impact-table table { width:100%; border-collapse:collapse; font-size:.85rem; }
 .impact-table th,.impact-table td { padding:.5rem; text-align:left; border-bottom:1px solid #dce3ed; }
 .impact-table small,.impact-card > small { display:block; color:#475971; }
+.impact-controls a[aria-current=page] { color:white; background:#204db2; }
+.impact-table caption { text-align:left; padding:.5rem; }

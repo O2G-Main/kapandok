@@ -283,3 +283,39 @@ def test_scheduled_forecast_reuses_predictions(api):
         api.get(BASE + "/kunjungan?kode=KD-4812").json()["kunjungan"]["saran_berangkat"]
         == "10.51"
     )
+
+
+def test_report_summary_weight_and_filters(api):
+    url = BASE + "/laporan/ringkasan"
+    assert api.get(url, headers=STAFF).status_code == 403
+    assert api.get(url, headers=ADMIN, params={
+        "tanggal_awal": "2026-11-02", "tanggal_akhir": "2026-11-01",
+    }).status_code == 422
+    assert api.get(url, headers=ADMIN).json()["ringkasan"]["terukur"] > 0
+
+    # Temporary tables isolate this arithmetic test from demo history.
+    from datetime import date
+
+    from app.routers.database import report_summary
+
+    engine = create_engine(URL)
+    with engine.begin() as db:
+        db.execute(text("""
+            CREATE TEMP TABLE sesi_praktik(id text, tanggal date, payload jsonb);
+            CREATE TEMP TABLE kunjungan(kode int, sesi_id text);
+            CREATE TEMP TABLE hasil_kunjungan(kode int, waktu_tunggu int, waktu_tunggu_awal int);
+            INSERT INTO sesi_praktik VALUES
+                ('a','2026-11-01','{"poli":"Anak"}'),('b','2026-11-02','{"poli":"Mata"}');
+            INSERT INTO kunjungan VALUES (1,'a'),(2,'a'),(3,'a'),(4,'b');
+            INSERT INTO hasil_kunjungan VALUES (1,60,90),(2,0,10),(3,120,NULL),(4,90,110);
+        """))
+        result = report_summary(db=db)
+        assert result["ringkasan"] == {
+            "terukur": 3, "sebelum": 70, "sesudah": 50, "selisih": -20, "lebih_60": 1,
+        }
+        assert report_summary(poli="Anak", db=db)["ringkasan"]["lebih_60"] == 0
+        assert report_summary(tanggal_akhir=date(2026,11,1), db=db)["ringkasan"]["terukur"] == 2
+        empty = report_summary(poli="Kosong", db=db)
+        assert empty["ringkasan"]["terukur"] == 0 and empty["ringkasan"]["sebelum"] is None
+        assert empty["harian"] == []
+    engine.dispose()

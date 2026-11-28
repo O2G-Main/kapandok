@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { GitBranch, ArrowRight } from 'lucide-react';
 import { readApi } from '@/lib/api/demo';
 import { useSessionField, useWorkspace } from '@/lib/api/resource';
@@ -20,9 +21,10 @@ const questions = [
   'Mengapa sesi dr. Rina bergeser?', 'Siapa yang sudah dilayani?', 'Siapa yang perlu dikabari?',
 ];
 
-function Evidence({ assistant }: { assistant: boolean }) {
+function Evidence({ assistant, compact }: { assistant: boolean; compact: boolean }) {
   const { role } = useWorkspace();
-  const [snapshot, select] = useSessionField<Snapshot>('dampak-rina', 'sesudah');
+  const [selected, select] = useSessionField<Snapshot>('dampak-rina', 'sesudah');
+  const snapshot = compact ? 'sesudah' : selected;
   const [question, ask] = useState(assistant ? -1 : 2);
   const [record, setRecord] = useState<{snapshot: Snapshot; result?: Impact; error?: string}>();
   const [attempt, retry] = useState(0);
@@ -39,6 +41,16 @@ function Evidence({ assistant }: { assistant: boolean }) {
   const pending = visits.filter(v => v.perlu_kabar);
   const served = visits.filter(v => v.layanan === 'dilayani');
   const rows = question === 1 ? served : question === 2 ? pending : visits;
+  if (compact) {
+    const affected = visits.filter(v => v.terdampak);
+    return <section className="impact-card"><h2>Contoh revisi sesi dr. Rina</h2>
+      <p>9 November 2026 · Snapshot sintesis · Konfirmasi +30 menit</p>
+      {data ? <p><b>{affected.filter(v => v.sudah_dikabari).length} dari {affected.length}</b> kunjungan terdampak sudah dikabari.
+        {' '}<b>{pending.length}</b> masih perlu dikabari. {visits.filter(v => v.layanan === 'jadwal_ulang').length} meminta jadwal ulang.</p>
+        : <p role="status">{loaded?.error ?? 'Memuat bukti sesi…'}</p>}
+      <Link className="button secondary" href="/app/sesi/s-pd-rina?tab=dampak">Telusuri perubahan</Link>
+    </section>;
+  }
   return <section className="impact-card" aria-label="Dampak perubahan jadwal">
     <h2><GitBranch size={20}/> Dampak perubahan jadwal</h2>
     <p>Snapshot sintesis · Poliklinik Penyakit Dalam</p>
@@ -62,7 +74,7 @@ function Evidence({ assistant }: { assistant: boolean }) {
           {rows.length > 0 && <div className="impact-table"><table><thead><tr>
             <th>Pasien</th><th>Jam datang</th><th>Berangkat</th><th>Dipanggil</th><th>Kabar perubahan</th>
           </tr></thead><tbody>{rows.map(v => <tr key={v.kode_booking}>
-            <td><strong>{v.nama}</strong><small>No. {v.antrean} · {v.kode_booking}</small><small>{v.layanan.replace('_',' ')} · respons awal: {v.respons_awal.replace('_',' ')}</small></td>
+            <td><details><summary>{v.nama}</summary><p>Bukti kunjungan {v.kode_booking}: saran berangkat {v.saran_berangkat_awal} → {v.saran_berangkat}, tiba {v.jam_datang}, dipanggil {v.perkiraan_dipanggil}.</p></details><small>No. {v.antrean} · {v.kode_booking}</small><small>{v.layanan.replace('_',' ')} · respons awal: {v.respons_awal.replace('_',' ')}</small></td>
             <td>{v.jam_datang_awal} → {v.jam_datang}</td><td>{v.saran_berangkat_awal} → {v.saran_berangkat}</td>
             <td>{v.perkiraan_dipanggil}</td><td>{v.perlu_kabar ? 'Perlu dikabari' : v.sudah_dikabari ? 'Sudah dikabari' : 'Tidak diperlukan'}</td>
           </tr>)}</tbody></table></div>}
@@ -72,6 +84,6 @@ function Evidence({ assistant }: { assistant: boolean }) {
   </section>;
 }
 
-export function SessionImpact({ assistant = false }: { assistant?: boolean }) {
-  return process.env.NEXT_PUBLIC_GRAPH_DEMO === '1' ? <Evidence assistant={assistant}/> : null;
+export function SessionImpact({ assistant = false, compact = false }: { assistant?: boolean; compact?: boolean }) {
+  return process.env.NEXT_PUBLIC_GRAPH_DEMO === '1' ? <Evidence assistant={assistant} compact={compact}/> : null;
 }

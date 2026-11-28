@@ -12,11 +12,15 @@ try {
     assert.equal((await page.goto(base + route, { waitUntil: 'networkidle' })).status(), 200);
     await page.waitForFunction(() => getComputedStyle(document.body).getPropertyValue("--color-primary").trim() !== "");
     await page.evaluate(() => document.fonts.ready);
-    if (route === "/admin/laporan") await page.locator(".recharts-surface").first().waitFor();
-    return page.locator('main:not([aria-busy])').evaluate(main => ({
+    const capture = () => page.locator('main:not([aria-busy])').evaluate(main => ({
       text: main.innerText,
       links: [...main.querySelectorAll('a')].map(link => link.getAttribute('href')),
     }));
+    if (route !== '/admin/laporan') return capture();
+    const summary = await capture();
+    await page.getByRole('button', {name: 'Evaluasi strategi'}).click();
+    await page.locator('.recharts-surface').first().waitFor();
+    return {summary, evaluation: await capture()};
   }
   for (const base of [mock, api]) {
     await page.goto(base + '/masuk');

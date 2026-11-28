@@ -516,6 +516,40 @@ def report(db=db_session):
     )
 
 
+@management.get("/laporan/ringkasan")
+def report_summary(
+    tanggal_awal: date | None = None,
+    tanggal_akhir: date | None = None,
+    poli: str | None = None,
+    db=db_session,
+):
+    if tanggal_awal and tanggal_akhir and tanggal_awal > tanggal_akhir:
+        raise HTTPException(422, "Tanggal akhir harus sama atau setelah tanggal awal.")
+    catalog = rows(db, """
+        SELECT min(s.tanggal) AS awal, max(s.tanggal) AS akhir,
+               array_agg(DISTINCT s.payload->>'poli' ORDER BY s.payload->>'poli') AS poli
+        FROM sesi_praktik s WHERE s.tanggal < :day
+        """, day=DAY)[0]
+    start, end = tanggal_awal or catalog["awal"], tanggal_akhir or catalog["akhir"]
+    groups = rows(db, """
+        SELECT s.tanggal, count(*) AS terukur,
+               round(avg(h.waktu_tunggu_awal),1)::float AS sebelum,
+               round(avg(h.waktu_tunggu),1)::float AS sesudah,
+               round(avg(h.waktu_tunggu - h.waktu_tunggu_awal),1)::float AS selisih,
+               count(*) FILTER (WHERE h.waktu_tunggu > 60) AS lebih_60
+        FROM sesi_praktik s JOIN kunjungan k ON k.sesi_id=s.id
+        JOIN hasil_kunjungan h ON h.kode=k.kode
+        WHERE s.tanggal < :day AND s.tanggal BETWEEN :start AND :end
+          AND (cast(:poli AS text) IS NULL OR s.payload->>'poli' = :poli)
+          AND h.waktu_tunggu IS NOT NULL AND h.waktu_tunggu_awal IS NOT NULL
+        GROUP BY GROUPING SETS ((s.tanggal), ()) ORDER BY s.tanggal DESC NULLS FIRST
+        """, start=start, end=end, day=DAY, poli=poli)
+    total = groups[0]
+    del total["tanggal"]
+    return {"periode": {"tanggal_awal": start, "tanggal_akhir": end, "poli": poli},
+            "tersedia": catalog, "ringkasan": total, "harian": groups[1:]}
+
+
 class ManualDecision(BaseModel):
     prediksi_mulai: str = Field(pattern=r"^(?:[01]\d|2[0-3])\.[0-5]\d$")
     jam_baru: str = Field(pattern=r"^(?:[01]\d|2[0-3])\.[0-5]\d$")
