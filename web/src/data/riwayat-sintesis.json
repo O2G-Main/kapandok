@@ -1,0 +1,1202 @@
+[
+  {
+    "tanggal": "2026-10-10",
+    "poli": "Anak",
+    "terukur": 9,
+    "awal": 218,
+    "akhir": 208,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-10",
+    "poli": "Bedah",
+    "terukur": 14,
+    "awal": 296,
+    "akhir": 286,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-10",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 14,
+    "awal": 364,
+    "akhir": 339,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-10",
+    "poli": "Mata",
+    "terukur": 18,
+    "awal": 318,
+    "akhir": 308,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-10",
+    "poli": "Penyakit Dalam",
+    "terukur": 20,
+    "awal": 450,
+    "akhir": 420,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-11",
+    "poli": "Anak",
+    "terukur": 14,
+    "awal": 299,
+    "akhir": 289,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-11",
+    "poli": "Bedah",
+    "terukur": 11,
+    "awal": 233,
+    "akhir": 218,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-11",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 14,
+    "awal": 282,
+    "akhir": 272,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-11",
+    "poli": "Mata",
+    "terukur": 19,
+    "awal": 373,
+    "akhir": 348,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-11",
+    "poli": "Penyakit Dalam",
+    "terukur": 19,
+    "awal": 407,
+    "akhir": 387,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-12",
+    "poli": "Anak",
+    "terukur": 11,
+    "awal": 226,
+    "akhir": 206,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-12",
+    "poli": "Bedah",
+    "terukur": 13,
+    "awal": 278,
+    "akhir": 273,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-12",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 15,
+    "awal": 408,
+    "akhir": 378,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-12",
+    "poli": "Mata",
+    "terukur": 19,
+    "awal": 458,
+    "akhir": 458,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-12",
+    "poli": "Penyakit Dalam",
+    "terukur": 17,
+    "awal": 414,
+    "akhir": 374,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-13",
+    "poli": "Anak",
+    "terukur": 11,
+    "awal": 234,
+    "akhir": 229,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-13",
+    "poli": "Bedah",
+    "terukur": 12,
+    "awal": 301,
+    "akhir": 291,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-13",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 15,
+    "awal": 339,
+    "akhir": 324,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-13",
+    "poli": "Mata",
+    "terukur": 17,
+    "awal": 368,
+    "akhir": 348,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-13",
+    "poli": "Penyakit Dalam",
+    "terukur": 19,
+    "awal": 465,
+    "akhir": 425,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-14",
+    "poli": "Anak",
+    "terukur": 14,
+    "awal": 311,
+    "akhir": 291,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-14",
+    "poli": "Bedah",
+    "terukur": 10,
+    "awal": 298,
+    "akhir": 268,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-14",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 14,
+    "awal": 316,
+    "akhir": 306,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-14",
+    "poli": "Mata",
+    "terukur": 18,
+    "awal": 425,
+    "akhir": 390,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-14",
+    "poli": "Penyakit Dalam",
+    "terukur": 17,
+    "awal": 351,
+    "akhir": 326,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-15",
+    "poli": "Anak",
+    "terukur": 15,
+    "awal": 395,
+    "akhir": 385,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-15",
+    "poli": "Bedah",
+    "terukur": 14,
+    "awal": 295,
+    "akhir": 270,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-15",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 15,
+    "awal": 329,
+    "akhir": 319,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-15",
+    "poli": "Mata",
+    "terukur": 15,
+    "awal": 367,
+    "akhir": 357,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-15",
+    "poli": "Penyakit Dalam",
+    "terukur": 21,
+    "awal": 483,
+    "akhir": 463,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-16",
+    "poli": "Anak",
+    "terukur": 15,
+    "awal": 318,
+    "akhir": 303,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-16",
+    "poli": "Bedah",
+    "terukur": 12,
+    "awal": 352,
+    "akhir": 332,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-16",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 14,
+    "awal": 284,
+    "akhir": 274,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-16",
+    "poli": "Mata",
+    "terukur": 17,
+    "awal": 442,
+    "akhir": 417,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-16",
+    "poli": "Penyakit Dalam",
+    "terukur": 21,
+    "awal": 524,
+    "akhir": 494,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-17",
+    "poli": "Anak",
+    "terukur": 15,
+    "awal": 342,
+    "akhir": 327,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-17",
+    "poli": "Bedah",
+    "terukur": 11,
+    "awal": 267,
+    "akhir": 242,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-17",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 15,
+    "awal": 323,
+    "akhir": 303,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-17",
+    "poli": "Mata",
+    "terukur": 14,
+    "awal": 269,
+    "akhir": 264,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-17",
+    "poli": "Penyakit Dalam",
+    "terukur": 19,
+    "awal": 459,
+    "akhir": 429,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-18",
+    "poli": "Anak",
+    "terukur": 16,
+    "awal": 306,
+    "akhir": 291,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-18",
+    "poli": "Bedah",
+    "terukur": 12,
+    "awal": 233,
+    "akhir": 228,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-18",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 15,
+    "awal": 323,
+    "akhir": 313,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-18",
+    "poli": "Mata",
+    "terukur": 18,
+    "awal": 439,
+    "akhir": 429,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-18",
+    "poli": "Penyakit Dalam",
+    "terukur": 19,
+    "awal": 423,
+    "akhir": 393,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-19",
+    "poli": "Anak",
+    "terukur": 14,
+    "awal": 327,
+    "akhir": 312,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-19",
+    "poli": "Bedah",
+    "terukur": 12,
+    "awal": 313,
+    "akhir": 298,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-19",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 16,
+    "awal": 374,
+    "akhir": 344,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-19",
+    "poli": "Mata",
+    "terukur": 16,
+    "awal": 394,
+    "akhir": 364,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-19",
+    "poli": "Penyakit Dalam",
+    "terukur": 20,
+    "awal": 527,
+    "akhir": 492,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-20",
+    "poli": "Anak",
+    "terukur": 13,
+    "awal": 289,
+    "akhir": 284,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-20",
+    "poli": "Bedah",
+    "terukur": 12,
+    "awal": 295,
+    "akhir": 275,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-20",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 16,
+    "awal": 365,
+    "akhir": 345,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-20",
+    "poli": "Mata",
+    "terukur": 17,
+    "awal": 355,
+    "akhir": 335,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-20",
+    "poli": "Penyakit Dalam",
+    "terukur": 15,
+    "awal": 402,
+    "akhir": 377,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-21",
+    "poli": "Anak",
+    "terukur": 14,
+    "awal": 305,
+    "akhir": 275,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-21",
+    "poli": "Bedah",
+    "terukur": 11,
+    "awal": 230,
+    "akhir": 215,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-21",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 18,
+    "awal": 364,
+    "akhir": 359,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-21",
+    "poli": "Mata",
+    "terukur": 17,
+    "awal": 460,
+    "akhir": 430,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-21",
+    "poli": "Penyakit Dalam",
+    "terukur": 19,
+    "awal": 410,
+    "akhir": 380,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-22",
+    "poli": "Anak",
+    "terukur": 11,
+    "awal": 243,
+    "akhir": 238,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-22",
+    "poli": "Bedah",
+    "terukur": 12,
+    "awal": 255,
+    "akhir": 245,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-22",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 15,
+    "awal": 420,
+    "akhir": 390,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-22",
+    "poli": "Mata",
+    "terukur": 16,
+    "awal": 351,
+    "akhir": 336,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-22",
+    "poli": "Penyakit Dalam",
+    "terukur": 16,
+    "awal": 420,
+    "akhir": 410,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-23",
+    "poli": "Anak",
+    "terukur": 12,
+    "awal": 303,
+    "akhir": 283,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-23",
+    "poli": "Bedah",
+    "terukur": 13,
+    "awal": 321,
+    "akhir": 306,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-23",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 18,
+    "awal": 398,
+    "akhir": 378,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-23",
+    "poli": "Mata",
+    "terukur": 17,
+    "awal": 405,
+    "akhir": 385,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-23",
+    "poli": "Penyakit Dalam",
+    "terukur": 21,
+    "awal": 579,
+    "akhir": 544,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-24",
+    "poli": "Anak",
+    "terukur": 13,
+    "awal": 330,
+    "akhir": 305,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-24",
+    "poli": "Bedah",
+    "terukur": 12,
+    "awal": 361,
+    "akhir": 336,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-24",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 14,
+    "awal": 264,
+    "akhir": 259,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-24",
+    "poli": "Mata",
+    "terukur": 16,
+    "awal": 299,
+    "akhir": 299,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-24",
+    "poli": "Penyakit Dalam",
+    "terukur": 19,
+    "awal": 459,
+    "akhir": 434,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-25",
+    "poli": "Anak",
+    "terukur": 16,
+    "awal": 355,
+    "akhir": 335,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-25",
+    "poli": "Bedah",
+    "terukur": 11,
+    "awal": 237,
+    "akhir": 222,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-25",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 14,
+    "awal": 348,
+    "akhir": 338,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-25",
+    "poli": "Mata",
+    "terukur": 20,
+    "awal": 454,
+    "akhir": 434,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-25",
+    "poli": "Penyakit Dalam",
+    "terukur": 20,
+    "awal": 432,
+    "akhir": 407,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-26",
+    "poli": "Anak",
+    "terukur": 14,
+    "awal": 300,
+    "akhir": 295,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-26",
+    "poli": "Bedah",
+    "terukur": 12,
+    "awal": 298,
+    "akhir": 288,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-26",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 12,
+    "awal": 306,
+    "akhir": 286,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-26",
+    "poli": "Mata",
+    "terukur": 20,
+    "awal": 442,
+    "akhir": 432,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-26",
+    "poli": "Penyakit Dalam",
+    "terukur": 21,
+    "awal": 528,
+    "akhir": 488,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-27",
+    "poli": "Anak",
+    "terukur": 14,
+    "awal": 312,
+    "akhir": 297,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-27",
+    "poli": "Bedah",
+    "terukur": 11,
+    "awal": 232,
+    "akhir": 222,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-27",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 15,
+    "awal": 372,
+    "akhir": 342,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-27",
+    "poli": "Mata",
+    "terukur": 17,
+    "awal": 341,
+    "akhir": 316,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-27",
+    "poli": "Penyakit Dalam",
+    "terukur": 20,
+    "awal": 392,
+    "akhir": 382,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-28",
+    "poli": "Anak",
+    "terukur": 13,
+    "awal": 208,
+    "akhir": 193,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-28",
+    "poli": "Bedah",
+    "terukur": 12,
+    "awal": 251,
+    "akhir": 226,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-28",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 17,
+    "awal": 331,
+    "akhir": 321,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-28",
+    "poli": "Mata",
+    "terukur": 17,
+    "awal": 374,
+    "akhir": 349,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-28",
+    "poli": "Penyakit Dalam",
+    "terukur": 18,
+    "awal": 393,
+    "akhir": 378,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-29",
+    "poli": "Anak",
+    "terukur": 11,
+    "awal": 283,
+    "akhir": 273,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-29",
+    "poli": "Bedah",
+    "terukur": 9,
+    "awal": 164,
+    "akhir": 164,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-29",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 17,
+    "awal": 352,
+    "akhir": 337,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-29",
+    "poli": "Mata",
+    "terukur": 19,
+    "awal": 369,
+    "akhir": 364,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-29",
+    "poli": "Penyakit Dalam",
+    "terukur": 19,
+    "awal": 376,
+    "akhir": 361,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-30",
+    "poli": "Anak",
+    "terukur": 15,
+    "awal": 330,
+    "akhir": 320,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-30",
+    "poli": "Bedah",
+    "terukur": 13,
+    "awal": 343,
+    "akhir": 318,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-30",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 16,
+    "awal": 387,
+    "akhir": 367,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-30",
+    "poli": "Mata",
+    "terukur": 18,
+    "awal": 414,
+    "akhir": 379,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-30",
+    "poli": "Penyakit Dalam",
+    "terukur": 16,
+    "awal": 364,
+    "akhir": 334,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-31",
+    "poli": "Anak",
+    "terukur": 12,
+    "awal": 323,
+    "akhir": 298,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-31",
+    "poli": "Bedah",
+    "terukur": 11,
+    "awal": 242,
+    "akhir": 227,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-31",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 11,
+    "awal": 242,
+    "akhir": 237,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-31",
+    "poli": "Mata",
+    "terukur": 17,
+    "awal": 367,
+    "akhir": 347,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-10-31",
+    "poli": "Penyakit Dalam",
+    "terukur": 17,
+    "awal": 398,
+    "akhir": 388,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-01",
+    "poli": "Anak",
+    "terukur": 12,
+    "awal": 276,
+    "akhir": 256,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-01",
+    "poli": "Bedah",
+    "terukur": 13,
+    "awal": 257,
+    "akhir": 242,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-01",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 14,
+    "awal": 311,
+    "akhir": 286,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-01",
+    "poli": "Mata",
+    "terukur": 18,
+    "awal": 378,
+    "akhir": 368,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-01",
+    "poli": "Penyakit Dalam",
+    "terukur": 20,
+    "awal": 544,
+    "akhir": 499,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-02",
+    "poli": "Anak",
+    "terukur": 9,
+    "awal": 247,
+    "akhir": 222,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-02",
+    "poli": "Bedah",
+    "terukur": 12,
+    "awal": 161,
+    "akhir": 156,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-02",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 15,
+    "awal": 341,
+    "akhir": 326,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-02",
+    "poli": "Mata",
+    "terukur": 15,
+    "awal": 354,
+    "akhir": 349,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-02",
+    "poli": "Penyakit Dalam",
+    "terukur": 20,
+    "awal": 488,
+    "akhir": 458,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-03",
+    "poli": "Anak",
+    "terukur": 15,
+    "awal": 355,
+    "akhir": 345,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-03",
+    "poli": "Bedah",
+    "terukur": 11,
+    "awal": 237,
+    "akhir": 227,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-03",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 13,
+    "awal": 298,
+    "akhir": 268,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-03",
+    "poli": "Mata",
+    "terukur": 17,
+    "awal": 394,
+    "akhir": 364,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-03",
+    "poli": "Penyakit Dalam",
+    "terukur": 19,
+    "awal": 425,
+    "akhir": 395,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-04",
+    "poli": "Anak",
+    "terukur": 15,
+    "awal": 364,
+    "akhir": 344,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-04",
+    "poli": "Bedah",
+    "terukur": 13,
+    "awal": 293,
+    "akhir": 268,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-04",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 17,
+    "awal": 354,
+    "akhir": 339,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-04",
+    "poli": "Mata",
+    "terukur": 14,
+    "awal": 280,
+    "akhir": 260,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-04",
+    "poli": "Penyakit Dalam",
+    "terukur": 19,
+    "awal": 424,
+    "akhir": 399,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-05",
+    "poli": "Anak",
+    "terukur": 14,
+    "awal": 326,
+    "akhir": 311,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-05",
+    "poli": "Bedah",
+    "terukur": 13,
+    "awal": 251,
+    "akhir": 236,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-05",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 17,
+    "awal": 383,
+    "akhir": 363,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-05",
+    "poli": "Mata",
+    "terukur": 15,
+    "awal": 361,
+    "akhir": 346,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-05",
+    "poli": "Penyakit Dalam",
+    "terukur": 19,
+    "awal": 502,
+    "akhir": 482,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-06",
+    "poli": "Anak",
+    "terukur": 13,
+    "awal": 273,
+    "akhir": 253,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-06",
+    "poli": "Bedah",
+    "terukur": 12,
+    "awal": 252,
+    "akhir": 242,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-06",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 15,
+    "awal": 303,
+    "akhir": 283,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-06",
+    "poli": "Mata",
+    "terukur": 18,
+    "awal": 341,
+    "akhir": 331,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-06",
+    "poli": "Penyakit Dalam",
+    "terukur": 15,
+    "awal": 311,
+    "akhir": 286,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-07",
+    "poli": "Anak",
+    "terukur": 13,
+    "awal": 313,
+    "akhir": 283,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-07",
+    "poli": "Bedah",
+    "terukur": 12,
+    "awal": 237,
+    "akhir": 222,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-07",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 14,
+    "awal": 285,
+    "akhir": 265,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-07",
+    "poli": "Mata",
+    "terukur": 19,
+    "awal": 387,
+    "akhir": 362,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-07",
+    "poli": "Penyakit Dalam",
+    "terukur": 22,
+    "awal": 454,
+    "akhir": 409,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-08",
+    "poli": "Anak",
+    "terukur": 12,
+    "awal": 266,
+    "akhir": 256,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-08",
+    "poli": "Bedah",
+    "terukur": 9,
+    "awal": 223,
+    "akhir": 218,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-08",
+    "poli": "Kebidanan dan Kandungan",
+    "terukur": 14,
+    "awal": 296,
+    "akhir": 276,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-08",
+    "poli": "Mata",
+    "terukur": 15,
+    "awal": 347,
+    "akhir": 317,
+    "lebih_60": 0
+  },
+  {
+    "tanggal": "2026-11-08",
+    "poli": "Penyakit Dalam",
+    "terukur": 19,
+    "awal": 370,
+    "akhir": 350,
+    "lebih_60": 0
+  }
+]

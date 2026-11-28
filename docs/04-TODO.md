@@ -207,3 +207,6 @@ Topbar beranda dan halaman publik menyediakan satu tombol **Masuk** ke pilihan p
 [Promo Mascot Screencast 1080p](../promo-kapandok-115/promo-kapandok.mp4) dan [rekaman layar cadangan 720p](../promo-kapandok-115/cadangan-kapandok.mp4) tersedia untuk pemutaran lokal. Keduanya 115 detik. Versi ini memakai narasi Indonesia dan Foley lokal sementara. Master audio ElevenLabs masih menunggu akses generasi. Treatment, poster, SRT dan sumber render ada di folder film.
 
 [Revisi visual 1080p](../promo-kapandok-118/promo-gambar.mp4) dan [rekaman layar cadangan 720p](../promo-kapandok-118/cadangan-gambar.mp4) tersedia, masing-masing 118 detik. Cerita kembali ke Ibu Sri dan ditutup dengan slogan resmi. [Naskah](../promo-kapandok-118/TREATMENT.md) dan [SRT pratinjau](../promo-kapandok-118/takarir/pratinjau.srt) siap ditinjau. Kedua ekspor masih tanpa audio. Master dengan Finn dan Foley ElevenLabs tertunda karena antrean generasi gratis sibuk.
+
+- [x] Demo mentoring lokal: dua snapshot Neo4j untuk dokter tertahan, panel dampak sesi dan pertanyaan petugas dengan bukti kunjungan bersama. Detail penyiapan dan hasil perbandingan ada di [panduan API](../api/README.md#penelusuran-dampak-dokter-tertahan-di-localhost).
+- [x] Laporan mentoring lokal: ringkasan PostgreSQL berpasangan per periode/poli, evaluasi strategi sintesis terpisah, tautan contoh Neo4j ke tab dampak sesi.

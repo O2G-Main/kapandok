@@ -75,3 +75,34 @@ uv run python -m app.demo_check --url http://127.0.0.1:8011/api/v1 --reset-demo
 ```
 
 Dari `web/` gunakan `pnpm test:persisten --reset-demo` untuk uji empat profil browser. Kedua skrip dengan `--reset-demo` memulihkan dataset lokal sebelum dan sesudah pengujian. Uji paritas fixture tetap menggunakan server API M1 tanpa DATABASE_URL dan frontend API tanpa flag persisten.
+
+## Penelusuran dampak dokter tertahan di localhost
+
+Demo mentoring memakai dua snapshot sintesis di Neo4j Community 5.26 dan Java 21. PostgreSQL tetap menangani data operasional. Snapshot graph tidak mengikuti transaksi operasional atau mengirim pesan.
+
+1. Jalankan instalasi Neo4j khusus demo dengan autentikasi aktif, HTTP di `127.0.0.1:7474`, dan Bolt di loopback. Tetapkan sandi untuk pengguna lokal `neo4j`.
+2. Dari `api/`, baca sandi tanpa menampilkannya lalu isi snapshot dan mulai API.
+
+   ```bash
+   read -rs -p 'Sandi Neo4j lokal: ' GRAPH_PASSWORD
+   export GRAPH_PASSWORD MODE=demo
+   export FRONTEND_ORIGINS='["http://localhost:3011","http://127.0.0.1:3011"]'
+   uv run python -m app.seed_graph
+   uv run uvicorn app.main:app --host 127.0.0.1 --port 8012
+   ```
+
+3. Dari `web/` pada terminal lain, jalankan frontend.
+
+   ```sh
+   NEXT_PUBLIC_GRAPH_DEMO=1 NEXT_PUBLIC_DATA_MODE=api NEXT_PUBLIC_API_URL=http://127.0.0.1:8012 pnpm dev --port 3011
+   ```
+
+4. Buka [detail sesi dr. Rina](http://localhost:3011/app/sesi/s-pd-rina). Bandingkan kedua snapshot di panel **Dampak perubahan jadwal**. Popup asisten memakai snapshot terpilih dan bukti yang sama.
+
+Endpoint baca `GET /api/v1/sesi/s-pd-rina/dampak?snapshot=sesudah` menerima `sebelum` atau `sesudah`. Akses membutuhkan peran demo petugas/admin. Fitur backend hanya aktif dalam mode demo saat `GRAPH_PASSWORD` tersedia. Kredensial hanya digunakan oleh API dan skrip seed.
+
+**Bukti before/after untuk mentoring.** Pada detail sesi lama, petugas dapat membaca jam datang dan respons awal, tetapi layar itu tidak mencatat siapa yang sudah dikabari khusus untuk revisi +30. Jumlah layar yang diperlukan untuk mendapatkan daftar lengkap pada baseline tidak dapat diukur. Pada versi baru, daftar itu tersedia di satu layar detail sesi. Pada snapshot pagi terdapat 22 kunjungan dan belum ada pasien yang dilayani. Setelah konfirmasi +30, 21 kunjungan berubah, satu di antaranya sudah mendapat kabar pembaruan, sehingga 20 perlu dikabari. Satu kunjungan lain meminta jadwal ulang. Bukti pengiriman pembaruan untuk antrean pertama sengaja ditambahkan sebagai contoh sintesis, terpisah dari respons pesan awal. Jarak hanya memengaruhi saran berangkat. Ini inisiatif tim setelah mentoring.
+
+### Ringkasan laporan operasional
+
+Dalam demo persisten, admin dapat membuka `GET /api/v1/laporan/ringkasan` dengan filter opsional `tanggal_awal`, `tanggal_akhir` (YYYY-MM-DD) dan `poli`. Tanpa filter, rentang mencakup semua sesi historis sebelum hari demo. `ringkasan` dan `harian` hanya memasukkan kunjungan dengan pengamatan waktu tunggu lengkap pada kedua kondisi. Selisih adalah rerata selisih sebelum pembulatan; proporsi lebih dari 60 menit memakai jumlah kunjungan terukur sebagai penyebut. Sumber contoh satu revisi di halaman laporan tetap dua snapshot Neo4j. Untuk melihat kedua sumber bersamaan, aktifkan konfigurasi PostgreSQL persisten dan konfigurasi graph lokal pada proses API/frontend yang sama.

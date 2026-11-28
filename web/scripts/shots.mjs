@@ -102,7 +102,7 @@ try {
   await page.getByRole('link', { name: 'Cek jam datang saya', exact: true }).click(); await page.getByLabel('Kode booking', { exact: true }).fill('SALAH'); await page.getByRole('button', { name: 'Lihat jam datang', exact: true }).click(); assert.ok(await page.locator('#kode-error').isVisible());
   await page.getByLabel('Kode booking', { exact: true }).fill('kd-4812'); await page.getByRole('button', { name: 'Lihat jam datang', exact: true }).click(); await page.waitForURL('**/k/KD-4812'); assert.ok(await page.getByRole('heading', { name: 'Ibu Sri Wahyuni', exact: true }).isVisible());
   checks.push('Patient: doctor search, invalid booking feedback, KD-4812 navigation');
-  await open('/admin/laporan', 1440); await page.getByRole('button', { name: 'Rerata', exact: false }).click(); assert.ok((await page.locator('tbody tr').first().textContent()).includes('B1.')); await page.getByRole('button', { name: 'Rerata', exact: false }).click(); assert.ok((await page.locator('tbody tr').first().textContent()).includes('A.'));
+  await open('/admin/laporan', 1440); await page.getByRole('button', { name: 'Evaluasi strategi' }).click(); await page.getByRole('button', { name: 'Rerata', exact: false }).click(); assert.ok((await page.locator('tbody tr').first().textContent()).includes('B1.')); await page.getByRole('button', { name: 'Rerata', exact: false }).click(); assert.ok((await page.locator('tbody tr').first().textContent()).includes('A.'));
   checks.push('Report: sorting ascending and descending');
   await open('/admin/dokter', 1440);
   await page.getByRole('link', {name:'Tambah dokter'}).click();
