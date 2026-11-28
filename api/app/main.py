@@ -70,6 +70,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "Last-Event-ID",
         ],
     )
+    if settings.mode == "demo" and settings.graph_password:
+        from app.impact_graph import router as graph_router
+
+        app.include_router(graph_router, prefix="/api/v1")
     app.include_router(meta_router(settings), prefix="/api/v1")
     if engine is not None:
         from app.routers.assistant import router as assistant

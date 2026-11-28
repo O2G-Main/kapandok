@@ -1,0 +1,11 @@
+.impact-card { grid-column: 1 / -1; min-width: 0; padding: 1.25rem; background: white; border-radius: 1rem; color: #142744; }
+.impact-card h2,.impact-path,.impact-controls { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; }
+.impact-card p,.impact-controls,.impact-path { margin:.75rem 0; }
+.impact-controls button { padding:.4rem .75rem; border:1px solid #c7d4e8; border-radius:.65rem; background:white; color:#243953; cursor:pointer; }
+.impact-controls button[aria-pressed=true] { background:#204db2; border-color:#204db2; color:white; }
+.impact-path { padding:.8rem; background:#eff4fc; border-radius:.65rem; }
+.impact-path svg { width:1rem; }
+.impact-table { overflow:auto; max-height:22rem; }
+.impact-table table { width:100%; border-collapse:collapse; font-size:.85rem; }
+.impact-table th,.impact-table td { padding:.5rem; text-align:left; border-bottom:1px solid #dce3ed; }
+.impact-table small,.impact-card > small { display:block; color:#475971; }
