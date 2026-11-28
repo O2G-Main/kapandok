@@ -17,3 +17,5 @@ Workflow `Frontend CI` menjalankan test, typecheck, lint, Knip, dan build. Langk
 Docker Desktop/daemon harus aktif untuk uji `docker build -t kapandok:local .` dan `docker run --rm -p 127.0.0.1:3101:80 kapandok:local`; tanpa itu file Docker belum diverifikasi sebagai image berjalan. Jangan kirim data pasien asli: halaman admin/petugas saat ini publik tanpa autentikasi.
 
 Referensi Dokploy: https://docs.dokploy.com/docs/core/applications/build-type dan https://docs.dokploy.com/docs/core/auto-deploy.
+
+Rilis publik menyertakan snapshot sintesis baca-saja. Dockerfile mengaktifkan NEXT_PUBLIC_READONLY_SNAPSHOT dan NEXT_PUBLIC_GRAPH_DEMO pada tahap build. Filter laporan menghitung rerata dari jumlah menit dan jumlah pengamatan per hari/poli. Kedua snapshot perubahan dr. Rina berasal dari proyeksi FastAPI atas Neo4j lokal. Server produksi hanya memerlukan container frontend.

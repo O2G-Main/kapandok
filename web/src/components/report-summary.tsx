@@ -1,6 +1,7 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
+import { publicSnapshot, snapshotReport } from '@/lib/public-report';
 import { persistent } from '@/lib/api/demo';
 import { useApiResource } from '@/lib/api/resource';
 import { desimal } from '@/lib/format';
@@ -25,7 +26,8 @@ export function ReportSummary() {
     const value = query?.get(key);
     if (value) filters.set(key,value);
   }
-  const {data,error} = useApiResource<Summary>('/laporan/ringkasan?' + filters.toString());
+  const remote = useApiResource<Summary>('/laporan/ringkasan?' + filters.toString());
+  const {data,error} = publicSnapshot ? snapshotReport(filters) : remote;
   function update(key?: string,value?: string) {
     if (key && value) filters.set(key,value);
     else if (key) filters.delete(key);
@@ -35,7 +37,7 @@ export function ReportSummary() {
   const total = data?.ringkasan;
   return <div className="bento">
     <Panel title="Waktu tunggu selama periode terpilih" className="span12">
-      {!persistent ? <p>Riwayat per periode tersedia pada demo PostgreSQL. Buka Evaluasi strategi untuk melihat hasil uji sintesis.</p>
+      {!persistent && !publicSnapshot ? <p>Riwayat per periode tersedia pada demo PostgreSQL. Buka Evaluasi strategi untuk melihat hasil uji sintesis.</p>
        : error ? <p role="alert">{error} <button onClick={()=>update()}>Atur ulang filter</button></p>
        : !data ? <p role="status">Memuat riwayat kunjungan…</p> : <>
         <p>Riwayat sintesis · Kunjungan dengan pengamatan sebelum dan sesudah.</p>

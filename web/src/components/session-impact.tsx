@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import graph from '@/data/dampak-sintesis.json';
 import Link from 'next/link';
 import { GitBranch, ArrowRight } from 'lucide-react';
 import { readApi } from '@/lib/api/demo';
@@ -29,6 +30,7 @@ function Evidence({ assistant, compact }: { assistant: boolean; compact: boolean
   const [record, setRecord] = useState<{snapshot: Snapshot; result?: Impact; error?: string}>();
   const [attempt, retry] = useState(0);
   useEffect(() => {
+    if (process.env.NEXT_PUBLIC_READONLY_SNAPSHOT === '1') return;
     let active = true;
     readApi<Impact>('/sesi/s-pd-rina/dampak?snapshot=' + snapshot, role)
       .then(result => { if (active) setRecord({snapshot, result}); })
@@ -36,7 +38,7 @@ function Evidence({ assistant, compact }: { assistant: boolean; compact: boolean
     return () => { active = false; };
   }, [role, snapshot, attempt]);
   const loaded = record?.snapshot === snapshot ? record : undefined;
-  const data = loaded?.result;
+  const data = process.env.NEXT_PUBLIC_READONLY_SNAPSHOT === '1' ? graph[snapshot] : loaded?.result;
   const visits = data?.kunjungan ?? [];
   const pending = visits.filter(v => v.perlu_kabar);
   const served = visits.filter(v => v.layanan === 'dilayani');

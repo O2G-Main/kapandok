@@ -8,6 +8,7 @@ WORKDIR /app/web
 RUN pnpm install --frozen-lockfile
 
 COPY web/ ./
+ENV NEXT_PUBLIC_READONLY_SNAPSHOT=1 NEXT_PUBLIC_GRAPH_DEMO=1
 RUN pnpm build
 
 FROM node:22-alpine AS runner
