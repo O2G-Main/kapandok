@@ -130,7 +130,7 @@ Task ≤ ½ hari, punya kriteria selesai. Pemilik diisi tim.
 | T4 | Fase 0 | **P10 Hari ini** (5 sesi; urut: butuh perhatian di atas) | — | F0 | Sesuai skenario; responsif 1440/768/375 |
 | T5 | Fase 0 | **P11 Detail sesi dr. Rina** (22 pasien, status pesan) | — | F0 | Angka sama dengan `ringkasan_pesan_rina` |
 | T6 | Fase 0 | **P1 Cek jadwal (mobile)** | — | F0 | 5 dokter, dr. Agus tampil "Batal" |
-| T7 | Fase 0 | **P4 Jam datang saya `KD-4812` (mobile)** | — | F0 | Saran berangkat 10.45, dipanggil 11.30, antrean 12 |
+| T7 | Fase 0 | **P4 Jam datang saya `KD-4812` (mobile)** | — | F0 | Saran berangkat 10.51, dipanggil 11.30, antrean 12 |
 | T8 | Fase 0 | **P15 Laporan dampak** memakai angka simulasi berlabel | — | F0 | Angka sama dengan `docs/riset/lampiran-c/ringkasan.md` |
 | T9 | Fase 0 | Script `pnpm shots` (Playwright) + ekspor PNG ke `docs/mockup/` | — | F0 | 5 PNG tajam (deviceScaleFactor 2) |
 | T10 | Fase 0 | Review konsistensi & checklist UI 07-RULES §8 | — | F0 | Laporan sesuai 07-RULES §10 |

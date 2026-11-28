@@ -1,4 +1,4 @@
-# Stage 1: Build the static export
+# Stage 1: Build the Next.js server
 FROM node:22-alpine AS builder
 RUN corepack enable && corepack prepare pnpm@12.16.1 --activate
 WORKDIR /app
@@ -10,15 +10,12 @@ RUN pnpm install --frozen-lockfile
 COPY web/ ./
 RUN pnpm build
 
-# Stage 2: Serve static HTML with Nginx
-FROM nginx:alpine AS runner
-
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=builder /app/web/out /usr/share/nginx/html
-
+FROM node:22-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=80
+COPY --from=builder /app/web/.next/standalone ./
+COPY --from=builder /app/web/.next/static ./.next/static
 EXPOSE 80
-
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://127.0.0.1:80/ || exit 1
-
-CMD ["nginx", "-g", "daemon off;"]
+  CMD wget -q --spider http://127.0.0.1:80/ || exit 1
+CMD ["node", "server.js"]

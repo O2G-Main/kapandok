@@ -31,10 +31,10 @@
 .slot-list li.picked { border-color: var(--color-primary); background: var(--color-primary-soft); }
 .slot-list li > span:not(.badge) { flex: 1; }
 .slot-list small { display: block; color: var(--color-on-surface-muted); font-size: var(--text-caption); }
-.flags, .receipt dl, .abilities { margin: 0; display: flex; flex-direction: column; }
-.flags > div, .receipt dl > div { display: grid; grid-template-columns: minmax(140px, 200px) 1fr; gap: var(--spacing-md); padding: var(--spacing-sm) 0; border-bottom: 1px solid var(--color-outline); font-size: var(--text-body-sm); }
-.flags dt, .receipt dt { color: var(--color-on-surface-muted); }
-.flags dd, .receipt dd, .abilities dd { margin: 0; }
+.flags, .abilities { margin: 0; display: flex; flex-direction: column; }
+.flags > div { display: grid; grid-template-columns: minmax(140px, 200px) 1fr; gap: var(--spacing-md); padding: var(--spacing-sm) 0; border-bottom: 1px solid var(--color-outline); font-size: var(--text-body-sm); }
+.flags dt { color: var(--color-on-surface-muted); }
+.flags dd, .abilities dd { margin: 0; }
 .flags dd small { display: block; color: var(--color-on-surface-muted); font-size: var(--text-caption); }
 .ai-note { display: flex; align-items: flex-start; gap: var(--spacing-sm); color: var(--color-on-surface-muted); font-size: var(--text-body-sm); }
 
@@ -42,25 +42,12 @@
 .proposal p { margin: 0; }
 .proposal-head { display: flex; justify-content: space-between; gap: var(--spacing-sm); flex-wrap: wrap; }
 .change { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-sm); }
-.receipt { padding: var(--spacing-md); border-radius: var(--radius-md); background: var(--color-success-soft); display: flex; flex-direction: column; gap: var(--spacing-sm); }
-.receipt-head { display: flex; align-items: center; gap: var(--spacing-sm); margin: 0; color: var(--color-on-success-soft); font-weight: 600; font-size: var(--text-title); }
-.receipt dl > div { border-color: color-mix(in srgb, var(--color-on-success-soft) 18%, transparent); }
-.receipt dt { color: var(--color-on-success-soft); }
-.receipt .button { align-self: flex-start; background: var(--color-surface); }
 
-.composer { display: flex; flex-direction: column; gap: var(--spacing-sm); padding-top: var(--spacing-md); border-top: 1px solid var(--color-outline); }
-.composer-box textarea { width: 100%; resize: vertical; min-height: 64px; padding: var(--spacing-sm) var(--spacing-md); border: 1px solid var(--color-outline); border-radius: var(--radius-md); background: var(--color-surface-alt); color: var(--color-on-surface); font: inherit; font-size: var(--text-body-md); caret-color: var(--color-primary); }
-.composer-box textarea::placeholder { color: var(--color-on-surface-muted); opacity: 1; }
-.composer-send { align-self: flex-end; }
 
 .assistant-side { display: flex; flex-direction: column; gap: var(--spacing-gutter); }
 .abilities > div { padding: var(--spacing-sm) 0; border-bottom: 1px solid var(--color-outline); font-size: var(--text-body-sm); }
 .abilities > div:last-child { border-bottom: 0; }
 .abilities dt { font-weight: 600; margin-bottom: 2px; }
-.action-log { list-style: none; margin: 0; padding: 0; }
-.action-log li { display: flex; gap: var(--spacing-sm); font-size: var(--text-body-sm); }
-.action-log b { font-weight: 500; }
-.action-log small { display: block; color: var(--color-on-surface-muted); font-size: var(--text-caption); }
 
 @media (min-width: 768px) and (max-width: 1199px) {
   .assistant-grid .span8, .assistant-grid .span4 { grid-column: span 2; }
@@ -69,11 +56,10 @@
   .chip, .ai-link { min-height: 44px; }
 }
 @media (max-width: 767px) {
-  .flags > div, .receipt dl > div { grid-template-columns: 1fr; gap: 2px; }
+  .flags > div { grid-template-columns: 1fr; gap: 2px; }
   .ai-avatar { display: none; }
   .ai-table th, .ai-table td { padding: var(--spacing-sm); }
   .ai-table td:first-child { white-space: normal; }
   .status-col { display: none; }
   .status-inline { display: block; margin-top: var(--spacing-xs); }
-  .composer-send { align-self: stretch; }
 }

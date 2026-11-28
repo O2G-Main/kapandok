@@ -24,7 +24,7 @@ export function SidebarBody({ children }: { children: React.ReactNode }) {
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false);
       if (event.key !== 'Tab' || !panelRef.current) return;
-      const items = Array.from(panelRef.current.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),[tabindex="0"]'));
+      const items = Array.from(panelRef.current.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),summary,[tabindex="0"]')).filter(item => item.getClientRects().length > 0 && !item.closest("[inert]"));
       const first = items[0], last = items.at(-1);
       if (!first || !last) return;
       const current = document.activeElement;
@@ -45,6 +45,6 @@ export function SidebarBody({ children }: { children: React.ReactNode }) {
 }
 export function SidebarLink({ href, label, icon, active = false, badge }: { href: string; label: string; icon: React.ReactNode; active?: boolean; badge?: number }) {
   const { setOpen } = useContext(SidebarContext);
-  const content = <><span className="rail-icon">{icon}{badge && <span className="rail-badge">{badge}</span>}</span><span className="nav-label">{label}</span></>;
-  return <Link href={href} title={label} aria-label={label} aria-current={active ? 'page' : undefined} className={`sidebar-link ${active ? 'active' : ''}`} onClick={() => { if (window.innerWidth < 1200) setOpen(false); }}>{content}</Link>;
+  const content = <><span className="rail-icon">{icon}{badge !== undefined && badge > 0 && <span className="rail-badge">{badge}</span>}</span><span className="nav-label">{label}</span></>;
+  return <Link href={href} title={label} aria-label={label} aria-description={badge === undefined ? undefined : `${badge} pasien menunggu tindak lanjut`} aria-current={active ? 'page' : undefined} className={`sidebar-link ${active ? 'active' : ''}`} onClick={() => { if (window.innerWidth < 1200) setOpen(false); }}>{content}</Link>;
 }

@@ -1,12 +1,15 @@
-.git
-.github
-node_modules
-web/node_modules
+# Dockerfile root hanya membangun frontend.
+**
+!Dockerfile
+!web/
+!web/**
+web/**/node_modules
 web/.next
 web/out
-.env*
-web/.env*
-docs
-Lampiran_SS_web
-Proposal_*.docx
-*.md
+web/.browser-tmp
+web/**/.env*
+web/**/*.log
+web/**/*.tsbuildinfo
+web/coverage
+web/test-results
+web/playwright-report

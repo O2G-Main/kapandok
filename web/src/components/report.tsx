@@ -1,22 +1,29 @@
 'use client';
+import { GlideSelect } from '@/components/ui/glide-select';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from 'recharts';
-import { ArrowDownRight, ArrowUpDown, ChevronDown, FlaskConical, Info } from 'lucide-react';
-import data from '@/data/mockup-data.json';
+import { ArrowDownRight, ArrowUpDown, FlaskConical } from 'lucide-react';
+import { persistent } from '@/lib/api/demo';
+import { useApiResource, useSnapshot } from '@/lib/api/resource';
 import { desimal } from '@/lib/format';
 import { Panel } from '@/components/shared';
 import { ChartContainer } from '@/components/ui/chart';
 export function Report() {
+  const data = useSnapshot();
   const [sort, setSort] = useState<'nama' | 'rerata' | 'median' | 'lebih60' | 'menganggur'>('nama');
   const [reverse, setReverse] = useState(false);
+  const history=useApiResource<{tanggal:string;kunjungan:number;hadir:number;rerata_menit:string;rerata_awal:string;persen_lebih_60:string}[]>('/laporan');
   const { laporan } = data; const awal = laporan.strategi[0], hasil = laporan.strategi[3];
   const sorted = [...laporan.strategi].sort((a, b) => (typeof a[sort] === 'string' ? String(a[sort]).localeCompare(String(b[sort])) : Number(a[sort]) - Number(b[sort])) * (reverse ? -1 : 1));
   const columns = [{ key: 'nama', label: 'Strategi' }, { key: 'rerata', label: 'Rerata' }, { key: 'median', label: 'Median' }, { key: 'lebih60', label: '>60 mnt' }, { key: 'menganggur', label: 'Jeda dokter' }] as const;
-  return <><div className="page-heading report-heading"><h1>Laporan dampak</h1><label className="select-pill"><FlaskConical /><select aria-label="Periode laporan"><option>Simulasi {laporan.sesi} sesi</option></select><ChevronDown /></label></div><p className="report-disclaimer"><Info />Data simulasi (sintetis), bukan data rumah sakit.</p><div className="bento">
+  return <><div className="page-heading report-heading"><h1>Laporan dampak</h1><GlideSelect ariaLabel="Periode laporan" icon={<FlaskConical aria-hidden="true" />} options={[{ value: 'contoh', label: `Contoh ${laporan.sesi} sesi` }]} /></div><div className="bento">
     {[{ title: 'Rerata tunggu', value: desimal(hasil.rerata), unit: 'menit', note: `dari ${desimal(awal.rerata)} menit`, drop: true }, { title: 'Menunggu > 60 menit', value: desimal(hasil.lebih60), unit: '%', note: `dari ${desimal(awal.lebih60)}%`, drop: true }, { title: 'Cakupan interval', value: desimal(laporan.cakupan), unit: '%', note: 'target 90% · 1.000 hari uji', drop: false }, { title: 'Galat prediksi', value: desimal(laporan.mae), unit: 'menit', note: 'MAE · galat absolut rerata', drop: false }].map(metric => <section key={metric.title} className="panel span3 report-metric"><h2>{metric.title}</h2><p><strong>{metric.value}</strong><span>{metric.unit}</span></p><small>{metric.drop && <ArrowDownRight />}{metric.note}</small></section>)}
     <Panel title="Rerata tunggu per strategi" className="span8 report-chart" aside={<span className="badge info">{laporan.sesi} sesi</span>}><p className="muted small chart-caption">Rerata waktu pasien menunggu, dalam menit</p><ChartContainer aria-label="Rerata tunggu: kondisi sekarang 35,5; reaktif ideal 15,7; reaktif realistis 27,7; KapanDok 16,8 menit"><BarChart accessibilityLayer data={laporan.strategi} margin={{ top: 32, right: 16, left: -20, bottom: 12 }}><CartesianGrid vertical={false} stroke="var(--color-outline)" strokeDasharray="4 4" /><XAxis dataKey="nama" tickFormatter={value => String(value).split('.')[0]} axisLine={false} tickLine={false} tick={{ fill: 'var(--color-on-surface-muted)', fontSize: 14 }} /><YAxis domain={[0, 40]} ticks={[0, 10, 20, 30, 40]} tickLine={false} axisLine={false} tick={{ fill: 'var(--color-on-surface-muted)', fontSize: 12 }} /><Bar dataKey="rerata" fill="var(--color-chart-1)" radius={[4, 4, 0, 0]} maxBarSize={70} isAnimationActive={false}><LabelList dataKey="rerata" position="top" formatter={value => desimal(Number(value))} fill="var(--color-on-surface)" /></Bar></BarChart></ChartContainer><div className="strategy-legend">{laporan.strategi.map(s => <span key={s.nama}><b>{s.nama.split('.')[0]}</b>{s.nama.split('. ')[1].replace(' (batas atas)', '')}</span>)}</div><p className="chart-foot small"><span className="legend-square" />Rerata tunggu (menit) · makin rendah makin singkat</p></Panel>
     <Panel title="Perbandingan strategi" className="span4 strategy-panel"><p className="muted small">Menit per sesi, kecuali kolom persentase.</p><div className="strategy-table-wrap"><table className="strategy-table"><thead><tr>{columns.map(column => <th key={column.key} aria-sort={sort === column.key ? reverse ? 'descending' : 'ascending' : 'none'}><button onClick={() => { setReverse(sort === column.key ? !reverse : false); setSort(column.key); }}>{column.label}<ArrowUpDown /></button></th>)}</tr></thead><tbody>{sorted.map(s => <tr className={s.nama.startsWith('C.') ? 'highlight-row' : ''} key={s.nama}><td>{s.nama.replace(' (batas atas)', '')}</td><td>{desimal(s.rerata)}</td><td>{desimal(s.median)}</td><td>{desimal(s.lebih60)}%</td><td>{desimal(s.menganggur)}</td></tr>)}</tbody></table></div><div className="report-explanation"><h3>Membaca perbandingan</h3><p>B1 adalah batas atas notifikasi reaktif: semua pasien yang belum berangkat terkabari.</p><p>B2 menggambarkan kondisi realistis: sekitar 50% pasien terkabari tepat waktu.</p></div></Panel>
     <Panel title="Ada konsekuensi yang perlu diseimbangkan" className="span12 consequence" tone="warning"><div><p>Waktu dokter menganggur naik sekitar 13 menit per sesi; tinjau hasil ini bersama kebijakan pemberitahuan.</p><Link className="button secondary" href="/admin/pengaturan">Buka pengaturan</Link></div><p className="small muted">Hasil perlu divalidasi dengan data historis anonim rumah sakit. Waktu pendaftaran dan farmasi belum dimodelkan.</p></Panel>
+    {persistent && <Panel title="Riwayat tunggu dari data sintesis" className="span12"><p>Hasil per hari dihitung dari kunjungan historis yang tersimpan.</p>
+      {history.error && <p role="alert">{history.error}</p>}<table><thead><tr><th>Tanggal</th><th>Kunjungan</th><th>Hadir</th><th>Rerata tunggu</th><th>Lebih dari 60 menit</th></tr></thead>
+        <tbody>{history.data?.map(day=><tr key={day.tanggal}><td>{day.tanggal}</td><td>{day.kunjungan}</td><td>{day.hadir}</td><td>{day.rerata_menit} menit</td><td>{day.persen_lebih_60}%</td></tr>)}</tbody></table></Panel>}
   </div></>;
 }

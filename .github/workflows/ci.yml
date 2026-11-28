@@ -33,11 +33,16 @@ jobs:
         run: pnpm lint
       - name: Dead code
         run: pnpm dlx knip
-      - name: Build statis
+      - name: Build frontend
         run: pnpm build
-      - name: Cek hasil export
+      - name: Cek rute aplikasi lokal
         run: |
-          test -s out/index.html
-          test -s out/app/sesi/s-pd-rina/index.html
-          test -s out/k/KD-4812/index.html
-          test -s out/404.html
+          cp -r .next/static .next/standalone/.next/static
+          HOSTNAME=127.0.0.1 PORT=3100 node .next/standalone/server.js &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --fail --silent --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:3100/ -o /dev/null
+          for route in /app/sesi/s-pd-rina /k/KD-4812 /masuk; do
+            curl --fail --silent "http://127.0.0.1:3100$route" -o /dev/null
+          done
+          test "$(curl --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:3100/rute-tidak-ada)" = 404

@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kapandok-models"
+version = "0.1.0"
+dependencies = ["numpy", "scikit-learn"]
+
+[tool.setuptools]
+packages = ["ml"]
+
+[tool.setuptools.package-dir]
+ml = "."

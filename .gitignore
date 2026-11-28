@@ -6,3 +6,14 @@ web/next-env.d.ts
 web/.browser-tmp/
 .env*
 *.log
+
+.venv/
+__pycache__/
+
+*.egg-info/
+
+# Materi produksi video dan tangkapan layar lokal
+/promo-kapandok-*/
+/demo-maskot-kapandok/
+/.impeccable/review/
+/Lampiran_SS_web/
